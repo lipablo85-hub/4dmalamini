@@ -125,7 +125,7 @@ def greeting(html: str, lang: str) -> str:
     end_ms = int(datetime.datetime.fromisoformat(end).timestamp() * 1000)
     if end_ms < datetime.datetime.now(datetime.timezone.utc).timestamp() * 1000: return html
     css = ('<style>.dpv #tkr,.dpv #tkr[hidden]{display:block!important;height:auto}.dpv #tkr.off{display:none!important}.dpv .tkr .tk:empty{display:grid}'
-           '.dpg{display:none;height:30px;overflow:hidden;align-items:center;border-bottom:1px solid #1A2C50}.dpv .dpg{display:flex}'
+           '.dpg{display:none;height:30px;overflow:hidden;align-items:center;border-top:1px solid #1A2C50}.dpv .dpg{display:flex}'
            '.dpg p{display:flex;flex:none;white-space:nowrap;animation:dpg 30s linear infinite;color:#FFD36A;font:700 14px/1 system-ui,-apple-system,"Noto Sans Tamil","Latha",sans-serif}'
            '.dpg span{padding:0 28px}@keyframes dpg{to{transform:translateX(-50%)}}'
            '@media (prefers-reduced-motion:reduce){.dpg{height:auto;padding:6px 14px}.dpg p{animation:none;white-space:normal;line-height:1.4}.dpg span+span{display:none}}</style>')
@@ -133,7 +133,7 @@ def greeting(html: str, lang: str) -> str:
     bar = f'<div class="dpg"><p><span>{icon} {H.escape(text)}</span><span aria-hidden="true">{icon} {H.escape(text)}</span></p></div>'
     html = html.replace("</head>", css + js + "</head>", 1)
     html = html.replace('<div class="tkr" id="tkr" hidden', f'<div class="tkr" id="tkr" data-dpe="{end_ms}" data-dpl="{lang}" hidden', 1)
-    return html.replace('<div class="tk" id="tk">', bar + '<div class="tk" id="tk">', 1)
+    return html.replace('<div class="tk" id="tk"></div>', '<div class="tk" id="tk"></div>' + bar, 1)  # under the 1st-3rd prizes
 
 
 def rd_label(html: str, lang: str) -> str:
