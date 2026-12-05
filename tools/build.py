@@ -111,12 +111,17 @@ def board_lang(html: str, lang: str) -> str:
 
 # Festive greeting that runs in the header strip on one language's home page until a set time
 # (MYT). The strip stays at full height from first paint, so it causes no layout shift.
-GREET = {"ta": ("அன்பு பொங்க, மகிழ்ச்சி நிறைய, சொந்தங்கள் இணைந்து கொண்டாடுவோம் தீபாவளியை!", "2026-11-09T00:15:00+08:00")}
+GREET = {  # lang: (text, end time MYT, icon)
+    "en": ("Happy birthday and heng ong huat to my dear friend CH Lee!", "2026-12-05T20:45:00+08:00", "🎂"),
+    "ms": ("Selamat hari jadi dan heng ong huat buat sahabat baikku CH Lee!", "2026-12-05T20:45:00+08:00", "🎂"),
+    "zh": ("祝我的好朋友 CH Lee 生日快乐，兴旺发！", "2026-12-05T20:45:00+08:00", "🎂"),
+    "ta": ("என் அன்பு நண்பர் CH Lee-க்கு இனிய பிறந்தநாள் வாழ்த்துகள், heng ong huat!", "2026-12-05T20:45:00+08:00", "🎂"),
+}
 
 
 def greeting(html: str, lang: str) -> str:
     if lang not in GREET: return html
-    text, end = GREET[lang]
+    text, end, icon = GREET[lang]
     end_ms = int(datetime.datetime.fromisoformat(end).timestamp() * 1000)
     if end_ms < datetime.datetime.now(datetime.timezone.utc).timestamp() * 1000: return html
     css = ('<style>.dpv #tkr,.dpv #tkr[hidden]{display:block!important;height:auto}.dpv #tkr.off{display:none!important}.dpv .tkr .tk:empty{display:grid}'
@@ -125,9 +130,9 @@ def greeting(html: str, lang: str) -> str:
            '.dpg span{padding:0 28px}@keyframes dpg{to{transform:translateX(-50%)}}'
            '@media (prefers-reduced-motion:reduce){.dpg{height:auto;padding:6px 14px}.dpg p{animation:none;white-space:normal;line-height:1.4}.dpg span+span{display:none}}</style>')
     js = f'<script>if(Date.now()<{end_ms})document.documentElement.classList.add("dpv")</script>'
-    bar = f'<div class="dpg"><p><span>🪔 {H.escape(text)}</span><span aria-hidden="true">🪔 {H.escape(text)}</span></p></div>'
+    bar = f'<div class="dpg"><p><span>{icon} {H.escape(text)}</span><span aria-hidden="true">{icon} {H.escape(text)}</span></p></div>'
     html = html.replace("</head>", css + js + "</head>", 1)
-    html = html.replace('<div class="tkr" id="tkr" hidden', f'<div class="tkr" id="tkr" data-dpe="{end_ms}" hidden', 1)
+    html = html.replace('<div class="tkr" id="tkr" hidden', f'<div class="tkr" id="tkr" data-dpe="{end_ms}" data-dpl="{lang}" hidden', 1)
     return html.replace('<div class="tk" id="tk">', bar + '<div class="tk" id="tk">', 1)
 
 
