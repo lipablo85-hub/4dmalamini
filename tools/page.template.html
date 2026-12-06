@@ -997,7 +997,7 @@ function tonightHits(){const L=liveNow();if(!L)return null;const out=[];L.ks.for
 function renderMine(){
   const box=$("#mine");if(!box)return;const L=liveNow(),won=new Map();
   if(!st.rd)BOARD.forEach(([k])=>{const o=LIVE.find(x=>x.k===k),dr=boardDraw(k);if(dr&&!(L&&L.wait.includes(k)))dr.n.forEach((v,j)=>mineHit(v,k).forEach(i=>{if(!won.has(i))won.set(i,{o,j,d:dr.d})}))});
-  const live=L&&L.wait.length&&L.wait.some(k=>L.n.m>=(DRAWM[k]||1140)-2),today=L?L.n.ymd:"";
+  const lw=L?L.wait.filter(k=>mopOn(k)&&L.n.m>=(DRAWM[k]||1140)-2):[],live=lw.length>0,today=L?L.n.ymd:"";
   box.classList.toggle("empty",!MINE.length);renderMops();
   $("#mlist").innerHTML=MINE.map((m,i)=>{const w=won.get(i);let s_;
     if(w)s_=`<b>${t("stWon",{o:oname(w.o),p:t("p"+tier(w.j))})}</b><br>${w.d===today?t("tonight"):fD(w.d)}`;
@@ -1005,7 +1005,7 @@ function renderMine(){
     if(m.b)s_+=`<br>${t("stAny",{d:[...new Set(m.n)].sort().join(",")})}`;
     return`<div class="mit${w?" won":""}"><button type="button" class="n" data-n="${m.n}">${m.n}${m.b?'<span class="tg">BOX</span>':""}</button><span class="st">${s_}</span><button type="button" class="x" data-rm="${i}" aria-label="${t("mRemove")} ${m.n}">×</button></div>`}).join("");
   const ml=$("#mlive");
-  if(live){ml.className="mlive on";ml.querySelector("span").textContent=t("mLiveW",{o:L.wait.filter(k=>L.n.m>=(DRAWM[k]||1140)-2).map(k=>oname(LIVE.find(x=>x.k===k)||{k,name:k})).join(", ")})}
+  if(live){ml.className="mlive on";ml.querySelector("span").textContent=t("mLiveW",{o:lw.map(k=>oname(LIVE.find(x=>x.k===k)||{k,name:k})).join(st.lang==="zh"?"、":", ")})}
   else{ml.className="mlive";ml.querySelector("span").textContent=L&&L.wait.length?t("mWait"):t("mChecked")}
   $("#msum").innerHTML=MINE.length?(live?`<span class="mlv">● ${t("liveTag")}</span>`:"")+`<span>${t("mN",{n:MINE.length})}</span>`+(won.size?`<span class="wn">🎉 ${t("mWonN",{n:won.size})}</span>`:""):"";
   $("#maddb").textContent=MINE.length?t("mAddMore"):t("mAddBig");
