@@ -1,6 +1,6 @@
 // GET /api/live : numbers drawn so far tonight (partial while a draw is in progress).
 // Reads check4d.org (Magnum, Da Ma Cai, Sports Toto, GD, Singapore, Cash Sweep, Sabah 88, Sandakan) and loto4d.com (9 Lotto, GD backup); cached 15 s at the edge.
-const SRC = { c4d: "https://www.check4d.org/", loto: "https://loto4d.com/" };
+const SRC = { c4d: "https://www.check4d.org/", loto: "https://loto4d.com/", gd: "https://gdlotto.net/results/today/" };
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36";
 
 const text = h => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ")
@@ -23,6 +23,19 @@ function parse(b) {
   const cn = co ? (co[1].match(TOK) || []).slice(0, 10).map(x => /\d/.test(x) ? x : "") : [];
   return { d: dm[3] + dm[2] + dm[1], no, top, sl, co: cn };
 }
+// GD Lotto's own results page: the fastest source for GD (check4d and loto4d copy it, often minutes later).
+function parseGD(t) {
+  const m = t.match(/(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/); if (!m) return null;
+  const b = t.slice(t.indexOf(m[0]));
+  const top = ["1st", "2nd", "3rd"].map(l => { const x = b.match(new RegExp(l + "\\s*Prize\\D{0,40}?(\\d{4}|-{4}|\\*{4})", "i")); return x && /\d/.test(x[1]) ? x[1] : ""; });
+  const sp = b.match(/Special(.*?)Consolation/i), co = b.match(/Consolation(.*?)(?:\b6D\b|6\+1D|Jackpot|Special|Draw\s*No|$)/i);
+  const sl = sp ? (sp[1].match(TOK) || []).map(x => /\d/.test(x) ? x : "") : [];
+  const cn = co ? (co[1].match(TOK) || []).slice(0, 10).map(x => /\d/.test(x) ? x : "") : [];
+  if (!top.some(Boolean) && !sl.some(Boolean)) return null;
+  const no = (t.match(/Draw\s*No\.?\s*:?\s*([\d/]+)/i) || [])[1] || "";
+  return { d: m[3] + m[2].padStart(2, "0") + m[1].padStart(2, "0"), no, top, sl, co: cn };
+}
+const filled = v => v ? [...v.top, ...v.sl, ...v.co].filter(x => /^\d{4}$/.test(x)).length : 0;
 async function grab(url, ctx) {
   const cache = caches.default, key = new Request(url + "#live");
   let r = await cache.match(key);
@@ -51,9 +64,13 @@ async function jgrab(ctx) {
 export async function onRequestGet(ctx) {
   if (new URL(ctx.request.url).searchParams.has("selftest")) return selftest(ctx);
   const out = { t: Date.now(), ops: {} };
-  const [c, l] = await Promise.all([grab(SRC.c4d, ctx).catch(() => ""), grab(SRC.loto, ctx).catch(() => "")]);
+  const [c, l, g] = await Promise.all([SRC.c4d, SRC.loto, SRC.gd].map(u => grab(u, ctx).catch(() => "")));
+  if (new URL(ctx.request.url).searchParams.get("dbg") === "gd")
+    return new Response(JSON.stringify({ len: g.length, gd: parseGD(g), head: g.slice(0, 1200) }), { headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
   const E = ["Advertisements", "Da Ma Cai 1+3D", "SportsToto 4D", "SportsToto 5D", "Da Ma Cai 3+3D", "Magnum Life", "Grand Dragon", "Perdana", "Lucky HariHari", "Nine Lotto", "Magnum 4D", "SINGAPORE", "Sandakan", "4D Jackpot 1 Prize", "-->"];
-  const put = (k, v) => { if (v && (!out.ops[k] || v.d > out.ops[k].d)) out.ops[k] = v; };
+  // newest date wins; for the same date, the source with more numbers so far wins
+  const put = (k, v) => { const o = out.ops[k]; if (v && (!o || v.d > o.d || (v.d === o.d && filled(v) > filled(o)))) out.ops[k] = v; };
+  if (g) put("G", parseGD(g));
   if (c) {
     put("M", parse(block(c, "Magnum 4D 萬能", E)));
     put("D", parse(block(c, "Da Ma Cai 1+3D", E)));
