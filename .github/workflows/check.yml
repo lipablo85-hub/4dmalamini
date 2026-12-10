@@ -4,8 +4,17 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Probe placeholder (rewrite freely)
-        run: echo "nothing to check"
+      - name: Probe check4d and loto4d GD blocks
+        run: |
+          python3 - <<'PY'
+          import sys,re
+          sys.path.insert(0,"tools")
+          import fetch_results as F
+          c=F.check4d_text(); i=c.find("Grand Dragon 4D"); print("C4D>>", re.sub(r"\s+"," ",c[i:i+1100]))
+          try:
+              l=F.html_text(F.get("https://loto4d.com/")); i=l.find("Grand Dragon 4D"); print("LOTO>>", re.sub(r"\s+"," ",l[i:i+1100]))
+          except Exception as e: print("LOTO ERR",e)
+          PY
