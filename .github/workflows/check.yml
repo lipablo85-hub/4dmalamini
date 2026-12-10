@@ -6,15 +6,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - name: Probe check4d and loto4d GD blocks
+      - name: Live API GD source as seen from Cloudflare
         run: |
-          python3 - <<'PY'
-          import sys,re
-          sys.path.insert(0,"tools")
-          import fetch_results as F
-          c=F.check4d_text(); i=c.find("Grand Dragon 4D"); print("C4D>>", re.sub(r"\s+"," ",c[i:i+1100]))
-          try:
-              l=F.html_text(F.get("https://loto4d.com/")); i=l.find("Grand Dragon 4D"); print("LOTO>>", re.sub(r"\s+"," ",l[i:i+1100]))
-          except Exception as e: print("LOTO ERR",e)
-          PY
+          curl -s "https://www.4dmalamini.com/api/live?dbg=gd" | head -c 1600; echo
+          echo "LIVE_G>> $(curl -s 'https://www.4dmalamini.com/api/live?x=1' | jq -c '.ops.G')"
