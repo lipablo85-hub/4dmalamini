@@ -63,6 +63,12 @@ async function jgrab(ctx) {
 }
 export async function onRequestGet(ctx) {
   if (new URL(ctx.request.url).searchParams.has("selftest")) return selftest(ctx);
+  if (new URL(ctx.request.url).searchParams.get("dbg") === "src") {  // temporary: which GD sources answer from Cloudflare
+    const U = ["https://gdlotto.net/results/today/", "https://gdlotto.net/", "https://www.4d2ulive.com/", "https://www.live4d2u.net/", "https://4dmoon.com/", "https://www.4dkingdom.com/", "https://4dresult88.com/"];
+    const R = await Promise.all(U.map(async u => { try { const r = await fetch(u, { headers: { "User-Agent": UA, Referer: u } }); const t = text(await r.text()); const i = t.search(/Grand Dragon|GD Lotto|豪龙/i);
+      return { u, s: r.status, len: t.length, gd: i < 0 ? "" : t.slice(i, i + 500) }; } catch (e) { return { u, err: String(e) }; } }));
+    return new Response(JSON.stringify(R), { headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+  }
   const out = { t: Date.now(), ops: {} };
   const [c, l, g] = await Promise.all([SRC.c4d, SRC.loto, SRC.gd].map(u => grab(u, ctx).catch(() => "")));
   if (new URL(ctx.request.url).searchParams.get("dbg") === "gd")

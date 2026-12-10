@@ -8,5 +8,5 @@ jobs:
     steps:
       - name: Live API GD source as seen from Cloudflare
         run: |
-          curl -s "https://www.4dmalamini.com/api/live?dbg=gd" | head -c 1600; echo
+          curl -s "https://www.4dmalamini.com/api/live?dbg=src" | jq -c ".[]" | cut -c1-900; echo
           echo "LIVE_G>> $(curl -s 'https://www.4dmalamini.com/api/live?x=1' | jq -c '.ops.G')"
