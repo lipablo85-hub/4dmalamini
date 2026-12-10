@@ -1,6 +1,8 @@
 // GET /api/live : numbers drawn so far tonight (partial while a draw is in progress).
 // Reads check4d.org (Magnum, Da Ma Cai, Sports Toto, GD, Singapore, Cash Sweep, Sabah 88, Sandakan) and loto4d.com (9 Lotto, GD backup); cached 15 s at the edge.
-const SRC = { c4d: "https://www.check4d.org/", loto: "https://loto4d.com/", gd: "https://gdlotto.net/results/today/" };
+// gdlotto.net (GD's own page) refuses Cloudflare and GitHub servers (403), so GD comes from check4d and its mirrors;
+// they update at slightly different moments, and for the same draw the one with the most numbers wins.
+const SRC = { c4d: "https://www.check4d.org/", loto: "https://loto4d.com/", m1: "https://www.4d2ulive.com/", m2: "https://www.live4d2u.net/" };
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36";
 
 const text = h => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ")
@@ -23,18 +25,6 @@ function parse(b) {
   const cn = co ? (co[1].match(TOK) || []).slice(0, 10).map(x => /\d/.test(x) ? x : "") : [];
   return { d: dm[3] + dm[2] + dm[1], no, top, sl, co: cn };
 }
-// GD Lotto's own results page: the fastest source for GD (check4d and loto4d copy it, often minutes later).
-function parseGD(t) {
-  const m = t.match(/(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/); if (!m) return null;
-  const b = t.slice(t.indexOf(m[0]));
-  const top = ["1st", "2nd", "3rd"].map(l => { const x = b.match(new RegExp(l + "\\s*Prize\\D{0,40}?(\\d{4}|-{4}|\\*{4})", "i")); return x && /\d/.test(x[1]) ? x[1] : ""; });
-  const sp = b.match(/Special(.*?)Consolation/i), co = b.match(/Consolation(.*?)(?:\b6D\b|6\+1D|Jackpot|Special|Draw\s*No|$)/i);
-  const sl = sp ? (sp[1].match(TOK) || []).map(x => /\d/.test(x) ? x : "") : [];
-  const cn = co ? (co[1].match(TOK) || []).slice(0, 10).map(x => /\d/.test(x) ? x : "") : [];
-  if (!top.some(Boolean) && !sl.some(Boolean)) return null;
-  const no = (t.match(/Draw\s*No\.?\s*:?\s*([\d/]+)/i) || [])[1] || "";
-  return { d: m[3] + m[2].padStart(2, "0") + m[1].padStart(2, "0"), no, top, sl, co: cn };
-}
 const filled = v => v ? [...v.top, ...v.sl, ...v.co].filter(x => /^\d{4}$/.test(x)).length : 0;
 async function grab(url, ctx) {
   const cache = caches.default, key = new Request(url + "#live");
@@ -42,7 +32,7 @@ async function grab(url, ctx) {
   if (!r) {
     const up = await fetch(url, { headers: { "User-Agent": UA, Referer: url }, cf: { cacheTtl: 0 } });
     if (!up.ok) return "";
-    r = new Response(await up.text(), { headers: { "Cache-Control": "max-age=15" } });
+    r = new Response(await up.text(), { headers: { "Cache-Control": "max-age=8" } });
     ctx.waitUntil(cache.put(key, r.clone()));
   }
   return text(await r.text());
@@ -63,20 +53,12 @@ async function jgrab(ctx) {
 }
 export async function onRequestGet(ctx) {
   if (new URL(ctx.request.url).searchParams.has("selftest")) return selftest(ctx);
-  if (new URL(ctx.request.url).searchParams.get("dbg") === "src") {  // temporary: which GD sources answer from Cloudflare
-    const U = ["https://gdlotto.net/results/today/", "https://gdlotto.net/", "https://www.4d2ulive.com/", "https://www.live4d2u.net/", "https://4dmoon.com/", "https://www.4dkingdom.com/", "https://4dresult88.com/"];
-    const R = await Promise.all(U.map(async u => { try { const r = await fetch(u, { headers: { "User-Agent": UA, Referer: u } }); const t = text(await r.text()); const i = t.search(/Grand Dragon|GD Lotto|豪龙/i);
-      return { u, s: r.status, len: t.length, gd: i < 0 ? "" : t.slice(i, i + 500) }; } catch (e) { return { u, err: String(e) }; } }));
-    return new Response(JSON.stringify(R), { headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
-  }
   const out = { t: Date.now(), ops: {} };
-  const [c, l, g] = await Promise.all([SRC.c4d, SRC.loto, SRC.gd].map(u => grab(u, ctx).catch(() => "")));
-  if (new URL(ctx.request.url).searchParams.get("dbg") === "gd")
-    return new Response(JSON.stringify({ len: g.length, gd: parseGD(g), head: g.slice(0, 1200) }), { headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+  const [c, l, m1, m2] = await Promise.all([SRC.c4d, SRC.loto, SRC.m1, SRC.m2].map(u => grab(u, ctx).catch(() => "")));
   const E = ["Advertisements", "Da Ma Cai 1+3D", "SportsToto 4D", "SportsToto 5D", "Da Ma Cai 3+3D", "Magnum Life", "Grand Dragon", "Perdana", "Lucky HariHari", "Nine Lotto", "Magnum 4D", "SINGAPORE", "Sandakan", "4D Jackpot 1 Prize", "-->"];
   // newest date wins; for the same date, the source with more numbers so far wins
   const put = (k, v) => { const o = out.ops[k]; if (v && (!o || v.d > o.d || (v.d === o.d && filled(v) > filled(o)))) out.ops[k] = v; };
-  if (g) put("G", parseGD(g));
+  for (const m of [m1, m2]) if (m) put("G", parse(block(m, "Grand Dragon 4D", E)));
   if (c) {
     put("M", parse(block(c, "Magnum 4D 萬能", E)));
     put("D", parse(block(c, "Da Ma Cai 1+3D", E)));
