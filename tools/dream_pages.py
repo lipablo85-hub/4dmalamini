@@ -168,12 +168,17 @@ function make(){return job||(job=Promise.all(d.sheets.map(img)).then(function(S)
  x.fillStyle="#F6CE62";x.beginPath();x.arc(968,112,58,0,7);x.fill();x.fillStyle="#12295C";x.beginPath();x.arc(992,96,52,0,7);x.fill();
  x.textAlign="left";x.fillStyle="#F8F4E8";x.font="800 44px "+F;x.fillText("4D Malam Ini",60,96);x.fillStyle="#9FB0D3";x.font="600 28px "+F;x.fillText(d.brand,62,138);
  x.fillStyle="#F8F4E8";x.fillText(fit(x,d.title,860,68,40,"800"),60,236);x.fillStyle="#E9C46B";x.font="700 32px "+F;x.fillText(d.sub,62,288);
- var n=d.items.length,cols=3,rows=Math.ceil(n/cols),cw=300,gap=30,ch=420,y0=326+(rows<2?215:0);
+ var n=d.items.length,cols=3,rows=Math.ceil(n/cols),B=d.books||[],cw=B.length?268:300,gap=B.length?24:30,ch=cw+(B.length?94:120),y0=B.length?314+(rows<2?180:0):326+(rows<2?215:0);
+ function tile(it,o,a,c,w){var im=S[it[o]];if(!im)return;var tw=im.naturalWidth/it[o+1],th=im.naturalHeight/it[o+2];x.save();rr(x,a,c,w,w,w/11);x.clip();x.drawImage(im,(it[o+3]%it[o+1])*tw,Math.floor(it[o+3]/it[o+1])*th,tw,th,a,c,w,w);x.restore()}
  d.items.forEach(function(it,k){var c=k%cols,r=Math.floor(k/cols),inrow=Math.min(cols,n-r*cols),x0=(W-(inrow*cw+(inrow-1)*gap))/2+c*(cw+gap),y=y0+r*(ch+gap);
   x.fillStyle="#0F1F3D";rr(x,x0,y,cw,ch,26);x.fill();x.strokeStyle="#2B4476";x.lineWidth=2;x.stroke();
-  var im=S[it[2]];if(im){var tw=im.naturalWidth/it[3],th=im.naturalHeight/it[4];x.save();rr(x,x0,y,cw,cw,26);x.clip();x.drawImage(im,(it[5]%it[3])*tw,Math.floor(it[5]/it[3])*th,tw,th,x0,y,cw,cw);x.restore()}
-  x.textAlign="center";x.fillStyle="#FFE08A";x.font='800 62px ui-monospace,Menlo,Consolas,"Roboto Mono",monospace';x.fillText(it[0],x0+cw/2,y+cw+62);
-  x.fillStyle="#F8F4E8";x.font="600 27px "+F;x.fillText(clip(x,it[1],cw-24),x0+cw/2,y+cw+102)});
+  tile(it,2,x0,y,cw);
+  x.textAlign="center";x.fillStyle="#FFE08A";x.font='800 '+(B.length?54:62)+'px ui-monospace,Menlo,Consolas,"Roboto Mono",monospace';x.fillText(it[0],x0+cw/2,y+cw+(B.length?52:62));
+  x.fillStyle="#F8F4E8";x.font="600 "+(B.length?25:27)+"px "+F;x.fillText(clip(x,it[1],cw-24),x0+cw/2,y+cw+(B.length?84:102))});
+ var by=y0+rows*ch+(rows-1)*gap+(B.length>1?14:40);
+ B.forEach(function(bk,i){var y=by+i*70;x.fillStyle="rgba(233,196,107,.13)";rr(x,48,y,W-96,62,16);x.fill();
+  x.textAlign="left";x.fillStyle="#F8F4E8";fit(x,bk[0],236,30,20,"800");x.fillText(bk[0],66,y+42);
+  bk[1].forEach(function(e,k){var a=318+k*146;tile(e,1,a,y+5,52);x.fillStyle="#FFE08A";x.font='800 38px ui-monospace,Menlo,Consolas,"Roboto Mono",monospace';x.fillText(e[0],a+60,y+44)})});
  x.textAlign="center";x.fillStyle="#F8F4E8";fit(x,d.foot,980,34,24,"800");x.fillText(d.foot,W/2,1256);
  x.fillStyle="#E9C46B";x.fillRect(0,H-78,W,78);x.fillStyle="#1A1405";x.font="800 42px "+F;x.fillText("www.4dmalamini.com",W/2,H-25);
  return new Promise(function(res){cv.toBlob(function(bl){blob=bl;res(bl)},"image/jpeg",.88)})}).catch(function(){}))}
@@ -322,11 +327,17 @@ def build(site) -> None:
             faqs = [(x["q1"].format(**fmtq), x["a1"].format(list=lst(False), **fmtq)), (x["q2"].format(**fmtq), x["a2"].format(**fmtq)), (x["q3"].format(**fmtq), x["a3"].format(**fmtq))]
             faq = f'<h2>{esc(x["faq"])}</h2><div class="card">' + "".join(f"<details><summary>{esc(q)}</summary><p>{a}</p></details>" for q, a in faqs) + "</div>"
             pick = (lead + [n for n in top if n not in lead])[:6]
-            used = sorted({IDX[slug]["tiles"]["4d:" + n][0] for n in pick})
+            TL = IDX[slug]["tiles"]
+            bl = {"tpk": "大伯公千字" if lang == "zh" else "Tua Pek Kong 3D", "gy": "观音千字" if lang == "zh" else "Guan Yin 3D"}
+            seg = lambda e: next((q for q in e[1].split("/") if inc.search(q)), e[1].split("/")[0])
+            sbk = [(k, bk[k][:5]) for k in ("tpk", "gy") if bk[k]]          # the 3D books always go into the share text and picture
+            used = sorted({TL["4d:" + n][0] for n in pick} | {TL[f"{k}:{e[0]}"][0] for k, es in sbk for e in es})
             surl = site.site + P[lang] + "?utm_source=share&utm_medium=social&utm_campaign=dream"
-            stext = x["shtxt"].format(X=X, x=xl, n=len(nums), lines="\n".join(f"🔢 {n} {lower(nm(n))}" for n in lead))
+            stext = x["shtxt"].format(X=X, x=xl, n=len(nums), lines="\n".join([f"🔢 {n} {lower(nm(n))}" for n in lead]
+                                       + [f"📖 {bl[k]}" + ("：" + "、".join(f"{e[0]} {seg(e)}" for e in es) if lang == "zh" else ": " + ", ".join(e[0] for e in es)) for k, es in sbk]))
             sdata = {"id": slug, "title": x["h1"].format(X=X, x=xl), "sub": sub, "brand": x["hub"], "foot": x["shfoot"], "ok": x["shok"], "text": stext, "url": surl,
-                     "file": f"4d-dream-{DT.en_slug(t[3])}.jpg", "sheets": [site.u("img/dream/" + IDX[slug]["sheets"][i][0]) for i in used],
+                     "file": f"4d-dream-{DT.en_slug(t[3])}.jpg",
+                     "books": [[bl[k], [[e[0], used.index(TL[f"{k}:{e[0]}"][0]), IDX[slug]["sheets"][TL[f"{k}:{e[0]}"][0]][1], IDX[slug]["sheets"][TL[f"{k}:{e[0]}"][0]][2], TL[f"{k}:{e[0]}"][1]] for e in es]] for k, es in sbk], "sheets": [site.u("img/dream/" + IDX[slug]["sheets"][i][0]) for i in used],
                      "items": [[n, nm(n), used.index(IDX[slug]["tiles"]["4d:" + n][0]), IDX[slug]["sheets"][IDX[slug]["tiles"]["4d:" + n][0]][1],
                                 IDX[slug]["sheets"][IDX[slug]["tiles"]["4d:" + n][0]][2], IDX[slug]["tiles"]["4d:" + n][1]] for n in pick]}
             share = (f'<div class="shr"><button type="button" class="sb" data-sh="{esc(json.dumps(sdata, ensure_ascii=False, separators=(",", ":")))}">{esc(x["shb"])}</button>'
