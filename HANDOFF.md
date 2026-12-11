@@ -313,7 +313,7 @@ sheets of 30 tiles in `dream_img/` (committed: CI has no Pillow; ~4 min to run; 
 `tools/dream_pages.py` builds the pages (FAQPage + ItemList + Breadcrumb schema, hreflang, honesty line that dream numbers
 do not win more often) and `number_links()` adds "Mimpi berkaitan" chips to `/4d/NNNN/`. Sitemap group `sitemap-dreams.xml`.
 3D book matches (Tua Pek Kong / Guan Yin) were only skimmed. Review drafts: artifacts "Mimpi ular nombor 4D draft" and
-"Dream pages plan". **Dream button**: `#dfab` in `page.template.html` (final design: child asleep in a bouncing gold moon, numbers 8173/1155/5016 taking turns, the word on a gold band inside the circle as SVG text `#dfabt`), bottom right
+"Dream pages plan". **Dream button**: `#dfab` in `page.template.html` (final design: child asleep in a bouncing gold moon, numbers 8173/1155/5016/1228 taking turns, the word on a gold band inside the circle as SVG text `#dfabt`), bottom right
 above the bottom nav, links to the hub in the page language, GA event `dream_button`.
 **Share cards**: footer call-to-action + `www.4dmalamini.com` bar; share text with the three prizes and a prompt; link has
 `utm_source=share`. Canvas colours inside `resCard()` must be `rgb()`, never hex: `themes.py` rewrites hex to CSS variables,
