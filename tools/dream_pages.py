@@ -177,14 +177,17 @@ function make(){return job||(job=Promise.all(d.sheets.map(img)).then(function(S)
  x.textAlign="center";x.fillStyle="#F8F4E8";fit(x,d.foot,980,34,24,"800");x.fillText(d.foot,W/2,1256);
  x.fillStyle="#E9C46B";x.fillRect(0,H-78,W,78);x.fillStyle="#1A1405";x.font="800 42px "+F;x.fillText("www.4dmalamini.com",W/2,H-25);
  return new Promise(function(res){cv.toBlob(function(bl){blob=bl;res(bl)},"image/jpeg",.88)})}).catch(function(){}))}
-var arm=function(){["pointerdown","scroll","keydown"].forEach(function(e){removeEventListener(e,arm,true)});setTimeout(make,300)};
-["pointerdown","scroll","keydown"].forEach(function(e){addEventListener(e,arm,{capture:true,passive:true})});
-b.addEventListener("click",function(){var t=d.text+"\n"+d.url,f=blob&&typeof File==="function"&&new File([blob],d.file,{type:"image/jpeg"});ga("native");
- if(f&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:d.title,text:t}).catch(function(){});
- else if(navigator.share)navigator.share({title:d.title,text:d.text,url:d.url}).catch(function(){});
- else if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){b.textContent=d.ok},function(){});
- if(!blob)make()});
-document.querySelectorAll(".drm .shr a").forEach(function(a){a.addEventListener("click",function(){ga(a.className)})})})();
+function idle(){setTimeout(make,500)}if(document.readyState==="complete")idle();else addEventListener("load",idle);
+var canF=false;try{canF=!!(navigator.canShare&&typeof File==="function"&&navigator.canShare({files:[new File([""],"a.jpg",{type:"image/jpeg"})]}))}catch(e){}
+function plain(){var t=d.text+"\n"+d.url;if(navigator.share)navigator.share({title:d.title,text:d.text,url:d.url}).catch(function(){});
+ else if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){b.textContent=d.ok},function(){})}
+function withImg(){var f=new File([blob],d.file,{type:"image/jpeg"});navigator.share({files:[f],title:d.title,text:d.text+"\n"+d.url}).catch(function(e){if(e&&e.name!=="AbortError")plain()})}
+/* Share with the picture whenever the phone can send files. The card is drawn right after the page loads; if someone
+   taps before it is ready, wait up to 2.5 s for it, then fall back to text and link. */
+function share(m){ga(m);if(!canF){plain();return}if(blob){withImg();return}
+ Promise.race([make(),new Promise(function(r){setTimeout(r,2500)})]).then(function(){if(blob)withImg();else plain()})}
+b.addEventListener("click",function(){share("native")});
+document.querySelectorAll(".drm .shr a").forEach(function(a){a.addEventListener("click",function(e){if(canF&&a.className==="wa"){e.preventDefault();share("wa")}else ga(a.className)})})})();
 """
 
 d8 = lambda d: dt.date(int(d[:4]), int(d[4:6]), int(d[6:]))
