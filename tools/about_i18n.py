@@ -151,10 +151,10 @@ DREAM = {
  "Dream": ("Mimpi", "解梦", "கனவு"),
  "Dream numbers": ("Nombor mimpi", "解梦号码", "கனவு எண்கள்"),
  "Had a dream? Find its number": ("Bermimpi? Cari nombornya", "做了梦？找出它的号码", "கனவு கண்டீர்களா? அதன் எண்ணைக் கண்டறியுங்கள்"),
- "63 dream topics, from snakes and fish to weddings and money. Each has its 4D numbers with pictures, how often they have won, and the Tua Pek Kong and Guan Yin 3D books. Share a dream with one tap.":
-  ("63 topik mimpi, daripada ular dan ikan hingga perkahwinan dan duit. Setiap satu ada nombor 4D bergambar, berapa kali ia pernah menang, serta buku 3D Tua Pek Kong dan Guan Yin. Kongsi mimpi dengan satu ketikan.",
-   "63个梦境主题，从蛇、鱼到结婚、钱财。每个主题都有带图的万字号码、中奖次数，以及大伯公和观音千字。一键分享你的梦。",
-   "பாம்பு, மீன் முதல் திருமணம், பணம் வரை 63 கனவுத் தலைப்புகள். ஒவ்வொன்றிலும் படங்களுடன் 4D எண்கள், அவை எத்தனை முறை வென்றன, துவா பெக் கோங் மற்றும் குவான் யின் 3D புத்தகங்கள். ஒரே தட்டலில் கனவைப் பகிருங்கள்."),
+ "120 dream topics, from snakes and fish to weddings and money. Each has its 4D numbers with pictures, how often they have won, and the Tua Pek Kong and Guan Yin 3D books. Share a dream with one tap.":
+  ("120 topik mimpi, daripada ular dan ikan hingga perkahwinan dan duit. Setiap satu ada nombor 4D bergambar, berapa kali ia pernah menang, serta buku 3D Tua Pek Kong dan Guan Yin. Kongsi mimpi dengan satu ketikan.",
+   "120个梦境主题，从蛇、鱼到结婚、钱财。每个主题都有带图的万字号码、中奖次数，以及大伯公和观音千字。一键分享你的梦。",
+   "பாம்பு, மீன் முதல் திருமணம், பணம் வரை 120 கனவுத் தலைப்புகள். ஒவ்வொன்றிலும் படங்களுடன் 4D எண்கள், அவை எத்தனை முறை வென்றன, துவா பெக் கோங் மற்றும் குவான் யின் 3D புத்தகங்கள். ஒரே தட்டலில் கனவைப் பகிருங்கள்."),
  "Open dream numbers ›": ("Buka nombor mimpi ›", "打开解梦号码 ›", "கனவு எண்களைத் திற ›"),
  "Snake": ("Ular", "蛇", "பாம்பு"), "Fish": ("Ikan", "鱼", "மீன்"), "Tiger": ("Harimau", "老虎", "புலி"),
 }

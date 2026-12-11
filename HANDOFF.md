@@ -342,10 +342,17 @@ line only count chosen providers. Home internals live inside `start(RAW)`, so Pl
   on desktop, in in-app browsers and once `localStorage 4dhs=1`. GA: `a2hs_tap`, `a2hs_installed`, `a2hs_ios_done`.
   Safari cannot tell whether an iPhone user really added the icon; "Got it" is taken as yes.
 
-- **Sitemap** (12 Dec): the visitor page `/sitemap/` now lists all 63 dream topics by category and the three
+- **Sitemap** (12 Dec): the visitor page `/sitemap/` now lists all dream topics (120) by category and the three
   how-to-play guides (102 links per language). XML: dream pages take the later of their last win and the last
   commit to `dream_pages.py`; `/sitemap/` takes the last commit to `sitemap_pages.py`. Check after a build:
   XML URLs must equal built pages (12,503 on 12 Dec, 0 difference).
+
+- **Dream topics 63 -> 120** (12 Dec): 57 topics added to `dream_topics.py` after reading every 4D match
+  (3,446 of the 10,000 numbers now sit in at least one topic; 480 topic pages + 4 hubs). Three new categories:
+  `travel`, `nature`, `food`. `LEAD` holds hand-picked lead numbers for the new topics. Entries about suicide and
+  a few other sensitive ones are excluded on purpose. The 3D book matches of the new topics were read once and the
+  wrong ones excluded. Hub pictures are now `hub-0..2.avif` (45 topics each, display order; only the first is
+  preloaded); `python3 tools/dream_img.py --hub` rebuilds just those, a full run takes ~13 min (234 sheets, 12 MB).
 
 ### Open
 - **HSTS** — user's decision, not started. Start at `max-age=86400`, no `includeSubDomains`,

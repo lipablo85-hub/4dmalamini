@@ -39,6 +39,23 @@ def sheet(items: list, size: int, cols: int, name: str) -> tuple:
     return cols, rows
 
 
+HUB_PER = 45   # topics per hub sheet (9 x 5): the hub page preloads only the first, the rest load as they are needed
+
+
+def hub_sheets(m: dict) -> dict:
+    """Hub tiles in the order the hub page shows them (by category), in sheets of HUB_PER."""
+    cats = list(DT.CATS)
+    ts = sorted(DT.TOPICS, key=lambda t: cats.index(t[0]))   # stable: keeps the order inside a category
+    for f in OUT.glob("hub*.avif"): f.unlink()
+    sheets = []
+    for s0 in range(0, len(ts), HUB_PER):
+        part = [("4d", (DT.LEAD.get(t[1]) or m[t[1]])[0]) for t in ts[s0:s0 + HUB_PER]]
+        name = f"hub-{s0 // HUB_PER}.avif"
+        cols, rows = sheet(part, 120, 9, name)
+        sheets.append([name, cols, rows])
+    return {"sheets": sheets, "per": HUB_PER, "order": [t[1] for t in ts]}
+
+
 def main() -> None:
     OUT.mkdir(exist_ok=True)
     for f in OUT.glob("*.avif"): f.unlink()
@@ -59,13 +76,18 @@ def main() -> None:
             for j, (kind, n) in enumerate(part): tiles[f"{kind}:{n}"] = [s // PER, j]
             total += (OUT / name).stat().st_size
         index[slug] = {"sheets": sheets, "tiles": tiles}
-    hub = [("4d", (DT.LEAD.get(t[1]) or m[t[1]])[0]) for t in DT.TOPICS]
-    cols, rows = sheet(hub, 120, 9, "hub.avif")
-    index["_hub"] = {"sheet": ["hub.avif", cols, rows], "order": [t[1] for t in DT.TOPICS]}
+    index["_hub"] = hub_sheets(m)
     (OUT / "index.json").write_text(json.dumps(index, separators=(",", ":")))
     n = len(list(OUT.glob("*.avif")))
-    print(f"{n} sheets, {(total + (OUT / 'hub.avif').stat().st_size) / 1048576:.2f} MB; largest {max(f.stat().st_size for f in OUT.glob('*.avif')) // 1024} KB")
+    print(f"{n} sheets, {(total + sum(f.stat().st_size for f in OUT.glob('hub*.avif'))) / 1048576:.2f} MB; largest {max(f.stat().st_size for f in OUT.glob('*.avif')) // 1024} KB")
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    if "--hub" in sys.argv:   # only the hub sheets (after changing LEAD or the topic order); seconds, not minutes
+        idx = json.loads((OUT / "index.json").read_text())
+        idx["_hub"] = hub_sheets(DT.match(DT.load_zh(ROOT)))
+        (OUT / "index.json").write_text(json.dumps(idx, separators=(",", ":")))
+        print("hub:", [(n, (OUT / n).stat().st_size // 1024) for n, _, _ in idx["_hub"]["sheets"]])
+    else:
+        main()

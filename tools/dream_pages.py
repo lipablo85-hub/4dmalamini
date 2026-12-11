@@ -256,13 +256,16 @@ def build(site) -> None:
         y = 0 if rows == 1 else (j // cols) * 100 / (rows - 1)
         return f'background-image:url({site.u("img/dream/" + name)});background-size:{cols * 100}% {rows * 100}%;background-position:{x:.4g}% {y:.4g}%'
 
-    hname, hcols, hrows = IDX["_hub"]["sheet"]
+    hsheets, hper = IDX["_hub"]["sheets"], IDX["_hub"]["per"]
+    hname = hsheets[0][0]            # only the first hub sheet is preloaded (it holds what shows first)
     hpos = {s: i for i, s in enumerate(IDX["_hub"]["order"])}
 
     def hbg(slug: str) -> str:
         j = hpos[slug]
-        return (f'background-image:url({site.u("img/dream/" + hname)});background-size:{hcols * 100}% {hrows * 100}%;'
-                f'background-position:{(j % hcols) * 100 / (hcols - 1):.4g}% {(j // hcols) * 100 / (hrows - 1):.4g}%')
+        name, hcols, hrows = hsheets[j // hper]; j %= hper
+        x = 0 if hcols == 1 else (j % hcols) * 100 / (hcols - 1)
+        y = 0 if hrows == 1 else (j // hcols) * 100 / (hrows - 1)
+        return f'background-image:url({site.u("img/dream/" + name)});background-size:{hcols * 100}% {hrows * 100}%;background-position:{x:.4g}% {y:.4g}%'
 
     for lang, x in T.items():
         hl, pre = LANGS[lang]
