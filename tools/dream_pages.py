@@ -45,6 +45,7 @@ T = {
  "ms": dict(hub="Nombor mimpi", home="Utama", sep=", ",
             title="Mimpi {X} Nombor Ekor 4D: {n} Nombor & Maksud", h1="Mimpi {x}: nombor ekor 4D",
             desc="Mimpi {x} nombor berapa? Kesemua {n} nombor ekor 4D untuk mimpi {x}, dengan gambar, maksud dan berapa kali ia menang sejak {s}.",
+            dshort="Mimpi {x} nombor berapa? {n} nombor ekor 4D untuk mimpi {x}, dengan gambar dan rekod kemenangan sejak {s}.",
             sub="{n} nombor 4D daripada kamus mimpi", sub3=" dan {b} nombor 3D",
             ans="Kamus 4D ada <b>{n}</b> nombor untuk mimpi {x}, termasuk {list}. Cari yang sepadan dengan mimpi anda di bawah.",
             won="Menang", last="terakhir", never="belum keluar", jump="Apa yang berlaku dalam mimpi?",
@@ -279,13 +280,15 @@ def build(site) -> None:
                     f'<p class="ans">{x["ans"].format(X=esc(X), x=esc(xl), n=len(nums), list=lst(True))}</p>{pk}{grid}{rk}{bkh}{faq}{relh}'
                     f'<p class="note">{esc(x["note"])}</p></div>')
             title = x["title"].format(X=X, x=xl, n=len(nums))
+            desc = x["desc"].format(X=X, x=xl, n=len(nums), s=S)
+            if len(desc) > 160 and "dshort" in x: desc = x["dshort"].format(X=X, x=xl, n=len(nums), s=S)
             fq = {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": hl,
                   "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": re.sub(r"<[^>]+>", "", a)}} for q, a in faqs]}
             il = {"@context": "https://schema.org", "@type": "ItemList", "name": title, "inLanguage": hl, "numberOfItems": len(nums),
                   "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": f"{n} {nm(n)}", "url": site.site + f"4d/{n}/"} for i, n in enumerate(top)]}
             lastw = max((h[0] for n in nums for h in site.hits.get(n, [])), default=site.dates[-1])
             pre_img = f'<link rel="preload" as="image" href="{site.u("img/dream/" + IDX[slug]["sheets"][0][0])}" type="image/avif" fetchpriority="high">'
-            site.page(P[lang], title + " | 4D Malam Ini" if len(title) <= 55 else title if len(title) <= 70 else x["h1"].format(X=X, x=xl), x["desc"].format(X=X, x=xl, n=len(nums), s=S),
+            site.page(P[lang], title + " | 4D Malam Ini" if len(title) <= 55 else title if len(title) <= 70 else x["h1"].format(X=X, x=xl), desc,
                       body, lang=hl, ld=[bld, il, fq], head=head_css + pre_img + alts, lastmod=d8(lastw).isoformat())
 
         # ---- hub ----
