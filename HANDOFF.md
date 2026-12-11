@@ -333,6 +333,9 @@ line only count chosen providers. Home internals live inside `start(RAW)`, so Pl
 - **Special-draw pill** on the home page now shows only from 3 days before the draw until the draw night
   (`renderSpd()` and `prerender_spd()` in build.py must keep the same rule).
 
+- **About page** has a sixth feature tab, Dream (`about.body.html`, `about.css` 6 columns, `about.js` `%6`;
+  its translations are the `DREAM` dict at the end of `about_i18n.py`, link placeholder `{{dream}}`).
+
 ### Open
 - **HSTS** — user's decision, not started. Start at `max-age=86400`, no `includeSubDomains`,
   no `preload`. Hard to undo; see the reasoning in the session history.

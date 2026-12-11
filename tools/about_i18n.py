@@ -6,7 +6,7 @@ E = [
  "★ Add my numbers", "See tonight's results", "draws on one live board", "watches your numbers", "5 yrs", "of history, any number", "free · no app · no sign-up",
  "Congratulations!", "Your number 2270 came out · Sports Toto · 1st Prize", "Every draw on one board", "So far", "What 4D Malam Ini keeps track of for you",
  "draws on record since Nov 2021", "winning numbers you can search", "dictionary entries with pictures", "days", "results every day of the week, Monday to Sunday",
- "Five features", "Five ways to follow the draw", "Mine", "Live", "History", "Jackpot", "Dictionary", "My numbers", "Your numbers, watched for you",
+ "Six features", "Six ways to follow the draw", "Mine", "Live", "History", "Jackpot", "Dictionary", "My numbers", "Your numbers, watched for you",
  "Save up to 20 numbers, exact or Box. Each new result is scanned instantly; yours light up in gold and a congratulations pops up on screen.",
  "Add my numbers ›", "+ add", "Live board", "Every result, the moment it lands",
  "From 6:55pm the board goes on standby, then fills in number by number as Magnum, Da Ma Cai, Toto, GD Lotto and 9 Lotto are drawn. No refreshing needed.",
@@ -42,7 +42,7 @@ MS = [
  "★ Tambah nombor saya", "Lihat keputusan malam ini", "cabutan dalam satu papan langsung", "memantau nombor anda", "5 thn", "sejarah, mana-mana nombor", "percuma · tiada aplikasi · tiada daftar",
  "Tahniah!", "Nombor anda 2270 keluar · Sports Toto · Hadiah Pertama", "Setiap cabutan dalam satu papan", "Setakat ini", "Apa yang 4D Malam Ini simpan untuk anda",
  "cabutan dalam rekod sejak Nov 2021", "nombor menang yang boleh dicari", "entri kamus bergambar", "hari", "keputusan setiap hari, Isnin hingga Ahad",
- "Lima ciri", "Lima cara mengikuti cabutan", "Saya", "Langsung", "Sejarah", "Jackpot", "Kamus", "Nombor saya", "Nombor anda, dipantau untuk anda",
+ "Enam ciri", "Enam cara mengikuti cabutan", "Saya", "Langsung", "Sejarah", "Jackpot", "Kamus", "Nombor saya", "Nombor anda, dipantau untuk anda",
  "Simpan sehingga 20 nombor, tepat atau Box. Setiap keputusan baru disemak serta-merta; nombor anda menyala emas dan ucapan tahniah muncul di skrin.",
  "Tambah nombor saya ›", "+ tambah", "Papan langsung", "Setiap keputusan, sebaik sahaja keluar",
  "Dari 6:55 petang papan bersedia, kemudian diisi nombor demi nombor ketika cabutan Magnum, Da Ma Cai, Toto, GD Lotto dan 9 Lotto dibuat. Tak perlu muat semula.",
@@ -78,7 +78,7 @@ ZH = [
  "★ 添加我的号码", "看今晚成绩", "期开彩同一成绩板", "帮你盯号码", "5年", "历史，任何号码", "免费 · 无需App · 无需注册",
  "恭喜！", "你的号码 2270 开出了 · 多多 · 头奖", "所有开彩，一个成绩板", "至今", "4D Malam Ini 为你记录了什么",
  "期开彩记录（2021年11月起）", "个可查询的中奖号码", "条附图片的字典条目", "天", "每天都有成绩，星期一到星期日",
- "五大功能", "五种方式追开彩", "我的", "直播", "历史", "积宝", "字典", "我的号码", "你的号码，帮你盯着",
+ "六大功能", "六种方式追开彩", "我的", "直播", "历史", "积宝", "字典", "我的号码", "你的号码，帮你盯着",
  "最多保存20个号码，正字或包字。每期新成绩一出立即核对；中了的号码亮金色，屏幕弹出恭喜。",
  "添加我的号码 ›", "+ 添加", "直播成绩板", "成绩一开出，马上看到",
  "晚上6:55起成绩板进入待机，万能、大马彩、多多、豪龙和 9 Lotto 开彩时逐个号码填上。无需刷新。",
@@ -114,7 +114,7 @@ TA = [
  "★ என் எண்களைச் சேர்", "இன்றிரவு முடிவுகள்", "குலுக்கல்கள் ஒரே நேரலைப் பலகையில்", "உங்கள் எண்களைக் கண்காணிக்கும்", "5 ஆண்டு", "வரலாறு, எந்த எண்ணும்", "இலவசம் · செயலி இல்லை · பதிவு இல்லை",
  "வாழ்த்துகள்!", "உங்கள் எண் 2270 வந்தது · Sports Toto · முதல் பரிசு", "எல்லா குலுக்கல்களும் ஒரே பலகையில்", "இதுவரை", "4D Malam Ini உங்களுக்காகச் சேமிப்பவை",
  "குலுக்கல்கள் (நவ 2021 முதல்)", "தேடக்கூடிய வெற்றி எண்கள்", "படங்களுடன் அகராதி பதிவுகள்", "நாட்கள்", "வாரத்தின் ஒவ்வொரு நாளும் முடிவுகள், திங்கள் முதல் ஞாயிறு வரை",
- "ஐந்து அம்சங்கள்", "குலுக்கலைப் பின்தொடர ஐந்து வழிகள்", "என்னுடையது", "நேரலை", "வரலாறு", "ஜாக்பாட்", "அகராதி", "என் எண்கள்", "உங்கள் எண்கள், உங்களுக்காகக் கண்காணிப்பு",
+ "ஆறு அம்சங்கள்", "குலுக்கலைப் பின்தொடர ஆறு வழிகள்", "என்னுடையது", "நேரலை", "வரலாறு", "ஜாக்பாட்", "அகராதி", "என் எண்கள்", "உங்கள் எண்கள், உங்களுக்காகக் கண்காணிப்பு",
  "20 எண்கள் வரை சேமியுங்கள், சரியான எண் அல்லது Box. ஒவ்வொரு புதிய முடிவும் உடனே சரிபார்க்கப்படும்; உங்கள் எண்கள் தங்க நிறத்தில் ஒளிரும், திரையில் வாழ்த்து தோன்றும்.",
  "என் எண்களைச் சேர் ›", "+ சேர்", "நேரலைப் பலகை", "ஒவ்வொரு முடிவும், வந்த நொடியே",
  "மாலை 6:55 முதல் பலகை தயார் நிலைக்குச் செல்லும்; பின்னர் Magnum, Da Ma Cai, Toto, GD Lotto மற்றும் 9 Lotto குலுக்கல்களும் நடக்கும்போதே எண் எண்ணாக நிரம்பும். புதுப்பிக்கத் தேவையில்லை.",
@@ -146,6 +146,21 @@ TA = [
 ]
 assert len(E) == len(MS) == len(ZH) == len(TA), (len(E), len(MS), len(ZH), len(TA))
 TR = {"ms": dict(zip(E, MS)), "zh": dict(zip(E, ZH)), "ta": dict(zip(E, TA))}
+# Dream feature (sixth tab), added 12 Dec 2026
+DREAM = {
+ "Dream": ("Mimpi", "解梦", "கனவு"),
+ "Dream numbers": ("Nombor mimpi", "解梦号码", "கனவு எண்கள்"),
+ "Had a dream? Find its number": ("Bermimpi? Cari nombornya", "做了梦？找出它的号码", "கனவு கண்டீர்களா? அதன் எண்ணைக் கண்டறியுங்கள்"),
+ "63 dream topics, from snakes and fish to weddings and money. Each has its 4D numbers with pictures, how often they have won, and the Tua Pek Kong and Guan Yin 3D books. Share a dream with one tap.":
+  ("63 topik mimpi, daripada ular dan ikan hingga perkahwinan dan duit. Setiap satu ada nombor 4D bergambar, berapa kali ia pernah menang, serta buku 3D Tua Pek Kong dan Guan Yin. Kongsi mimpi dengan satu ketikan.",
+   "63个梦境主题，从蛇、鱼到结婚、钱财。每个主题都有带图的万字号码、中奖次数，以及大伯公和观音千字。一键分享你的梦。",
+   "பாம்பு, மீன் முதல் திருமணம், பணம் வரை 63 கனவுத் தலைப்புகள். ஒவ்வொன்றிலும் படங்களுடன் 4D எண்கள், அவை எத்தனை முறை வென்றன, துவா பெக் கோங் மற்றும் குவான் யின் 3D புத்தகங்கள். ஒரே தட்டலில் கனவைப் பகிருங்கள்."),
+ "Open dream numbers ›": ("Buka nombor mimpi ›", "打开解梦号码 ›", "கனவு எண்களைத் திற ›"),
+ "Snake": ("Ular", "蛇", "பாம்பு"), "Fish": ("Ikan", "鱼", "மீன்"), "Tiger": ("Harimau", "老虎", "புலி"),
+}
+for _k, _v in DREAM.items():
+    for _l, _x in zip(("ms", "zh", "ta"), _v):
+        TR[_l][_k] = _x
 META = {
  "en": ("About 4D Malam Ini: Malaysia's 4D results, done right", "Every Malaysian 4D draw live on one board, your numbers watched for you, five years of history and the 万字图 dictionary. Free, no app, no sign-up."),
  "ms": ("Tentang 4D Malam Ini: keputusan 4D Malaysia, dibuat dengan betul", "Setiap cabutan 4D Malaysia langsung dalam satu papan, nombor anda dipantau, sejarah lima tahun dan kamus 万字图. Percuma, tiada aplikasi, tiada daftar."),

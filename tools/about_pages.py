@@ -27,7 +27,7 @@ def build(site) -> None:
             b = re.sub(r">(\s*)([^<>]+?)(\s*)<", lambda m: ">" + m.group(1) + tr.get(m.group(2), m.group(2)) + m.group(3) + "<", b)
         langs = "".join(f'<a href="{site.u(path(l))}"' + (' class="on"' if l == lang else "") + f' hreflang="{LANGS[l][0]}">{NAMES[l]}</a>' for l in LANGS)
         rep = {"{{home}}": site.u(pre), "{{root}}": site.u(""), "{{info}}": site.u(pre + "info/"), "{{about}}": site.u(path(lang)),
-               "{{guide}}": site.u(pre + "guide/"), "{{img}}": site.u("img/op/"), "{{langs}}": langs}
+               "{{guide}}": site.u(pre + "guide/"), "{{dream}}": site.u(pre + ("mimpi/" if lang == "ms" else "dream/")), "{{img}}": site.u("img/op/"), "{{langs}}": langs}
         for k, v in rep.items():
             b = b.replace(k, v)
         title, desc = I.META[lang]
