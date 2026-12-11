@@ -572,9 +572,9 @@ class Site:
 
     # Pages with no data date of their own. Pages that list draws change with the latest draw;
     # written guides change when their generator does (last git commit touching that file).
-    _LM_DATA = ("special-draw/", "sitemap/")
+    _LM_DATA = ("special-draw/",)
     _LM_SRC = {"guide/": "guide_pages.py", "info/": "info_pages.py", "about/": "about_pages.py",
-               "privacy/": "legal_pages.py", "terms/": "legal_pages.py", "contact/": "legal_pages.py", "data-policy/": "legal_pages.py"}
+               "dream-src/": "dream_pages.py", "sitemap/": "sitemap_pages.py", "privacy/": "legal_pages.py", "terms/": "legal_pages.py", "contact/": "legal_pages.py", "data-policy/": "legal_pages.py"}
 
     def _lastmod_fallback(self, tail: str, lastiso: str):
         if tail.startswith(self._LM_DATA): return lastiso
@@ -615,6 +615,8 @@ class Site:
             else:
                 g = "main"
             lm = lm or self._lastmod_fallback(tail, lastiso)
+            if g == "dreams":   # a dream page is as new as its last win or the last change to how the pages are built
+                lm = max(lm, self._lastmod_fallback("dream-src/", lm))
             groups[g].append(f"<url><loc>{loc}</loc>" + (f"<lastmod>{lm}</lastmod>" if lm else "") + "</url>")
         names, total = [], 0
         for g, rows in groups.items():

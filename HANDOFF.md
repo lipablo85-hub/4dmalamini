@@ -342,6 +342,11 @@ line only count chosen providers. Home internals live inside `start(RAW)`, so Pl
   on desktop, in in-app browsers and once `localStorage 4dhs=1`. GA: `a2hs_tap`, `a2hs_installed`, `a2hs_ios_done`.
   Safari cannot tell whether an iPhone user really added the icon; "Got it" is taken as yes.
 
+- **Sitemap** (12 Dec): the visitor page `/sitemap/` now lists all 63 dream topics by category and the three
+  how-to-play guides (102 links per language). XML: dream pages take the later of their last win and the last
+  commit to `dream_pages.py`; `/sitemap/` takes the last commit to `sitemap_pages.py`. Check after a build:
+  XML URLs must equal built pages (12,503 on 12 Dec, 0 difference).
+
 ### Open
 - **HSTS** — user's decision, not started. Start at `max-age=86400`, no `includeSubDomains`,
   no `preload`. Hard to undo; see the reasoning in the session history.
