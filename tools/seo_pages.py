@@ -180,7 +180,7 @@ class Site:
               "ta": ("அதிகாரப்பூர்வமற்ற குறிப்பு. பரிசு கோருவதற்கு முன் நிறுவனத்திடம் உறுதிப்படுத்துங்கள். 21+ · முஸ்லிம் அல்லாதவர்கள் மட்டும் · பொறுப்புடன் விளையாடுங்கள்.",
                      ("எண் சரிபார்ப்பு", "முடிவுகள் காப்பகம்", "4D அகராதி", "தகவல்", "தரவுக் கொள்கை", "விளையாடும் முறை", "தள வரைபடம்"), "தொடர்பு கொள்ள · Telegram")}
         ft, fl, fc = FT.get(lang, FT["ms"])
-        lp = {"en": "", "ms": "ms/", "zh-Hans": "zh/", "ta": "ta/"}.get(lang, "") if any(x in path for x in ("guide/", "info/", "about/", "-result/", "special-draw/", "4d-statistics/", "popular-4d-numbers/", "sitemap/")) else ""
+        lp = {"en": "", "ms": "ms/", "zh-Hans": "zh/", "ta": "ta/"}.get(lang, "") if any(x in path for x in ("guide/", "info/", "about/", "-result/", "special-draw/", "4d-statistics/", "popular-4d-numbers/", "sitemap/", "dream/", "mimpi/")) else ""
         DEFAULT_FOOT = (f"""<footer>{ft}<br>"""
                         f"""<a href="{self.u(lp)}">{fl[0]}</a> · <a href="{self.u('keputusan/')}">{fl[1]}</a> · <a href="{self.u('4d/')}">{fl[2]}</a> · <a href="{self.u(lp + 'info/')}">{fl[3]}</a> · <a href="{self.u('data-policy/')}">{fl[4]}</a> · <a href="{self.u(lp + 'guide/')}">{fl[5]}</a> · <a href="{self.u(lp + 'sitemap/')}">{fl[6]}</a><br>"""
                         f"""<a class="tg" href="https://t.me/ssgsales" target="_blank" rel="noopener"><i class="tgi" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.7.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.5 13.1l-4.7-1.5c-1-.3-1-1 .2-1.5L20.5 3c.9-.3 1.6.2 1.4 1.3Z"/></svg></i><span>{fc}</span></a></footer>""")
@@ -203,9 +203,9 @@ class Site:
         self.urls.append((canon, lastmod))
 
     def bnav(self, path: str, lang: str) -> str:
-        pre = {"en": "", "ms": "ms/", "zh-Hans": "zh/", "ta": "ta/"}.get(lang, "") if any(x in path for x in ("guide/", "info/", "about/", "-result/", "special-draw/", "4d-statistics/", "popular-4d-numbers/", "sitemap/")) else ""
+        pre = {"en": "", "ms": "ms/", "zh-Hans": "zh/", "ta": "ta/"}.get(lang, "") if any(x in path for x in ("guide/", "info/", "about/", "-result/", "special-draw/", "4d-statistics/", "popular-4d-numbers/", "sitemap/", "dream/", "mimpi/")) else ""
         lab = BN_LAB.get(lang, BN_LAB["ms"])
-        cur = 3 if ("guide/" in path or "info/" in path or "about/" in path or "special-draw/" in path or "4d-statistics/" in path or "popular-4d-numbers/" in path or "sitemap/" in path) else 2 if path.startswith("4d/") else 0 if path.startswith("keputusan/") else -1
+        cur = 3 if ("guide/" in path or "info/" in path or "about/" in path or "special-draw/" in path or "4d-statistics/" in path or "popular-4d-numbers/" in path or "sitemap/" in path) else 2 if (path.startswith("4d/") or "dream/" in path or "mimpi/" in path) else 0 if path.startswith("keputusan/") else -1
         hrefs = [self.u(pre), self.u(pre + "?tab=check"), self.u(pre + "?tab=dict"), self.u(pre + "info/")]
         return '<nav class="bnav" aria-label="Main"><div class="bw">' + "".join(
             f'<a href="{h}"' + (' aria-current="page"' if i == cur else "") + f'>{BN_ICONS[i]}<span>{esc(lab[i])}</span></a>' for i, h in enumerate(hrefs)) + "</div></nav>" + LIVEJS
@@ -403,7 +403,7 @@ class Site:
                     f'<div class="card"><dl>{dl}</dl></div>'
                     f'<a class="btn" href="{self.u("?n=" + n)}">Semak {n} dalam semua syarikat</a>{share}'
                     f"{kf}{freq}<h2>Sejarah menang {n} ({span})</h2>{hist}"
-                    + (f"<h2>Susunan digit sama (Box) · {len(perms)}</h2><div class=\"chips\">{box}</div>" if perms else "") + pn
+                    + (f"<h2>Susunan digit sama (Box) · {len(perms)}</h2><div class=\"chips\">{box}</div>" if perms else "") + __import__("dream_pages").number_links(self, n) + pn
                     + f'<p class="note">Sumber: keputusan rasmi syarikat, disemak semula. <a href="{self.u("data-policy/")}">Dasar data · Data policy</a></p>')
             lastmod = d8(hits[0][0]).isoformat() if hits else None
             ld_n = {"@context": "https://schema.org", "@type": "Dataset", "license": "https://creativecommons.org/licenses/by/4.0/", "name": f"4D {n} — sejarah menang", "inLanguage": "ms",
@@ -597,7 +597,7 @@ class Site:
         import re as _re
         lastiso = d8(self.dates[-1]).isoformat()
         links = "".join(f'<xhtml:link rel="alternate" hreflang="{hl}" href="{href}"/>' for hl, href in home_alternates)
-        groups = {"main": [], "results": [], "operators": [], "dictionary": []}
+        groups = {"main": [], "results": [], "operators": [], "dictionary": [], "dreams": []}
         for hl, href in home_alternates:
             if hl != "x-default":
                 groups["main"].append(f"<url><loc>{href}</loc><lastmod>{lastiso}</lastmod>{links}</url>")
@@ -606,6 +606,8 @@ class Site:
             tail = _re.sub(r"^(ms|zh|ta)/", "", path)
             if _re.match(r"4d/(\d{4}|\d{4}-\d{4})/$", tail):
                 g = "dictionary"
+            elif tail.startswith(("dream/", "mimpi/")):
+                g = "dreams"
             elif tail.startswith("keputusan/"):
                 g = "results"
             elif _re.search(r"-result/", tail):

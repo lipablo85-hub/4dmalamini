@@ -351,6 +351,9 @@ def main() -> None:
             (out / "data").mkdir(exist_ok=True)
             (out / books[key]).write_bytes(b)
             shutil.copytree(bs, out / "img" / key)
+    dimg = bdir / "dream_img"            # packed picture sheets for the dream pages (tools/dream_img.py)
+    if dimg.is_dir():
+        shutil.copytree(dimg, out / "img" / "dream", ignore=shutil.ignore_patterns("*.json"))
     text = load_text(Path(a.text)) if a.text else {}
     if a.dict or imgs or text:
         lines = build_dict(Path(a.dict) if a.dict else None, imgs, text)
@@ -425,7 +428,8 @@ def main() -> None:
                 .replace("__TITLE__", H.escape(title)).replace("__DESC__", H.escape(desc)).replace("__OGLOCALE__", locale[lang])
                 .replace("__H1__", H.escape(h1[lang])).replace("<!--SEO-->", SC.block(lang) + SC.faq_ld(lang)).replace('id="nav-guide" href="info/"', f'id="nav-guide" href="{"" if lang == "en" else lang + "/"}info/"').replace('id="home" href="./"', f'id="home" href="{"./" if lang == "en" else lang + "/"}"')
                 .replace('id="lnk-stats" href="4d-statistics/"', f'id="lnk-stats" href="/{"" if lang == "en" else lang + "/"}4d-statistics/"')
-                .replace('id="lnk-pop" href="popular-4d-numbers/"', f'id="lnk-pop" href="/{"" if lang == "en" else lang + "/"}popular-4d-numbers/"'))
+                .replace('id="lnk-pop" href="popular-4d-numbers/"', f'id="lnk-pop" href="/{"" if lang == "en" else lang + "/"}popular-4d-numbers/"')
+                .replace('id="dfab" href="dream/"', f'id="dfab" href="/{"" if lang == "en" else lang + "/"}{"mimpi" if lang == "ms" else "dream"}/"'))
         page = greeting(board_lang(rd_label(page, lang), lang), lang)
         pre_ = "" if lang == "en" else lang + "/"
 
@@ -436,16 +440,16 @@ def main() -> None:
             pf = "" if lg == "en" else lg + "/"
             FG = {
              "en": (("Results", [("Latest results", f"keputusan/{lastiso}/", 0), ("Results archive", "keputusan/", 1), ("Special draws", pf + "special-draw/", 0)]),
-                    ("Numbers", [("Check a number", pf + "check-4d-number/", 0), ("4D dictionary", "4d/", 0), ("Popular numbers", pf + "popular-4d-numbers/", 0), ("4D statistics", pf + "4d-statistics/", 0)]),
+                    ("Numbers", [("Check a number", pf + "check-4d-number/", 0), ("4D dictionary", "4d/", 0), ("Popular numbers", pf + "popular-4d-numbers/", 0), ("Dream numbers", pf + "dream/", 0), ("4D statistics", pf + "4d-statistics/", 0)]),
                     ("About", [("Info centre", pf + "info/", 0), ("How to play", pf + "guide/", 0), ("About us", pf + "about/", 0), ("Data policy", "data-policy/", 0), ("Sitemap", pf + "sitemap/", 0)])),
              "ms": (("Keputusan", [("Keputusan terkini", f"keputusan/{lastiso}/", 0), ("Arkib keputusan", "keputusan/", 1), ("Cabutan khas", pf + "special-draw/", 0)]),
-                    ("Nombor", [("Semak nombor", pf + "check-4d-number/", 0), ("Kamus 4D 万字图", "4d/", 0), ("Nombor popular", pf + "popular-4d-numbers/", 0), ("Statistik 4D", pf + "4d-statistics/", 0)]),
+                    ("Nombor", [("Semak nombor", pf + "check-4d-number/", 0), ("Kamus 4D 万字图", "4d/", 0), ("Nombor popular", pf + "popular-4d-numbers/", 0), ("Nombor mimpi", pf + "mimpi/", 0), ("Statistik 4D", pf + "4d-statistics/", 0)]),
                     ("Maklumat", [("Pusat info", pf + "info/", 0), ("Panduan 4D", pf + "guide/", 0), ("Tentang kami", pf + "about/", 0), ("Dasar data", "data-policy/", 0), ("Peta laman", pf + "sitemap/", 0)])),
              "zh": (("成绩", [("最新成绩", f"keputusan/{lastiso}/", 0), ("成绩记录", "keputusan/", 1), ("特别开彩", pf + "special-draw/", 0)]),
-                    ("号码", [("查号码", pf + "check-4d-number/", 0), ("万字图", "4d/", 0), ("热门号码", pf + "popular-4d-numbers/", 0), ("万字统计", pf + "4d-statistics/", 0)]),
+                    ("号码", [("查号码", pf + "check-4d-number/", 0), ("万字图", "4d/", 0), ("热门号码", pf + "popular-4d-numbers/", 0), ("解梦号码", pf + "dream/", 0), ("万字统计", pf + "4d-statistics/", 0)]),
                     ("关于", [("资讯中心", pf + "info/", 0), ("玩法指南", pf + "guide/", 0), ("关于我们", pf + "about/", 0), ("数据政策", "data-policy/", 0), ("网站地图", pf + "sitemap/", 0)])),
              "ta": (("முடிவுகள்", [("சமீபத்திய முடிவுகள்", f"keputusan/{lastiso}/", 0), ("முடிவுகள் காப்பகம்", "keputusan/", 1), ("சிறப்புக் குலுக்கல்", pf + "special-draw/", 0)]),
-                    ("எண்கள்", [("எண் சரிபார்", pf + "check-4d-number/", 0), ("4D அகராதி", "4d/", 0), ("பிரபல எண்கள்", pf + "popular-4d-numbers/", 0), ("4D புள்ளிவிவரம்", pf + "4d-statistics/", 0)]),
+                    ("எண்கள்", [("எண் சரிபார்", pf + "check-4d-number/", 0), ("4D அகராதி", "4d/", 0), ("பிரபல எண்கள்", pf + "popular-4d-numbers/", 0), ("கனவு எண்கள்", pf + "dream/", 0), ("4D புள்ளிவிவரம்", pf + "4d-statistics/", 0)]),
                     ("தகவல்", [("தகவல் மையம்", pf + "info/", 0), ("விளையாடும் முறை", pf + "guide/", 0), ("எங்களைப் பற்றி", pf + "about/", 0), ("தரவுக் கொள்கை", "data-policy/", 0), ("தள வரைபடம்", pf + "sitemap/", 0)])),
             }[lg]
             SL = ["magnum-4d-result", "da-ma-cai-result", "sports-toto-result", "gd-lotto-result", "9-lotto-result",
@@ -489,6 +493,8 @@ def main() -> None:
     STP.build(sp)
     import popular_pages as PPP
     PPP.build(sp)
+    import dream_pages as DRP            # dream-number pages (/dream/, /ms/mimpi/, ...)
+    DRP.build(sp)
     import check_pages as CKP
     CKP.build(sp)
     import legal_pages as LGP
