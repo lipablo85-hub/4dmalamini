@@ -324,6 +324,15 @@ and keeps whichever has more numbers; sources re-read every 8 s, page polls ever
 line only count chosen providers. Home internals live inside `start(RAW)`, so Playwright tests must drive the UI
 (click + clipboard / canvas hook), not call page functions.
 
+### 12 Dec: language offer bubble, special-draw reminder
+- **Language offer** (home page only, in `page.template.html` next to the `[data-lang]` click handler): an English
+  home page opened on a phone set to Chinese, Malay or Tamil shows a small bubble (`.lbub`) under the language
+  button. It only offers. It is skipped when a language is saved (`4dl`), on `?lang=` links and on /ms/ /zh/ /ta/.
+  × ends it for good, it fades after 14 s, and it shows at most 3 times (`4dlb`). GA events `lang_offer`,
+  `lang_offer_yes`, `lang_offer_no`. Reason: GA showed ~39% Chinese-setting browsers but few `/zh/` visits.
+- **Special-draw pill** on the home page now shows only from 3 days before the draw until the draw night
+  (`renderSpd()` and `prerender_spd()` in build.py must keep the same rule).
+
 ### Open
 - **HSTS** — user's decision, not started. Start at `max-age=86400`, no `includeSubDomains`,
   no `preload`. Hard to undo; see the reasoning in the session history.

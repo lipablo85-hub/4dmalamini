@@ -170,6 +170,7 @@ def prerender_spd(html: str) -> str:
     tag = '<a class="spd" id="spd" href="special-draw/" hidden></a>'
     if not nx or tag not in html: return html
     dd = (datetime.date(int(nx[:4]), int(nx[4:6]), int(nx[6:])) - now.date()).days
+    if dd > 3: return html   # the reminder shows only from 3 days before the draw
     day = datetime.date(int(nx[:4]), int(nx[4:6]), int(nx[6:]))
     cd = "Today" if dd == 0 else "Tomorrow" if dd == 1 else f"in {dd} days"
     pill = (f'<a class="spd{" today" if dd == 0 else ""}" id="spd" href="special-draw/" title="Magnum, Sports Toto, Da Ma Cai, Cash Sweep, Sabah 88, Sandakan">'
