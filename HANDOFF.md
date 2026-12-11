@@ -336,6 +336,12 @@ line only count chosen providers. Home internals live inside `start(RAW)`, so Pl
 - **About page** has a sixth feature tab, Dream (`about.body.html`, `about.css` 6 columns, `about.js` `%6`;
   its translations are the `DREAM` dict at the end of `about_i18n.py`, link placeholder `{{dream}}`).
 
+- **Add-to-phone-screen card** (`#hsa`, gold card above the home footer, 4 languages, keys `hs*`). Shown only to
+  people who have not added the site: Android when Chrome offers `beforeinstallprompt` (captured early in the head
+  as `window.__bip`), iPhone/iPad always until the three-step sheet is confirmed. Hidden inside the installed app,
+  on desktop, in in-app browsers and once `localStorage 4dhs=1`. GA: `a2hs_tap`, `a2hs_installed`, `a2hs_ios_done`.
+  Safari cannot tell whether an iPhone user really added the icon; "Got it" is taken as yes.
+
 ### Open
 - **HSTS** — user's decision, not started. Start at `max-age=86400`, no `includeSubDomains`,
   no `preload`. Hard to undo; see the reasoning in the session history.
