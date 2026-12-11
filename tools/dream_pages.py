@@ -23,7 +23,9 @@ MON = {"en": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oc
        "ta": ["ஜன", "பிப்", "மார்", "ஏப்", "மே", "ஜூன்", "ஜூலை", "ஆக", "செப்", "அக்", "நவ", "டிச"]}
 
 T = {
- "en": dict(hub="Dream numbers", home="Home", sep=", ",
+ "en": dict(hub="Dream numbers", shb="Share this dream", shok="Copied ✓", shfoot="What number is your dream? Check free at",
+            shtxt="🌙 {X} dream? These are its 4D dream numbers:\n{lines}\n\nAll {n} numbers with pictures and win records 👇",
+            home="Home", sep=", ",
             title="{X} Dream 4D Numbers: {n} Numbers & Meanings", h1="{X} dream: 4D numbers",
             desc="Dreamt of {x}? All {n} 4D dream numbers for {x}, with pictures, meanings and how often each has won since {s}.",
             sub="{n} 4D numbers from the dream dictionary", sub3=" and {b} 3D numbers",
@@ -42,7 +44,9 @@ T = {
             hdesc="What 4D number is your dream? {t} dream topics, from snakes to weddings, with pictures, meanings and real win records since {s}.",
             hlead="Pick what you dreamt about to see its 4D numbers, with pictures and real win records. {t} dream topics from three dream dictionary books.",
             cnt="{n} numbers", dict="Search all 10,000 numbers"),
- "ms": dict(hub="Nombor mimpi", home="Utama", sep=", ",
+ "ms": dict(hub="Nombor mimpi", shb="Kongsi mimpi ini", shok="Disalin ✓", shfoot="Mimpi anda nombor berapa? Semak percuma di",
+            shtxt="🌙 Mimpi {x}? Ini nombor ekor 4D untuk mimpi itu:\n{lines}\n\nKesemua {n} nombor dengan gambar dan rekod menang 👇",
+            home="Utama", sep=", ",
             title="Mimpi {X} Nombor Ekor 4D: {n} Nombor & Maksud", h1="Mimpi {x}: nombor ekor 4D",
             desc="Mimpi {x} nombor berapa? Kesemua {n} nombor ekor 4D untuk mimpi {x}, dengan gambar, maksud dan berapa kali ia menang sejak {s}.",
             dshort="Mimpi {x} nombor berapa? {n} nombor ekor 4D untuk mimpi {x}, dengan gambar dan rekod kemenangan sejak {s}.",
@@ -62,7 +66,9 @@ T = {
             hdesc="Mimpi anda nombor berapa? {t} topik mimpi, daripada ular hingga kahwin, dengan gambar, maksud dan rekod kemenangan sebenar sejak {s}.",
             hlead="Pilih apa yang anda mimpikan untuk melihat nombor 4D, dengan gambar dan rekod kemenangan sebenar. {t} topik mimpi daripada tiga buku kamus mimpi.",
             cnt="{n} nombor", dict="Cari dalam 10,000 nombor"),
- "zh": dict(hub="解梦号码", home="首页", sep="、",
+ "zh": dict(hub="解梦号码", shb="分享这个梦", shok="已复制 ✓", shfoot="梦见什么买什么号码？免费查询请上",
+            shtxt="🌙 梦见{X}？这些是{X}的万字解梦号码：\n{lines}\n\n全部 {n} 个号码，附图片和中奖记录 👇",
+            home="首页", sep="、",
             title="梦见{X}买什么万字？{n}个{X}的万字号码", h1="梦见{X}买什么万字",
             desc="梦见{X}是什么号码？{X}的全部 {n} 个万字解梦号码，附图片、含义和{s}以来的中奖次数。",
             sub="万字图里的 {n} 个万字号码", sub3="和 {b} 个 3D 号码",
@@ -81,7 +87,9 @@ T = {
             hdesc="梦见什么买什么号码？{t} 个梦境主题，从蛇到结婚，附图片、含义和{s}以来的真实中奖记录。",
             hlead="选出你梦见的东西，查看对应的万字号码、图片和真实中奖记录。共 {t} 个梦境主题，来自三本解梦书。",
             cnt="{n} 个号码", dict="搜索全部 10,000 个号码"),
- "ta": dict(hub="கனவு எண்கள்", home="முகப்பு", sep=", ",
+ "ta": dict(hub="கனவு எண்கள்", shb="இந்தக் கனவைப் பகிர்", shok="நகலெடுக்கப்பட்டது ✓", shfoot="உங்கள் கனவுக்கு என்ன எண்? இலவசமாகப் பாருங்கள்",
+            shtxt="🌙 {X} கனவா? அதற்கான 4D கனவு எண்கள்:\n{lines}\n\nபடங்கள், வெற்றிப் பதிவுகளுடன் {n} எண்களும் 👇",
+            home="முகப்பு", sep=", ",
             title="{X} கனவு 4D எண்கள்: {n} எண்கள், பொருள்", h1="{X} கனவு: 4D எண்கள்",
             desc="{X} கனவுக்கு என்ன எண்? {X} கனவுக்கான {n} 4D எண்கள், படங்கள், பொருள், {s} முதல் வென்ற முறைகள்.",
             sub="கனவு அகராதியில் இருந்து {n} 4D எண்கள்", sub3=", {b} 3D எண்கள்",
@@ -136,6 +144,7 @@ CSS = """.drm{--mu:#A9B4CC;--cd:#0F1F3D;--ln:#233862;--gold:#E9C46B}
 .drm details{border-bottom:1px solid #1A2C50;padding:12px 0}.drm details:last-child{border:0}
 .drm summary{font-weight:700;cursor:pointer}.drm details p{margin:8px 0 0;color:#D5DCEB;max-width:62ch}
 .drm .note{font-size:13px;color:var(--mu);margin-top:22px;max-width:62ch}
+.drm .shr{grid-template-columns:1fr 48px 48px;margin-top:26px}.drm .shr .sb{min-height:50px;font-size:15px;background:var(--gold);border-color:var(--gold);color:#1A1405}
 .drm .lead{color:var(--mu);margin:8px 0 0;max-width:62ch}
 .drm .hub{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
 .drm .hub a{display:flex;flex-direction:column;background:var(--cd);border:1px solid var(--ln);border-radius:14px;overflow:hidden;text-decoration:none;color:#F8F4E8}
@@ -145,6 +154,37 @@ CSS = """.drm{--mu:#A9B4CC;--cd:#0F1F3D;--ln:#233862;--gold:#E9C46B}
 .drm .hub span{font-size:12px;color:var(--mu);padding:2px 9px 9px}
 .drm .more{display:flex;justify-content:center;align-items:center;min-height:48px;margin-top:22px;border-radius:14px;border:1px solid rgba(233,196,107,.4);color:var(--gold);font-weight:700;text-decoration:none}
 @media (max-width:400px){.drm .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+"""
+
+SHARE_JS = r"""(function(){var b=document.querySelector(".drm .shr .sb");if(!b)return;var d=JSON.parse(b.dataset.sh),blob=null,job=null,F='system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans Tamil",sans-serif';
+function ga(m){try{gtag("event","share",{method:m,content_type:"dream",item_id:d.id})}catch(e){}}
+function img(u){return new Promise(function(r){var i=new Image();i.onload=function(){r(i)};i.onerror=function(){r(null)};i.src=u})}
+function rr(x,a,c,w,h,q){x.beginPath();x.moveTo(a+q,c);x.arcTo(a+w,c,a+w,c+h,q);x.arcTo(a+w,c+h,a,c+h,q);x.arcTo(a,c+h,a,c,q);x.arcTo(a,c,a+w,c,q);x.closePath()}
+function fit(x,t,w,s,min,wt){do{x.font=wt+" "+s+"px "+F;s-=2}while(x.measureText(t).width>w&&s>min);return t}
+function clip(x,t,w){if(x.measureText(t).width<=w)return t;while(t.length>1&&x.measureText(t+"…").width>w)t=t.slice(0,-1);return t+"…"}
+function make(){return job||(job=Promise.all(d.sheets.map(img)).then(function(S){var W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;var x=cv.getContext("2d");
+ var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#14306B");g.addColorStop(.5,"#0A1832");g.addColorStop(1,"#050C1F");x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle="rgba(255,255,255,.55)";for(var i=0;i<60;i++)x.fillRect((i*733+7)%W,(i*389+3)%330,3,3);
+ x.fillStyle="#F6CE62";x.beginPath();x.arc(968,112,58,0,7);x.fill();x.fillStyle="#12295C";x.beginPath();x.arc(992,96,52,0,7);x.fill();
+ x.textAlign="left";x.fillStyle="#F8F4E8";x.font="800 44px "+F;x.fillText("4D Malam Ini",60,96);x.fillStyle="#9FB0D3";x.font="600 28px "+F;x.fillText(d.brand,62,138);
+ x.fillStyle="#F8F4E8";x.fillText(fit(x,d.title,860,68,40,"800"),60,236);x.fillStyle="#E9C46B";x.font="700 32px "+F;x.fillText(d.sub,62,288);
+ var n=d.items.length,cols=3,rows=Math.ceil(n/cols),cw=300,gap=30,ch=420,y0=326+(rows<2?215:0);
+ d.items.forEach(function(it,k){var c=k%cols,r=Math.floor(k/cols),inrow=Math.min(cols,n-r*cols),x0=(W-(inrow*cw+(inrow-1)*gap))/2+c*(cw+gap),y=y0+r*(ch+gap);
+  x.fillStyle="#0F1F3D";rr(x,x0,y,cw,ch,26);x.fill();x.strokeStyle="#2B4476";x.lineWidth=2;x.stroke();
+  var im=S[it[2]];if(im){var tw=im.naturalWidth/it[3],th=im.naturalHeight/it[4];x.save();rr(x,x0,y,cw,cw,26);x.clip();x.drawImage(im,(it[5]%it[3])*tw,Math.floor(it[5]/it[3])*th,tw,th,x0,y,cw,cw);x.restore()}
+  x.textAlign="center";x.fillStyle="#FFE08A";x.font='800 62px ui-monospace,Menlo,Consolas,"Roboto Mono",monospace';x.fillText(it[0],x0+cw/2,y+cw+62);
+  x.fillStyle="#F8F4E8";x.font="600 27px "+F;x.fillText(clip(x,it[1],cw-24),x0+cw/2,y+cw+102)});
+ x.textAlign="center";x.fillStyle="#F8F4E8";fit(x,d.foot,980,34,24,"800");x.fillText(d.foot,W/2,1256);
+ x.fillStyle="#E9C46B";x.fillRect(0,H-78,W,78);x.fillStyle="#1A1405";x.font="800 42px "+F;x.fillText("www.4dmalamini.com",W/2,H-25);
+ return new Promise(function(res){cv.toBlob(function(bl){blob=bl;res(bl)},"image/jpeg",.88)})}).catch(function(){}))}
+var arm=function(){["pointerdown","scroll","keydown"].forEach(function(e){removeEventListener(e,arm,true)});setTimeout(make,300)};
+["pointerdown","scroll","keydown"].forEach(function(e){addEventListener(e,arm,{capture:true,passive:true})});
+b.addEventListener("click",function(){var t=d.text+"\n"+d.url,f=blob&&typeof File==="function"&&new File([blob],d.file,{type:"image/jpeg"});ga("native");
+ if(f&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:d.title,text:t}).catch(function(){});
+ else if(navigator.share)navigator.share({title:d.title,text:d.text,url:d.url}).catch(function(){});
+ else if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){b.textContent=d.ok},function(){});
+ if(!blob)make()});
+document.querySelectorAll(".drm .shr a").forEach(function(a){a.addEventListener("click",function(){ga(a.className)})})})();
 """
 
 d8 = lambda d: dt.date(int(d[:4]), int(d[4:6]), int(d[6:]))
@@ -190,7 +230,12 @@ def build(site) -> None:
     css_name = "assets/dr." + hashlib.sha256(CSS.encode()).hexdigest()[:8] + ".css"
     (site.out / "assets").mkdir(exist_ok=True)
     (site.out / css_name).write_text(CSS)
+    js_name = "assets/drs." + hashlib.sha256(SHARE_JS.encode()).hexdigest()[:8] + ".js"
+    (site.out / js_name).write_text(SHARE_JS)
     head_css = f'<link rel="stylesheet" href="{site.u(css_name)}">'
+    from urllib.parse import quote
+    WA = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.2A9.8 9.8 0 0 0 3.6 17l-1.4 4.8 5-1.3A9.8 9.8 0 1 0 12 2.2z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M8.4 7.4c.3-.6.6-.6 1-.6h.6c.2 0 .4.1.5.4l.8 1.9c.1.3 0 .5-.1.7l-.6.7c-.1.2-.1.4 0 .6.5 1 1.6 2.1 2.6 2.6.2.1.4.1.6 0l.7-.6c.2-.2.4-.2.7-.1l1.9.8c.3.1.4.3.4.5v.6c0 .3 0 .7-.6 1-.6.4-1.6.6-2.5.3-3-1-5.4-3.4-6.400-6.400-.3-.9-.1-1.9.4-2.400z" fill="currentColor"/></svg>'
+    FB = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M13.6 21.5v-8h2.700l.4-3.200h-3.100V8.300c0-.9.3-1.500 1.600-1.500h1.700V4a22 22 0 0 0-2.500-.1c-2.400 0-4.100 1.500-4.100 4.200v2.300H7.600v3.200h2.700v8z"/></svg>'
     s0, s1 = d8(site.dates[0]), d8(site.dates[-1])
     avg = round(site.ndraws * 23 / 10000)
     import seo_pages as SP
@@ -273,11 +318,23 @@ def build(site) -> None:
             fmtq = dict(X=X, x=xl, n=len(nums), s=S, v=avg, top=top[0], name=nm(top[0]), w=wins[top[0]])
             faqs = [(x["q1"].format(**fmtq), x["a1"].format(list=lst(False), **fmtq)), (x["q2"].format(**fmtq), x["a2"].format(**fmtq)), (x["q3"].format(**fmtq), x["a3"].format(**fmtq))]
             faq = f'<h2>{esc(x["faq"])}</h2><div class="card">' + "".join(f"<details><summary>{esc(q)}</summary><p>{a}</p></details>" for q, a in faqs) + "</div>"
+            pick = (lead + [n for n in top if n not in lead])[:6]
+            used = sorted({IDX[slug]["tiles"]["4d:" + n][0] for n in pick})
+            surl = site.site + P[lang] + "?utm_source=share&utm_medium=social&utm_campaign=dream"
+            stext = x["shtxt"].format(X=X, x=xl, n=len(nums), lines="\n".join(f"🔢 {n} {lower(nm(n))}" for n in lead))
+            sdata = {"id": slug, "title": x["h1"].format(X=X, x=xl), "sub": sub, "brand": x["hub"], "foot": x["shfoot"], "ok": x["shok"], "text": stext, "url": surl,
+                     "file": f"4d-dream-{DT.en_slug(t[3])}.jpg", "sheets": [site.u("img/dream/" + IDX[slug]["sheets"][i][0]) for i in used],
+                     "items": [[n, nm(n), used.index(IDX[slug]["tiles"]["4d:" + n][0]), IDX[slug]["sheets"][IDX[slug]["tiles"]["4d:" + n][0]][1],
+                                IDX[slug]["sheets"][IDX[slug]["tiles"]["4d:" + n][0]][2], IDX[slug]["tiles"]["4d:" + n][1]] for n in pick]}
+            share = (f'<div class="shr"><button type="button" class="sb" data-sh="{esc(json.dumps(sdata, ensure_ascii=False, separators=(",", ":")))}">{esc(x["shb"])}</button>'
+                     f'<a class="wa" href="https://api.whatsapp.com/send?text={quote(stext + chr(10) + surl)}" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp">{WA}</a>'
+                     f'<a class="fb" href="https://www.facebook.com/sharer/sharer.php?u={quote(surl)}" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook">{FB}</a></div>'
+                     f'<script src="{site.u(js_name)}" defer></script>')
             rel = [o for o in live if o[0] == cat and o[1] != slug][:14]
             relh = (f'<h2>{esc(x["rel"])}</h2><div class="chips">' + "".join(f'<a href="{site.u(paths(o)[lang])}">{esc(o[2 + li])}</a>' for o in rel)
                     + f'</div><a class="more" href="{site.u(HUB[lang])}">{esc(x["all"])} ›</a>')
             body = (f'<div class="drm">{lng}{bc}<h1>{esc(x["h1"].format(X=X, x=xl))}<small>{esc(sub)}</small></h1>'
-                    f'<p class="ans">{x["ans"].format(X=esc(X), x=esc(xl), n=len(nums), list=lst(True))}</p>{pk}{grid}{rk}{bkh}{faq}{relh}'
+                    f'<p class="ans">{x["ans"].format(X=esc(X), x=esc(xl), n=len(nums), list=lst(True))}</p>{pk}{grid}{rk}{bkh}{share}{faq}{relh}'
                     f'<p class="note">{esc(x["note"])}</p></div>')
             title = x["title"].format(X=X, x=xl, n=len(nums))
             desc = x["desc"].format(X=X, x=xl, n=len(nums), s=S)

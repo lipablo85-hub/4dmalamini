@@ -312,7 +312,7 @@ optional `LEAD` numbers and `GROUPS` (only Snake has groups). `tools/dream_img.p
 sheets of 30 tiles in `dream_img/` (committed: CI has no Pillow; ~4 min to run; rerun after changing topics).
 `tools/dream_pages.py` builds the pages (FAQPage + ItemList + Breadcrumb schema, hreflang, honesty line that dream numbers
 do not win more often) and `number_links()` adds "Mimpi berkaitan" chips to `/4d/NNNN/`. Sitemap group `sitemap-dreams.xml`.
-3D book matches (Tua Pek Kong / Guan Yin) were only skimmed. Review drafts: artifacts "Mimpi ular nombor 4D draft" and
+3D book matches (Tua Pek Kong / Guan Yin) were only skimmed. Topic pages have a share row before the FAQ: `SHARE_JS` (assets/drs.*.js) draws a 1080x1350 card in the browser from the topic's own picture sheet (six numbers, call-to-action, site address), share text lists the lead numbers, link carries `utm_campaign=dream`. Review drafts: artifacts "Mimpi ular nombor 4D draft" and
 "Dream pages plan". **Dream button**: `#dfab` in `page.template.html` (final design: child asleep in a bouncing gold moon, numbers 8173/1155/5016/1228 taking turns, the word on a gold band inside the circle as SVG text `#dfabt`), bottom right
 above the bottom nav, links to the hub in the page language, GA event `dream_button`.
 **Share cards**: footer call-to-action + `www.4dmalamini.com` bar; share text with the three prizes and a prompt; link has
