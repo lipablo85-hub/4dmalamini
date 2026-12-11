@@ -303,6 +303,27 @@ workflows' own token do not trigger `deploy.yml`; a push from a session does. Th
 pushes, ref edits and repo-settings writes; do those in the browser. All Dataset JSON-LD carries
 `license: CC BY 4.0` (owner's choice), explained on /data-policy/#licence.
 
+### 12 Dec: dream-number pages, dream button, share cards
+**Dream pages** (SEO play for "mimpi ular nombor ekor" / 梦见蛇 searches): 63 topics x 4 languages + a hub per language =
+256 pages. `/dream/<topic>/` (EN), `/ms/mimpi/<topik>/` (BM, Malay search words in the address), `/zh/dream/<topic>/`,
+`/ta/dream/<topic>/` (English slugs: non-Latin paths are risky on Pages). `tools/dream_topics.py` = topics, include/exclude
+patterns on the Chinese meaning (hand-read; `python3 tools/dream_topics.py <slug>` lists a topic's matches), categories,
+optional `LEAD` numbers and `GROUPS` (only Snake has groups). `tools/dream_img.py` packs each topic's pictures into AVIF
+sheets of 30 tiles in `dream_img/` (committed: CI has no Pillow; ~4 min to run; rerun after changing topics).
+`tools/dream_pages.py` builds the pages (FAQPage + ItemList + Breadcrumb schema, hreflang, honesty line that dream numbers
+do not win more often) and `number_links()` adds "Mimpi berkaitan" chips to `/4d/NNNN/`. Sitemap group `sitemap-dreams.xml`.
+3D book matches (Tua Pek Kong / Guan Yin) were only skimmed. Review drafts: artifacts "Mimpi ular nombor 4D draft" and
+"Dream pages plan". **Dream button**: `#dfab` in `page.template.html` (owner picked variant B1 "Night sky"), bottom right
+above the bottom nav, links to the hub in the page language, GA event `dream_button`.
+**Share cards**: footer call-to-action + `www.4dmalamini.com` bar; share text with the three prizes and a prompt; link has
+`utm_source=share`. Canvas colours inside `resCard()` must be `rgb()`, never hex: `themes.py` rewrites hex to CSS variables,
+which a canvas cannot read (the bar drew grey for a month).
+**Live GD Lotto**: gdlotto.net refuses Cloudflare and GitHub (403); `/api/live` reads check4d + 4d2ulive.com + live4d2u.net
+and keeps whichever has more numbers; sources re-read every 8 s, page polls every 15 s.
+**My numbers**: provider chips (`4dmineop` in localStorage, default MKT, "All" chip); wins, highlights, toast and the live
+line only count chosen providers. Home internals live inside `start(RAW)`, so Playwright tests must drive the UI
+(click + clipboard / canvas hook), not call page functions.
+
 ### Open
 - **HSTS** — user's decision, not started. Start at `max-age=86400`, no `includeSubDomains`,
   no `preload`. Hard to undo; see the reasoning in the session history.

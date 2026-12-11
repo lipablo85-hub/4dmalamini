@@ -4,14 +4,7 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
-      - name: Dream pages live?
-        run: |
-          UA="Mozilla/5.0 (Linux; Android 13) Chrome/130 Mobile Safari/537.36"
-          for u in dream/ dream/snake/ ms/mimpi/ ms/mimpi/ular/ zh/dream/fish/ ta/dream/wedding/ img/dream/ular-0.avif img/dream/hub.avif sitemap-dreams.xml 4d/0821/; do
-            echo "LIVE>> $(curl -s -o /tmp/o -w '%{http_code} %{size_download}' -A "$UA" https://www.4dmalamini.com/$u) $u"
-          done
-          echo "LIVE>> home button: $(curl -s -A "$UA" https://www.4dmalamini.com/zh/ | grep -o 'id="dfab" href="[^"]*"')"
-          echo "LIVE>> 0821 link: $(curl -s -A "$UA" https://www.4dmalamini.com/4d/0821/ | grep -o 'Mimpi ular[^<]*')"
-          echo "LIVE>> sitemap index: $(curl -s https://www.4dmalamini.com/sitemap.xml | grep -c sitemap-dreams)"
+      - name: Probe placeholder (rewrite freely)
+        run: echo "nothing to check"
