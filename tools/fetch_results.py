@@ -64,9 +64,18 @@ def parse_magnum(items: list, day: dt.date) -> dict | None:
 
 
 def fetch_magnum(day: dt.date) -> dict | None:
-    raw = get(f"https://www.magnum4d.my/results/past/between-dates/null/{day:%Y-%m-%d}/3",
-              {"Accept": "application/json", "Referer": "https://www.magnum4d.my/results/draw-results"})
-    return parse_magnum(json.loads(raw), day)
+    """Official past-results feed first. It can lag the draw by hours (16 Dec 2026: still on 13 Dec at 20:30
+    while the result was out at 19:30), so fall back to check4d.org; a later official reading that differs
+    only in order rewrites the row, any other difference is logged as CONFLICT."""
+    try:
+        raw = get(f"https://www.magnum4d.my/results/past/between-dates/null/{day:%Y-%m-%d}/3",
+                  {"Accept": "application/json", "Referer": "https://www.magnum4d.my/results/draw-results"})
+        r = parse_magnum(json.loads(raw), day)
+        if r:
+            return r
+    except Exception as e:
+        log(f"Magnum official feed unavailable ({type(e).__name__}); using check4d.org")
+    return parse_check4d_magnum(check4d_text(), day)
 
 
 # ---------- Da Ma Cai 1+3D: official API -> result file ----------
@@ -158,6 +167,25 @@ def parse_check4d_toto(text: str, day: dt.date) -> dict | None:
     return None
 
 
+def parse_check4d_magnum(text: str, day: dt.date) -> dict | None:
+    """Magnum 4D block of check4d.org (same layout as the Toto block). Blank Special slots (----) are skipped."""
+    m = re.search(r"Magnum 4D\s*萬能.*?Date:\s*(\d{2})-(\d{2})-(\d{4}).*?Draw No:\s*(\d+/\d{2})(.*?)(?:4D Jackpot 1 Prize|Da Ma Cai 1\+3D|SportsToto 4D)", text, re.S)
+    if not m or dt.date(int(m.group(3)), int(m.group(2)), int(m.group(1))) != day:
+        return None
+    body = m.group(5)
+    p = re.search(r"1st\D*?(\d{4}).*?2nd\D*?(\d{4}).*?3rd\D*?(\d{4})", body, re.S)
+    sp = re.search(r"Special(.*?)Consolation", body, re.S)
+    co = re.search(r"Consolation(.*)$", body, re.S)
+    if not (p and sp and co):
+        return None
+    top = list(p.groups())
+    s_ = re.findall(r"\b\d{4}\b", sp.group(1))[:10]
+    c_ = re.findall(r"\b\d{4}\b", co.group(1))[:10]
+    if complete(top, s_, c_):
+        return {"operator": "Magnum 4D", "draw_no": m.group(4), "top": top, "sp": s_, "co": c_}
+    return None
+
+
 def _amts(seg: str) -> list:
     """['RM 1,234.50 Won', ...] -> [{'a': '1,234.50', 'w': 'Won'}, ...]"""
     return [{"a": a, **({"w": w} if w else {})} for a, w in re.findall(r"RM\s*([\d,]+(?:\.\d+)?)\s*(Partially Won|Won)?", seg)]
@@ -233,9 +261,11 @@ def parse_check4d_extras(text: str, day: dt.date) -> dict:
             out.setdefault("M", {})["life"] = {"n": m.group(1).split(), "b": [m.group(2), m.group(3)]}
     b = _block(t, "Magnum Jackpot Gold", ["SINGAPORE", "Advertisements"])
     if dated(b):
-        m = re.search(r"Jackpot 1 ((?:\d ){6})\+ ((?:\d ){2})Prize : (RM [\d,.]+(?: Partially Won| Won)?).*?Jackpot 2 .*?Prize : (RM [\d,.]+(?: Partially Won| Won)?)", b)
+        # the numbers come out before the prize amounts (16 Dec 2026: "Prize :" still blank at 20:30), so the
+        # amounts are optional; a later pass fills them in (save_extras merges per key)
+        m = re.search(r"Jackpot 1 ((?:\d ){6})\+ ((?:\d ){2})Prize :\s*(RM [\d,.]+(?: Partially Won| Won)?)?.*?Jackpot 2 .*?Prize :\s*(RM [\d,.]+(?: Partially Won| Won)?)?", b)
         if m:
-            out.setdefault("M", {})["gold"] = {"n": m.group(1).replace(" ", ""), "b": m.group(2).replace(" ", ""), "jp": _amts(m.group(3)) + _amts(m.group(4))}
+            out.setdefault("M", {})["gold"] = {"n": m.group(1).replace(" ", ""), "b": m.group(2).replace(" ", ""), "jp": _amts(m.group(3) or "") + _amts(m.group(4) or "")}
     b = _block(t, "Sabah 88 4D", ["Sabah 88 Lotto", "CAMBODIA", "Grand Dragon", "Advertisements"])
     if dated(b):
         x = {"sl": slots(b), **jp(b)}
