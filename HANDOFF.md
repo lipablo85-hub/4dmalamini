@@ -354,6 +354,18 @@ line only count chosen providers. Home internals live inside `start(RAW)`, so Pl
   wrong ones excluded. Hub pictures are now `hub-0..2.avif` (45 topics each, display order; only the first is
   preloaded); `python3 tools/dream_img.py --hub` rebuilds just those, a full run takes ~13 min (234 sheets, 12 MB).
 
+### 16 Dec: 6D & Jackpot section was frozen at 1 Nov; a wrong prize order was saved
+- **`extras.json` never updated after the first save of a day.** `save_extras()` compared the stored entry with
+  itself (same dict object), so only the 19:00 pre-draw snapshot was kept: Toto 5D/6D and lotto, Da Ma Cai 3+3D,
+  Magnum Gold/Life were last saved on 1 Nov and the home "6D & Jackpot" section showed that date. Fixed (copy
+  before merging); 13 Dec was backfilled by hand. Draws between 4 Nov and 12 Dec cannot be recovered from the
+  live page, so those dates have 4D jackpot amounts only.
+- **Da Ma Cai 13 Dec was saved with 2nd and 3rd prize swapped** (the official feed showed them that way while
+  the draw was still running, then corrected). Row fixed. The fetcher now rewrites a saved row when a later
+  reading has the same 23 numbers in a different order (`CORRECTED` in the log); any other difference is still
+  only logged as `CONFLICT`. Audit on 16 Dec: Da Ma Cai and Magnum rows since 1 Aug match the official sites
+  (one Da Ma Cai date, 26 Sep, could not be fetched).
+
 ### Open
 - **HSTS** — user's decision, not started. Start at `max-age=86400`, no `includeSubDomains`,
   no `preload`. Hard to undo; see the reasoning in the session history.
