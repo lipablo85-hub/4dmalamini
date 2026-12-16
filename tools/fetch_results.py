@@ -610,10 +610,11 @@ def save_extras(path: Path, day: dt.date, dry: bool) -> None:
         return
     j = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     key = day.strftime("%Y%m%d")
-    cur = j.get(key, {})
+    old = j.get(key, {})
+    cur = dict(old)   # a copy: comparing the stored entry with itself hid every update after the first save (1 Nov - 13 Dec 2026)
     for k, v in x.items():
         cur[k] = {**cur.get(k, {}), **v}
-    if j.get(key) == cur:
+    if old == cur:
         return
     j[key] = cur
     j = {d: j[d] for d in sorted(j)[-40:]}
@@ -675,6 +676,7 @@ def main() -> int:
         for r in sorted((r for r in rows if r["operator"] in (N7, N9)), key=lambda r: (r["date"], r["operator"] == N9)):
             HIST9.append((dt.date.fromisoformat(r["date"]), 9 if r["operator"] == N9 else 7, _drawkey(r["draw_no"])))
         new = []
+        fixed = 0
         for name, fn in FETCHERS:
             if (name, day.isoformat()) in have and not a.dry_run:
                 old = have[(name, day.isoformat())]
@@ -682,8 +684,15 @@ def main() -> int:
                     r = fn(day)
                 except Exception:
                     r = None
-                if r and [old[c] for c in COLS[3:]] != r["top"] + r["sp"] + r["co"]:
-                    log(f"CONFLICT {name} {day}: site now shows different numbers than saved. Check by hand.")
+                now_ = (r["top"] + r["sp"] + r["co"]) if r else None
+                if now_ and [old[c] for c in COLS[3:]] != now_:
+                    if sorted(old[c] for c in COLS[3:]) == sorted(now_):
+                        # same 23 numbers in a different order: the source corrected prize positions after we saved
+                        # (Da Ma Cai, 13 Dec 2026: 2nd and 3rd prize were swapped while the draw was still running)
+                        old.update(row_of(r, day)); fixed += 1
+                        log(f"CORRECTED {name} {day}: prize order now matches the source ({' '.join(r['top'])})")
+                    else:
+                        log(f"CONFLICT {name} {day}: site now shows different numbers than saved. Check by hand.")
                 continue
             try:
                 r = fn(day)
@@ -696,7 +705,7 @@ def main() -> int:
             new.append(row_of(r, day))
             log(f"{name}: {day} {r['draw_no']} {' '.join(r['top'])}  OK")
         save_extras(Path(a.csv).with_name("extras.json"), day, a.dry_run)
-        if not new:
+        if not new and not fixed:
             return 0
         if a.dry_run:
             log(f"dry run: would add {len(new)} draw(s)")
