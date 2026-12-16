@@ -366,6 +366,11 @@ line only count chosen providers. Home internals live inside `start(RAW)`, so Pl
   only logged as `CONFLICT`. Audit on 16 Dec: Da Ma Cai and Magnum rows since 1 Aug match the official sites
   (one Da Ma Cai date, 26 Sep, could not be fetched).
 
+- **16 Dec follow-up:** extras now update every pass (Toto 5D/6D/lotto, Da Ma Cai 3+3D saved through the night).
+  Magnum's official past-results feed still ended at 13 Dec at 20:30 although the result was out at 19:30, so
+  `fetch_magnum()` now falls back to check4d (`parse_check4d_magnum`, same layout as Toto). Jackpot Gold numbers
+  are saved even while check4d still shows blank prize amounts. Magnum 16 Dec row and Gold were added by hand.
+
 ### Open
 - **HSTS** — user's decision, not started. Start at `max-age=86400`, no `includeSubDomains`,
   no `preload`. Hard to undo; see the reasoning in the session history.
