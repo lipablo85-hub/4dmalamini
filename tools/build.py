@@ -106,6 +106,21 @@ def board_lang(html: str, lang: str) -> str:
     html = html.replace("<small>3D Jackpot</small>", f"<small>{g('jp3', '3D Jackpot')}</small>").replace("<small>6D Jackpot</small>", f"<small>{g('j6', '6D Jackpot')}</small>")
     html = html.replace('<div class="nx">Next draw estimate:', f'<div class="nx">{g("nextEst", "Next draw estimate")}:')
     html = html.replace('<span class="w f">Won</span>', f'<span class="w f">{g("won", "Won")}</span>').replace('<span class="w p">Partially won</span>', f'<span class="w p">{g("pwon", "Partially won")}</span>')
+    # build-time text outside the script's strings: the "updated" stamp and the no-JavaScript note
+    UPD = {"ms": ("Dikemas kini", ["Jan", "Feb", "Mac", "Apr", "Mei", "Jun", "Jul", "Ogo", "Sep", "Okt", "Nov", "Dis"]), "zh": ("更新于", None), "ta": ("புதுப்பிக்கப்பட்டது", None)}
+    def upd(m):
+        d, mo, y, hm = m.group(1), m.group(2), m.group(3), m.group(4)
+        mi = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].index(mo)
+        w, ms = UPD[lang]
+        if lang == "zh": return f"{w} {y}年{mi + 1}月{d}日 {hm}"
+        return f"{w} {d} {ms[mi] if ms else mo} {y}, {hm}"
+    html = re.sub(r"Updated (\d{1,2}) (\w{3}) (\d{4}), (\d{1,2}:\d{2}[ap]m MYT)", upd, html)
+    NJ = {"ms": ("Hidupkan JavaScript untuk menyemak nombor. Anda masih boleh melayari", "arkib keputusan", "dan"),
+          "zh": ("请开启 JavaScript 以查询号码。你仍可浏览", "开彩记录", "和"),
+          "ta": ("எண்களைச் சரிபார்க்க JavaScript-ஐ இயக்கவும். நீங்கள் இன்னும் பார்க்கலாம்:", "முடிவுக் காப்பகம்", "மற்றும்")}
+    a1, a2, a3 = NJ[lang]
+    html = (html.replace("Turn on JavaScript to check numbers. You can still browse the", a1)
+                .replace('results archive</a> and the', f'{a2}</a> {a3}'))
     html = re.sub(r'(class="rsb" data-rs="[^"]+") aria-label="Share"', lambda m: f'{m.group(1)} aria-label="{H.escape(t.get("shareBtn", "Share"))}"', html)
     return html
 
