@@ -22,8 +22,11 @@ MSROOT = re.compile(r"^(magnum-4d-result|da-ma-cai-result|sports-toto-result|gd-
 
 
 def localize(doc: str, lang: str) -> str:
-    """Pages in English, Chinese or Tamil link into the main results page in the same language
-    instead of the Malay-only date and number pages: keputusan/YYYY-MM-DD/ -> {pre}?d=YYYYMMDD, 4d/NNNN/ -> {pre}?n=NNNN."""
+    """Home and app links (/, /?...) go to the home page in the page's own language; Malay pages also use the
+    ms/ copy of sections that have one. Date (keputusan/) and number (4d/) links stay on those static pages in every
+    language: until 17 Dec 2026 English/Chinese/Tamil pages linked /?d=YYYYMMDD and /?n=NNNN instead, ~50,000
+    links to home-page query URLs that Google crawled and indexed as duplicates of the real date and number pages.
+    Links marked rel="nofollow" (the "view in your language" app links) are left as written."""
     if lang not in LPRE and lang != "ms":
         return doc
     pre = "/" + LPRE.get(lang, "ms/")
@@ -32,25 +35,13 @@ def localize(doc: str, lang: str) -> str:
         h = re.sub(r"^(https://www\.4dmalamini\.com)?/", "", m.group(2))
         if lang == "ms" and not (h == "" or h.startswith("?")):
             return m.group(1) + "/ms/" + h + m.group(3) if MSROOT.match(h) else m.group(0)
-        x = re.fullmatch(r"keputusan/(\d{4})-(\d\d)-(\d\d)/", h)
-        if x:
-            return m.group(1) + pre + "?d=" + "".join(x.groups()) + m.group(3)
-        x = re.fullmatch(r"4d/(\d{4})/", h)
-        if x:
-            return m.group(1) + pre + "?n=" + x.group(1) + m.group(3)
         if h == "" or h.startswith("?"):
             return m.group(1) + pre + h + m.group(3)
         if lang == "ms":
             return m.group(0)
-        if h == "keputusan/":
-            return m.group(1) + pre + m.group(3)
-        if re.fullmatch(r"keputusan/\d{4}/(\d\d/)?", h):
-            return m.group(1) + pre + m.group(3)
-        if h == "4d/" or re.fullmatch(r"4d/\d{4}-\d{4}/", h):
-            return m.group(1) + pre + "?tab=dict" + m.group(3)
         return m.group(0)
     def tag(t):
-        return t.group(0) if "hreflang=" in t.group(0) else re.sub(r'(\bhref=")([^"]*)(")', f, t.group(0), count=1)
+        return t.group(0) if "hreflang=" in t.group(0) or 'rel="nofollow"' in t.group(0) else re.sub(r'(\bhref=")([^"]*)(")', f, t.group(0), count=1)
     return re.sub(r"<a\b[^>]*>", tag, doc)
 
 
@@ -102,6 +93,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 .sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.sum div{background:#172A4D;border-radius:12px;padding:10px;text-align:center}.sum b{display:block;font-size:22px}.sum span{font-size:12px;color:#A9B4CC}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips a{display:inline-flex;min-height:44px;align-items:center;padding:0 12px;border-radius:10px;background:#172A4D;text-decoration:none;color:#F8F4E8}
 .op{border-left:4px solid;padding-left:12px}
+.alng{margin:2px 0 12px;font-size:13px;opacity:.85}.alng a{display:inline-block;padding:6px 2px;min-height:24px}
 .dnav{display:grid;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center;margin:6px 0 10px}.dnav a,.dnav span{height:44px;border-radius:12px;display:grid;place-items:center;text-decoration:none;background:#0F1F3D;border:1px solid #233862;color:#C9D4EA;font-size:20px}.dnav span{opacity:.35}.dnav b{text-align:center;font-size:14px;line-height:1.25;color:#F8F4E8}.dnav b small{display:block;color:#9FB0D3;font-weight:600;font-size:11.5px}
 .jmp{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.jmp a{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 10px 0 6px;border-radius:999px;background:#0F1F3D;border:1px solid #233862;text-decoration:none;color:#E4EAF6;font-size:13px;font-weight:700}.jmp i{width:22px;height:22px;border-radius:6px;background:url(/img/op/tk11.webp) 0 0/242px 22px no-repeat}
 .sl{background:#0F1F3D;border:1px solid #1D3157;border-radius:18px;overflow:hidden;margin:12px 0;scroll-margin-top:70px;position:relative}
@@ -293,7 +285,7 @@ class Site:
                       "creator": {"@type": "Organization", "name": "4D Malam Ini", "url": self.site},
                       "variableMeasured": [{"@type": "PropertyValue", "name": nm, "value": " ".join(by[k][d][2][:3])} for k, nm, _, _ in OPS if d in by[k]]}
             body = (f"{nav}<h1>Keputusan 4D {self.date_ms(d)}<small><span lang='en'>4D results {dd:%A, %-d %B %Y}</span> · <span lang='zh-Hans'>{dd.year}年{dd.month}月{dd.day}日万字成绩</span></small></h1>"
-                    f'<div class="dnav">{pa}<b>{self.date_ms(d)}<small>{len(body_ops)} syarikat · companies</small></b>{na}</div>{jmp}'
+                    f'<div class="dnav">{pa}<b>{self.date_ms(d)}<small>{len(body_ops)} syarikat · companies</small></b>{na}</div>{self.app_langs("d=" + d)}{jmp}'
                     + "".join(body_ops) + self.verified(self.date_sh(d), "Keputusan disahkan") + f'<div class="pn">{prev}{nxt}</div><a class="arch" href="{self.u("keputusan/")}">Arkib keputusan · All past results ›</a>')
             ld_li = {"@context": "https://schema.org", "@type": "ItemList",
                      "name": f"Keputusan 4D {self.date_ms(d)}", "description": f"Keputusan 4D penuh {self.date_ms(d)}.",
@@ -303,6 +295,12 @@ class Site:
                                           "url": self.site + f"keputusan/{iso}/#r-{kk}"}
                                          for j, (kk, nm) in enumerate((k2, n2) for k2, n2, _, _ in OPS if d in by[k2])]}
             self.page(f"keputusan/{iso}/", title, desc, body, "ms", [ld, ld_res, ld_li], iso)
+
+    def app_langs(self, q: str) -> str:
+        """The same date or number in the home app in English, Chinese or Tamil. rel=nofollow: the static page is
+        the one to index (the app URLs carry a canonical back to it, see functions/)."""
+        return ('<p class="alng">' + " · ".join(f'<a rel="nofollow" href="/{p}?{q}" hreflang="{h}" lang="{h}">{t}</a>'
+                for p, h, t in (("", "en", "English"), ("zh/", "zh-Hans", "中文"), ("ta/", "ta", "தமிழ்"))) + "</p>")
 
     def number_pages(self, last: str) -> None:
         lo, hi = d8(self.dates[0]), d8(self.dates[-1])
@@ -401,7 +399,7 @@ class Site:
                      'if(navigator.clipboard)navigator.clipboard.writeText(x).then(ok,function(){prompt("WeChat",x)});else prompt("WeChat",x)}</script>')
             body = (f"{nav}<h1><span class=\"mono\">{n}</span> {esc(e['zh'])}<small>4D {n} meaning: {esc(e['en'])}{' · maksud: ' + esc(e['ms']) if e['ms'] else ''}</small></h1>{pic}"
                     f'<div class="card"><dl>{dl}</dl></div>'
-                    f'<a class="btn" href="{self.u("?n=" + n)}">Semak {n} dalam semua syarikat</a>{share}'
+                    f'<a class="btn" rel="nofollow" href="/ms/?n={n}">Semak {n} dalam semua syarikat</a>{self.app_langs("n=" + n)}{share}'
                     f"{kf}{freq}<h2>Sejarah menang {n} ({span})</h2>{hist}"
                     + (f"<h2>Susunan digit sama (Box) · {len(perms)}</h2><div class=\"chips\">{box}</div>" if perms else "") + __import__("dream_pages").number_links(self, n) + pn
                     + f'<p class="note">Sumber: keputusan rasmi syarikat, disemak semula. <a href="{self.u("data-policy/")}">Dasar data · Data policy</a></p>')
@@ -573,8 +571,10 @@ class Site:
     # Pages with no data date of their own. Pages that list draws change with the latest draw;
     # written guides change when their generator does (last git commit touching that file).
     _LM_DATA = ("special-draw/",)
+    _TEXT_ONLY = ("privacy/", "terms/", "contact/", "data-policy/")
+    _TEXT_DATE = {"data-policy/": "2026-11-10"}   # its text lives in seo_pages.py, which changes for other reasons: bump by hand
     _LM_SRC = {"guide/": "guide_pages.py", "info/": "info_pages.py", "about/": "about_pages.py",
-               "dream-src/": "dream_pages.py", "sitemap/": "sitemap_pages.py", "privacy/": "legal_pages.py", "terms/": "legal_pages.py", "contact/": "legal_pages.py", "data-policy/": "legal_pages.py"}
+               "sitemap/": "sitemap_pages.py", "privacy/": "legal_pages.py", "terms/": "legal_pages.py", "contact/": "legal_pages.py", "data-policy/": "legal_pages.py"}
 
     def _lastmod_fallback(self, tail: str, lastiso: str):
         if tail.startswith(self._LM_DATA): return lastiso
@@ -593,30 +593,45 @@ class Site:
     _lm_cache: dict = {}
 
     def sitemap(self, home_alternates: list) -> None:
-        """A sitemap index split by section, so Search Console reports indexing per group."""
+        """A sitemap index split by content category, so Search Console reports indexing per group: core pages,
+        reference pages, results by year, company pages, numbers by thousand, dream pages. lastmod follows the data
+        or text a page shows (a draw, a win, a text change), never the build date, so it only moves when the
+        page really changed; each index entry carries its file's newest lastmod."""
         import re as _re
         lastiso = d8(self.dates[-1]).isoformat()
         links = "".join(f'<xhtml:link rel="alternate" hreflang="{hl}" href="{href}"/>' for hl, href in home_alternates)
-        groups = {"main": [], "results": [], "operators": [], "dictionary": [], "dreams": []}
+        INFO = ("info/", "guide/", "about/", "privacy/", "terms/", "contact/", "data-policy/", "sitemap/")
+        years = sorted({d[:4] for d in self.dates}, reverse=True)
+        groups = {"main": [], "info": [], **{f"results-{y}": [] for y in years}, "operators": [],
+                  **{f"dictionary-{k}": [] for k in range(10)}, "dreams": []}
+        newest = {}
         for hl, href in home_alternates:
             if hl != "x-default":
                 groups["main"].append(f"<url><loc>{href}</loc><lastmod>{lastiso}</lastmod>{links}</url>")
+                newest["main"] = lastiso
         for loc, lm in self.urls:
             path = loc[len(self.site):]
             tail = _re.sub(r"^(ms|zh|ta)/", "", path)
-            if _re.match(r"4d/(\d{4}|\d{4}-\d{4})/$", tail):
-                g = "dictionary"
+            dm = _re.match(r"4d/(\d)\d{3}(?:-\d{4})?/$", tail)
+            ym = _re.match(r"keputusan/(\d{4})[-/]", tail)
+            if dm:
+                g = f"dictionary-{dm.group(1)}"
             elif tail.startswith(("dream/", "mimpi/")):
                 g = "dreams"
-            elif tail.startswith("keputusan/"):
-                g = "results"
+            elif ym and f"results-{ym.group(1)}" in groups:
+                g = f"results-{ym.group(1)}"
             elif _re.search(r"-result/", tail):
                 g = "operators"
+            elif tail.startswith(INFO):
+                g = "info"
             else:
                 g = "main"
+            if tail.startswith(self._TEXT_ONLY):   # text pages: the date their text last changed, not the latest draw
+                lm = self._TEXT_DATE.get(tail.split("/")[0] + "/") or self._lastmod_fallback(tail, lastiso)
             lm = lm or self._lastmod_fallback(tail, lastiso)
-            if g == "dreams":   # a dream page is as new as its last win or the last change to how the pages are built
-                lm = max(lm, self._lastmod_fallback("dream-src/", lm))
+            if g == "dreams":   # newest win among its numbers, or the last change to the topics themselves
+                lm = max(lm or "", __import__("dream_topics").CONTENT_DATE)
+            if lm: newest[g] = max(newest.get(g, ""), lm)
             groups[g].append(f"<url><loc>{loc}</loc>" + (f"<lastmod>{lm}</lastmod>" if lm else "") + "</url>")
         names, total = [], 0
         for g, rows in groups.items():
@@ -630,7 +645,7 @@ class Site:
             names.append((fn, len(rows)))
         (self.out / "sitemap.xml").write_text(
             '<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-            + "\n".join(f"<sitemap><loc>{self.site}{fn}</loc><lastmod>{lastiso}</lastmod></sitemap>" for fn, _ in names)
+            + "\n".join(f"<sitemap><loc>{self.site}{fn}</loc><lastmod>{newest.get(fn[8:-4], lastiso)}</lastmod></sitemap>" for fn, _ in names)
             + "\n</sitemapindex>", encoding="utf-8")
         (self.out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {self.site}sitemap.xml\n")
         self.sitemap_groups = names

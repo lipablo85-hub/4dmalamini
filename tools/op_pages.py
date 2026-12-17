@@ -208,7 +208,7 @@ def build(site) -> None:
                          f'<p class="lead">{esc(y_["lead"].format(**sub))}</p>'
                          f'<h2>{esc(y_["yrs"])}</h2><div class="chips yr">{ychips}</div>'
                          + secs + f'<div class="cta"><a class="p" href="{site.u(f"{pre}{slug}/")}">{esc(y_["all"].format(n=nm))}</a>'
-                         f'<a href="{site.u(f"keputusan/{yy}/") if lang == "ms" else site.u("?d=" + d8(rs[-1][0]).strftime("%Y%m%d"))}">{esc(x["archive"])} {yy}</a></div></div>')
+                         f'<a href="{site.u(f"keputusan/{yy}/")}">{esc(x["archive"])} {yy}</a></div></div>')
                 yld = {"@context": "https://schema.org", "@type": "Dataset", "license": "https://creativecommons.org/licenses/by/4.0/", "name": y_["h1"].format(**sub), "inLanguage": hl,
                        "description": y_["dsc"].format(**sub), "url": site.site + f"{pre}{slug}/{yy}/", "isAccessibleForFree": True,
                        "license": site.site + "data-policy/", "temporalCoverage": f"{d8(rs[0][0]).isoformat()}/{d8(rs[-1][0]).isoformat()}",

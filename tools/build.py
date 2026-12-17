@@ -686,14 +686,8 @@ HEADERS = """# Cloudflare Pages header rules.
 # Crawler files.
 /sitemap.xml
   Cache-Control: public, max-age=3600
-/sitemap-main.xml
+/sitemap-*
   Cache-Control: public, max-age=3600
-/sitemap-results.xml
-  Cache-Control: public, max-age=3600
-/sitemap-operators.xml
-  Cache-Control: public, max-age=3600
-/sitemap-dictionary.xml
-  Cache-Control: public, max-age=86400
 /robots.txt
   Cache-Control: public, max-age=86400
 

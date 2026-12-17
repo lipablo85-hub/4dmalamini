@@ -140,6 +140,10 @@ CATS = {"animal": ("Haiwan", "Animals", "动物", "விலங்குகள�
         "food": ("Makanan & minuman", "Food & drink", "饮食", "உணவு, பானம்")}
 
 # numbers to name first in a topic's answer line (otherwise the shortest, plainest entries are used)
+# Last change to the topics, their names or their number lists. Sitemap lastmod of a dream page is the later of
+# this and the newest win among its numbers; code-only changes (styles, scripts, analytics) do not move it.
+CONTENT_DATE = "2026-12-12"
+
 LEAD = {"ular": ["0821", "4852", "2949"],
         # the 57 topics added later lead with their plainest entries (shortest meaning)
         "serangga": ["0814", "0793", "0828"],

@@ -97,7 +97,7 @@ def build(site) -> None:
         co = "<ul>" + "".join(f'<li><a href="{site.u(pre + u + "/")}"><span class="lg" style="background-position:{-i * 26}px 0"></span>{esc(t)}</a></li>' for t, u, i in CO) + "</ul>"
         lastof = {d[:4]: d for d in sorted(site.dates)}
         ar = '<div class="yr">' + "".join(
-            f'<a href="{site.u(f"keputusan/{y}/") if lang == "ms" else site.u(pre) + "?d=" + lastof[y]}"><b>{y}</b><span>{esc(x["draws"].format(n=n))}</span></a>'
+            f'<a href="{site.u(f"keputusan/{y}/")}"><b>{y}</b><span>{esc(x["draws"].format(n=n))}</span></a>'
             for y, n in sorted(yrs.items(), reverse=True)) + "</div>"
         # every dream topic, by category (the hub link alone hid 63 pages per language from this page)
         import dream_topics as DT, dream_pages as DP

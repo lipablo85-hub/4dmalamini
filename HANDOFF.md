@@ -399,6 +399,21 @@ line only count chosen providers. Home internals live inside `start(RAW)`, so Pl
   Search Console: the Google account signed in to the owner's Chrome has no Search Console properties; the site is
   verified under another account.
 
+### 17 Dec: indexing recovery (Search Console: 353 indexed, 10,546 discovered-not-crawled, 1,498 crawled-not-indexed)
+- Audit found no technical block: no noindex, no X-Robots-Tag, robots.txt open, one self-canonical per page,
+  hreflang complete/reciprocal, all sitemap URLs canonical, 0 duplicate titles/descriptions, live URLs 200 in
+  0.1-0.3 s for Googlebot UA, no 429. Google first saw the site ~5 Nov; indexed peaked ~1.7K around 8-13 Nov and
+  fell ~14-16 Nov. The 10-14 Nov deploys were data backfills and housekeeping only.
+- **Real problem: home-page query URLs.** `localize()` turned every date/number link on English, Chinese and Tamil
+  pages into `/?d=YYYYMMDD` / `/?n=NNNN` (~50,000 links). Google crawled and indexed them (88 of 353 indexed) as
+  duplicates of `/keputusan/DATE/` and `/4d/NNNN/`. Fixed: links stay on the static pages in all languages; date and
+  number pages get a nofollow "English · 中文 · தமிழ்" row to the app view; `functions/index.js` (+ ms/zh/ta) set the
+  canonical of `?n=` / `?d=` home requests to the static page (HTMLRewriter, also a `Link` header) and drop the home
+  hreflang set. No redirects, no noindex. Shared code in `lib/canon.js`. Only those four exact paths run a function.
+- **Sitemaps:** main, info, results-YYYY, operators, dictionary-0..9, dreams. Dream lastmod = max(newest win,
+  `dream_topics.CONTENT_DATE`); legal pages use their text date; index entries carry each file's newest lastmod.
+- Not done on purpose (user's rule): no deletion, redirects or noindex of number/date pages.
+
 ### Open
 - **HSTS** — user's decision, not started. Start at `max-age=86400`, no `includeSubDomains`,
   no `preload`. Hard to undo; see the reasoning in the session history.
