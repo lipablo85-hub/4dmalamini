@@ -157,7 +157,7 @@ CSS = """.drm{--mu:#A9B4CC;--cd:#0F1F3D;--ln:#233862;--gold:#E9C46B}
 """
 
 SHARE_JS = r"""(function(){var b=document.querySelector(".drm .shr .sb");if(!b)return;var d=JSON.parse(b.dataset.sh),blob=null,job=null,F='system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans Tamil",sans-serif';
-function ga(m){try{gtag("event","share",{method:m,content_type:"dream",item_id:d.id})}catch(e){}}
+function ga(m){try{gtag("event","share_result",{method:m,content_type:"dream",item_id:d.id})}catch(e){}}
 function img(u){return new Promise(function(r){var i=new Image();i.onload=function(){r(i)};i.onerror=function(){r(null)};i.src=u})}
 function rr(x,a,c,w,h,q){x.beginPath();x.moveTo(a+q,c);x.arcTo(a+w,c,a+w,c+h,q);x.arcTo(a+w,c+h,a,c+h,q);x.arcTo(a,c+h,a,c,q);x.arcTo(a,c,a+w,c,q);x.closePath()}
 function fit(x,t,w,s,min,wt){do{x.font=wt+" "+s+"px "+F;s-=2}while(x.measureText(t).width>w&&s>min);return t}

@@ -384,6 +384,14 @@ line only count chosen providers. Home internals live inside `start(RAW)`, so Pl
   in English (URL was rewritten to `/zh/` etc.). A tiny script first in `<head>` now loads `/ms/`, `/zh/` or `/ta/`
   itself (query and hash kept, `?lang=en` respected). The language pages are unaffected (path wins, as before).
 
+- **GA4 events (17 Dec):** `result_view` {draw_date, source load|date|tab}, `historical_result_search` {search_term,
+  source link|typed, mode}, `dictionary_search` {search_term, after 1.2 s idle}, `language_switch` {from, to, method
+  menu|offer}, `share_result` {method, content_type result|dictionary|dream, item_id} (replaces `share`, also on dream
+  pages), `add_to_home_screen` {method android_prompt|ios_steps} (replaces a2hs_installed/a2hs_ios_done; `a2hs_tap`
+  stays). No notifications feature, so no `notification_subscribe`. `ga()` is now defined early in the app script.
+  Local tests: do NOT abort `/api/**` or `live.json` in Playwright, or the app script never starts (the prerender
+  then hides it; earlier "JS" checks were really no-JS until this was found).
+
 ### Open
 - **HSTS** — user's decision, not started. Start at `max-age=86400`, no `includeSubDomains`,
   no `preload`. Hard to undo; see the reasoning in the session history.
