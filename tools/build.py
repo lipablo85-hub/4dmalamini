@@ -105,6 +105,7 @@ def board_lang(html: str, lang: str) -> str:
     html = re.sub(r"<small>Jackpot (\d)</small>", lambda m: f"<small>{g('jpN', 'Jackpot {n}').replace('{n}', m.group(1))}</small>", html)
     html = html.replace("<small>3D Jackpot</small>", f"<small>{g('jp3', '3D Jackpot')}</small>").replace("<small>6D Jackpot</small>", f"<small>{g('j6', '6D Jackpot')}</small>")
     html = html.replace('<div class="nx">Next draw estimate:', f'<div class="nx">{g("nextEst", "Next draw estimate")}:')
+    html = html.replace('<span class="w f">Won</span>', f'<span class="w f">{g("won", "Won")}</span>').replace('<span class="w p">Partially won</span>', f'<span class="w p">{g("pwon", "Partially won")}</span>')
     html = re.sub(r'(class="rsb" data-rs="[^"]+") aria-label="Share"', lambda m: f'{m.group(1)} aria-label="{H.escape(t.get("shareBtn", "Share"))}"', html)
     return html
 
@@ -196,6 +197,75 @@ def j6(k: str, t3: list) -> str:
     return f'<div class="j6d"><small>6D Jackpot</small><b>{v}</b></div>' if v else '<div class="j6d wait"><small>6D Jackpot</small><b>------</b></div>'
 
 
+_XT: dict = {}   # extras.json, kept by prerender_latest for board_xin
+ZODIAC = {"Rat": "鼠", "Ox": "牛", "Tiger": "虎", "Rabbit": "兔", "Dragon": "龙", "Snake": "蛇", "Horse": "马", "Goat": "羊", "Monkey": "猴", "Rooster": "鸡", "Dog": "狗", "Pig": "猪", "Boar": "猪"}
+
+
+def xin(k: str, x: dict | None, lang: str, t) -> str:
+    """6D, 5D and jackpot draws inside a card: same markup as xin() in the page script (keeps the card height)."""
+    if not x: return ""
+    O = lambda i: t("o" + str(i))
+    money = lambda a: "RM " + a
+    wtag = lambda j: "" if not j or not j.get("w") else f'<span class="w {"f" if j["w"] == "Won" else "p"}">{t("won" if j["w"] == "Won" else "pwon")}</span>'
+    ball = lambda n, c, bo=False: f'<span class="ball{" bo" if bo else ""}" style="--b:{c}">{n}</span>'
+    sec = lambda s_, z="": f'<div class="sec">{s_}{f"<em>{z}</em>" if z and lang != "zh" else ""}</div>'
+    def amts(js, one=False):
+        if not js: return ""
+        return '<div class="amt">' + "".join(f'<div>{t("jpN").replace("{n}", str(i + 1)) if len(js) > 1 or not one else t("jpOne")}<b>{money(j["a"])}</b>{wtag(j)}</div>' for i, j in enumerate(js)) + "</div>"
+    def lot(nm, tag, o, c):
+        if not o: return ""
+        bo = '<span class="plus">+</span>' + ball(o["b"], c, True) if o.get("b") else ""
+        return (f'<div class="lo"><h4>{nm}<span>{tag}</span></h4><div class="balls">{"".join(ball(n, c) for n in o["n"])}'
+                f'{bo}</div>{amts(o.get("jp"), True)}</div>')
+    def dgr(rows, c):
+        if not rows: return ""
+        return '<table class="dt lr">' + "".join(
+            f'<tr><td><div class="gdg">{"".join('<b style="color:' + c + '">' + ch + '</b>' for ch in r["n"])}<span class="plus">+</span><b class="bo" style="background:{c}">{r["b"]}</b></div></td>'
+            f'<td class="r"><small>{t("jpN").replace("{n}", str(i + 1))}</small><b>{money(r["a"])}</b>{wtag(r)}</td></tr>' for i, r in enumerate(rows)) + "</table>"
+    h = ""
+    if k == "T":
+        if x.get("d6"):
+            n = x["d6"]
+            pt = lambda q: f'{n[:6 - q]}<i>{"*" * q}</i><em>{t("orW")}</em><i>{"*" * q}</i>{n[q:]}'
+            h += f'{sec("6D")}<table class="dt"><tr><td>{O(1)}</td><td class="dn">{n}</td></tr>' + "".join(f'<tr><td>{O(q + 1)}</td><td class="dm">{pt(q)}</td></tr>' for q in (1, 2, 3, 4)) + "</table>"
+        d5 = x.get("d5") or []
+        if len(d5) == 6:
+            h += (f'{sec("5D")}<div class="two"><table class="dt">' + "".join(f'<tr><td>{O(i + 1)}</td><td class="dn">{v}</td></tr>' for i, v in enumerate(d5[:3]))
+                  + '</table><table class="dt">' + "".join(f'<tr><td>{O(i + 4)}</td><td class="dn">{v}</td></tr>' for i, v in enumerate(d5[3:])) + "</table></div>")
+        if x.get("star") or x.get("power") or x.get("supreme"):
+            h += (sec(t("totoJp"), "多多积宝") + lot("Supreme Toto 6/58", "6/58", x.get("supreme"), "#C9A4FF") + lot("Power Toto 6/55", "6/55", x.get("power"), "#FF9E57")
+                  + lot("Star Toto 6/50", "6/50 + " + t("bonus"), x.get("star"), "#FFD34D"))
+    if k == "D" and x.get("b33"):
+        h += f'{sec(t("b33"))}<table class="dt">' + "".join(
+            f'<tr><td>{O(i + 1)}</td><td class="dn" style="font-size:22px">{r["n"]}<div class="z">{r["z"]} {ZODIAC.get(r["z"], "")}</div></td>'
+            f'<td class="r"><small>{t("bonusN").replace("{n}", str(i + 1))}</small><b>{money(r["a"])}</b><br>{wtag(r)}</td></tr>' for i, r in enumerate(x["b33"])) + "</table>"
+    if k == "M":
+        g = x.get("gold")
+        if g:
+            h += (f'{sec(t("gold"), "黄金万字积宝")}<div class="lo"><div class="gdg">{"".join(f"<b>{c}</b>" for c in g["n"])}<span class="plus">+</span>'
+                  f'{"".join('<b class="bo">' + c + '</b>' for c in g["b"])}</div>{amts(g.get("jp"))}</div>')
+        lf = x.get("life")
+        if lf:
+            h += (f'{sec(t("life"), "万能天天彩")}<div class="lo"><div class="balls">{"".join(ball(n, "#FFE36B") for n in lf["n"])}</div>'
+                  f'<div class="balls"><small>{t("bonus")}</small>{"".join(ball(n, "#E9B800", True) for n in lf["b"])}</div>'
+                  f'<div class="amt"><div>{t("grand")}<b>{t("lifeG")}</b></div></div></div>')
+    if k == "B":
+        if x.get("l645") or x.get("l6") or x.get("l5"):
+            h += (sec(t("sbLotto"), "沙巴88乐透") + lot("Lotto 6/45", "6/45 + " + t("bonus"), x.get("l645"), "#FF8A8A")
+                  + (f'<div class="lo"><h4>Lotto 6<span>{t("sbL6")}</span></h4>{dgr(x["l6"], "#FFD34D")}</div>' if x.get("l6") else "")
+                  + (f'<div class="lo"><h4>Lotto 5<span>{t("sbL5")}</span></h4>{dgr(x["l5"], "#7FD3FF")}</div>' if x.get("l5") else ""))
+        if x.get("d3"):
+            h += f'{sec("3D")}<div class="lo"><div class="s3 d3">' + "".join(f'<div><small>{O(i + 1)}</small><b>{v}</b></div>' for i, v in enumerate(x["d3"])) + "</div></div>"
+    return f'<div class="xin">{h}</div>' if h else ""
+
+
+def board_xin(html: str, lang: str) -> str:
+    """Fill the <!--XIN:k:date--> markers left by prerender_latest in the page's language."""
+    tl, en = lang_strings(html, lang), lang_strings(html, "en")
+    t = lambda k: (tl.get(k) or en.get(k, "")).replace('\\"', '"')
+    return re.sub(r"<!--XIN:(\w):(\d{8})-->", lambda m: xin(m.group(1), _XT.get(m.group(2), {}).get(m.group(1)), lang, t), html)
+
+
 def prerender_latest(html: str, data: dict, xt: dict | None = None) -> str:
     """Write the results board (classic result slips, official draw order) into the page; the page script redraws it in the visitor's language."""
     import datetime
@@ -226,7 +296,7 @@ def prerender_latest(html: str, data: dict, xt: dict | None = None) -> str:
                      f'<div class="s3">{"".join(nb(x) for x in n[:3])}</div>'
                      f'<div class="sec">Special<em>特别奖</em></div><div class="s5">{"".join(nb(x) for x in sorted(n[3:13]))}</div>'
                      f'<div class="sec">Consolation<em>安慰奖</em></div><div class="s5">{"".join(nb(x) for x in sorted(n[13:]))}</div>'
-                     f'{jp_bar((xt or {}).get(d, {}).get(k))}{j6(k, n[:3])}</article>')
+                     f'{jp_bar((xt or {}).get(d, {}).get(k))}{j6(k, n[:3])}<!--XIN:{k}:{d}--></article>')
     # DOM order = the order the page shows at build time (same rules as the .nd/.sJ/.sK CSS), so a
     # half-loaded board doesn't paint Magnum first and then jump when the daily games arrive.
     now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8)))
@@ -245,6 +315,7 @@ def prerender_latest(html: str, data: dict, xt: dict | None = None) -> str:
     assert "<!--BOARD-->" in html
     html = html.replace("<!--BOARD-->", "".join(cards)).replace('<nav class="jump" id="rjump" aria-label="Jump to company"></nav>', f'<nav class="jump" id="rjump" aria-label="Jump to company">{jump}</nav>')
     _RD["d"] = last
+    _XT.clear(); _XT.update(xt or {})
     return html.replace('<span id="rdlabel"></span>', f'<span id="rdlabel">Latest · {fd(last)}</span>')
 
 
@@ -431,7 +502,7 @@ def main() -> None:
                 .replace('id="lnk-stats" href="4d-statistics/"', f'id="lnk-stats" href="/{"" if lang == "en" else lang + "/"}4d-statistics/"')
                 .replace('id="lnk-pop" href="popular-4d-numbers/"', f'id="lnk-pop" href="/{"" if lang == "en" else lang + "/"}popular-4d-numbers/"')
                 .replace('id="dfab" href="dream/"', f'id="dfab" href="/{"" if lang == "en" else lang + "/"}{"mimpi" if lang == "ms" else "dream"}/"'))
-        page = greeting(board_lang(rd_label(page, lang), lang), lang)
+        page = greeting(board_xin(board_lang(rd_label(page, lang), lang), lang), lang)
         pre_ = "" if lang == "en" else lang + "/"
 
         # Footer: grouped link columns + company list, built for every language so the in-page

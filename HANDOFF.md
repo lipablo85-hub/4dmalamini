@@ -371,6 +371,14 @@ line only count chosen providers. Home internals live inside `start(RAW)`, so Pl
   `fetch_magnum()` now falls back to check4d (`parse_check4d_magnum`, same layout as Toto). Jackpot Gold numbers
   are saved even while check4d still shows blank prize amounts. Magnum 16 Dec row and Gold were added by hand.
 
+### 17 Dec: 6D, 5D and jackpot draws inside the result cards (design B, always shown)
+- The separate "6D & Jackpot" section (`#jx`, `renderJx`) is gone. `xin(k,x)` in the page script draws, inside the
+  card and only for the card's own draw date: Toto 6D/5D/Supreme/Power/Star, Da Ma Cai 3+3D, Magnum Jackpot Gold
+  and Life, Sabah 88 Lotto 6/45, 6, 5 and 3D. `xin()` in build.py writes the same markup: `prerender_latest` leaves
+  `<!--XIN:k:date-->` markers and `board_xin()` fills them per language. Keep the two in step (card heights were
+  identical with and without the script in all 4 languages on 17 Dec). Live/waiting cards show no extras.
+- `board_lang` now also translates the Won / Partially won badges.
+
 ### Open
 - **HSTS** — user's decision, not started. Start at `max-age=86400`, no `includeSubDomains`,
   no `preload`. Hard to undo; see the reasoning in the session history.
