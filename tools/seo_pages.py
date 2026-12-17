@@ -227,8 +227,11 @@ class Site:
     def verified(self, when: str, what: str) -> str:
         return ('<p class="vfy"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
                 'stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-                '<path d="M20 6 9 17l-5-5"/></svg><span>' + what + ' <b>' + when + '</b> daripada laman rasmi syarikat '
-                '(check4d, loto4d). <a href="' + self.u("data-policy/") + '">Sumber &amp; pembetulan ›</a></span></p>')
+                '<path d="M20 6 9 17l-5-5"/></svg><span>' + what + ' <b>' + when + '</b>. Sumber: laman keputusan rasmi Magnum 4D, '
+                'Da Ma Cai dan Super J3/J9; syarikat lain daripada penerbit keputusan bebas (check4d.org, 4d2ulive.com, loto4d.com), '
+                'disemak silang. <span lang="en">Sources: the official result services of Magnum 4D, Da Ma Cai and Super J3/J9; '
+                'independent results publishers for the others, cross-checked.</span> '
+                '<a href="' + self.u("data-policy/") + '">Sumber &amp; pembetulan ›</a></span></p>')
 
     def date_sh(self, d: str) -> str:
         x = d8(d)
@@ -286,7 +289,7 @@ class Site:
                       "variableMeasured": [{"@type": "PropertyValue", "name": nm, "value": " ".join(by[k][d][2][:3])} for k, nm, _, _ in OPS if d in by[k]]}
             body = (f"{nav}<h1>Keputusan 4D {self.date_ms(d)}<small><span lang='en'>4D results {dd:%A, %-d %B %Y}</span> · <span lang='zh-Hans'>{dd.year}年{dd.month}月{dd.day}日万字成绩</span></small></h1>"
                     f'<div class="dnav">{pa}<b>{self.date_ms(d)}<small>{len(body_ops)} syarikat · companies</small></b>{na}</div>{self.app_langs("d=" + d)}{jmp}'
-                    + "".join(body_ops) + self.verified(self.date_sh(d), "Keputusan disahkan") + f'<div class="pn">{prev}{nxt}</div><a class="arch" href="{self.u("keputusan/")}">Arkib keputusan · All past results ›</a>')
+                    + "".join(body_ops) + self.verified(self.date_sh(d), "Keputusan disemak") + f'<div class="pn">{prev}{nxt}</div><a class="arch" href="{self.u("keputusan/")}">Arkib keputusan · All past results ›</a>')
             ld_li = {"@context": "https://schema.org", "@type": "ItemList",
                      "name": f"Keputusan 4D {self.date_ms(d)}", "description": f"Keputusan 4D penuh {self.date_ms(d)}.",
                      "itemListOrder": "https://schema.org/ItemListOrderAscending", "numberOfItems": len(ks),

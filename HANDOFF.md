@@ -413,6 +413,13 @@ line only count chosen providers. Home internals live inside `start(RAW)`, so Pl
 - **Sitemaps:** main, info, results-YYYY, operators, dictionary-0..9, dreams. Dream lastmod = max(newest win,
   `dream_topics.CONTENT_DATE`); legal pages use their text date; index entries carry each file's newest lastmod.
 - Not done on purpose (user's rule): no deletion, redirects or noindex of number/date pages.
+- Source line (`verified()`) on date/number/statistics pages said results came "from the company's official site
+  (check4d, loto4d)" — wrong: those are independent publishers. Now names the real split (official services for
+  Magnum, Da Ma Cai, Super J3/J9; independent publishers for the rest), matching the data policy page.
+- Duplicate prize numbers audit (17 Dec): every draw has 23 numbers; repeats occur in 2.3-3.8% of draws for the big
+  companies (chance ~2.5%). Super J3's December repeats come straight from superj3.net's own feed. Cash Sweep,
+  Sandakan and Super J9 never repeat (those games appear to draw without repeats). Operator pages showed the same
+  newest draw as the home page in all languages.
 
 ### Open
 - **HSTS** — user's decision, not started. Start at `max-age=86400`, no `includeSubDomains`,
