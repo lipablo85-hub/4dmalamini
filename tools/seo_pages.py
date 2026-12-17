@@ -568,6 +568,11 @@ class Site:
         p = self.out / "404.html"
         self.page("404/", "Halaman tidak dijumpai | 4D Malam Ini", "Halaman ini tiada.", body)
         (self.out / "404" / "index.html").rename(p)
+        # a not-found page has no canonical address: drop the self-links and keep it out of the index
+        h = p.read_text(encoding="utf-8")
+        h = re.sub(r'<link rel="canonical"[^>]*>|<meta property="og:url"[^>]*>', "", h)
+        h = h.replace("<head>", '<head><meta name="robots" content="noindex">', 1)
+        p.write_text(h, encoding="utf-8")
         (self.out / "404").rmdir()
         self.urls.pop()
 
