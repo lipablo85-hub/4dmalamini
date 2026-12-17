@@ -6,5 +6,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Probe placeholder (rewrite freely)
-        run: echo "nothing to check"
+      - name: Live home pages carry the in-card 6D sections
+        run: |
+          for p in "" ms/ zh/ ta/; do
+            h=$(curl -s "https://www.4dmalamini.com/$p?x=$RANDOM")
+            echo "$p xin=$(grep -o 'class="xin"' <<<"$h" | wc -l) jx=$(grep -c 'id="jx"' <<<"$h") 6D=$(grep -o '079276' <<<"$h" | wc -l) 3+3D=$(grep -o '599170' <<<"$h" | wc -l)"
+          done
