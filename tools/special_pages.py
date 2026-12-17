@@ -72,6 +72,11 @@ T = {
             nxs="அடுத்த சிறப்புக் குலுக்கல்: {d}, இரவு 7 மணி.", rp="21+ · முஸ்லிம் அல்லாதவர்கள் மட்டும் · பொறுப்புடன் விளையாடுங்கள். 4D Malam Ini டிக்கெட் விற்பதோ பந்தயம் ஏற்பதோ இல்லை."),
 }
 
+EX = {'en': {'stt100': '{c} special draws since {a}, every one on a Tuesday. Busiest months: {m}.', 'title': '4D Special Draw {y}: Dates, Schedule & Results', 'co': ('Magnum', 'Toto', 'Da Ma Cai'), 'res': '1st prize', 'descn': 'Next 4D special draw: {d}, 7pm. All {y} special draw dates and every past special draw result for Magnum, Toto, Da Ma Cai and more.', 'sh': 'Special draws in numbers', 'stt': '{c} special draws since {a}; {t}% of them on a Tuesday. Busiest months: {m}.', 'cnt': '{c}', 'yq': 'How many special draws are there in a year?', 'ya': '{list}. Dates for the coming year are announced by the companies, usually a few at a time.', 'wq': 'Where can I see special draw results?', 'wa': 'On the night, results appear live on the 4D Malam Ini home page from 7pm. Every past special draw above links to its full results page for all companies.', 'ylist': '{y}: {c}', 'nod': 'No special draw dates for {y} have been announced yet.'}, 'ms': {'stt100': '{c} cabutan khas sejak {a}, semuanya pada hari Selasa. Bulan paling kerap: {m}.', 'title': 'Cabutan Khas 4D {y}: Tarikh, Jadual & Keputusan', 'co': ('Magnum', 'Toto', 'Da Ma Cai'), 'res': 'Hadiah pertama', 'descn': 'Cabutan khas 4D seterusnya: {d}, 7 malam. Semua tarikh cabutan khas {y} dan keputusan setiap cabutan khas lepas untuk Magnum, Toto, Da Ma Cai dan lagi.', 'sh': 'Cabutan khas dalam angka', 'stt': '{c} cabutan khas sejak {a}; {t}% pada hari Selasa. Bulan paling kerap: {m}.', 'cnt': '{c}', 'yq': 'Berapa kali cabutan khas setahun?', 'ya': '{list}. Tarikh tahun hadapan diumumkan oleh syarikat, biasanya beberapa tarikh sekali gus.', 'wq': 'Di mana boleh lihat keputusan cabutan khas?', 'wa': 'Pada malam cabutan, keputusan dipaparkan secara langsung di laman utama 4D Malam Ini dari 7 malam. Setiap cabutan khas lepas di atas dipautkan ke halaman keputusan penuh semua syarikat.', 'ylist': '{y}: {c}', 'nod': 'Tiada tarikh cabutan khas {y} diumumkan lagi.'}, 'zh': {'stt100': '自{a}起共 {c} 次特别开彩，全部在星期二。最常见的月份：{m}。', 'title': '{y}万字特别开彩：日期、时间表与成绩', 'co': ('万能', '多多', '大马彩'), 'res': '头奖', 'descn': '下一期万字特别开彩：{d} 晚上7点。{y}年全部特别开彩日期，以及万能、多多、大马彩等历年每一期特别开彩成绩。', 'sh': '特别开彩数据', 'stt': '自{a}起共 {c} 次特别开彩，其中 {t}% 在星期二。最常见的月份：{m}。', 'cnt': '{c} 次', 'yq': '一年有几次特别开彩？', 'ya': '{list}。来年的日期由各公司公布，通常一次公布几期。', 'wq': '特别开彩成绩在哪里看？', 'wa': '开彩当晚7点起，4D Malam Ini 首页会实时显示成绩。上面每一期特别开彩都链接到当晚所有公司的完整成绩页。', 'ylist': '{y}年 {c} 次', 'nod': '{y}年特别开彩日期尚未公布。'}, 'ta': {'stt100': '{a} முதல் {c} சிறப்புக் குலுக்கல்கள், அனைத்தும் செவ்வாய்க்கிழமை. அதிகம் நடந்த மாதங்கள்: {m}.', 'title': '4D சிறப்புக் குலுக்கல் {y}: தேதி & முடிவுகள்', 'co': ('Magnum', 'Toto', 'Da Ma Cai'), 'res': '1வது பரிசு', 'descn': 'அடுத்த 4D சிறப்புக் குலுக்கல்: {d}, இரவு 7. {y} சிறப்புக் குலுக்கல் தேதிகள், Magnum, Toto, Da Ma Cai கடந்த ஒவ்வொரு சிறப்புக் குலுக்கல் முடிவும்.', 'sh': 'சிறப்புக் குலுக்கல் எண்களில்', 'stt': '{a} முதல் {c} சிறப்புக் குலுக்கல்கள்; அவற்றில் {t}% செவ்வாய்க்கிழமை. அதிகம் நடந்த மாதங்கள்: {m}.', 'cnt': '{c}', 'yq': 'ஆண்டுக்கு எத்தனை சிறப்புக் குலுக்கல்கள்?', 'ya': '{list}. வரும் ஆண்டின் தேதிகளை நிறுவனங்கள் அறிவிக்கின்றன, பொதுவாக சில தேதிகள் ஒரே நேரத்தில்.', 'wq': 'சிறப்புக் குலுக்கல் முடிவுகளை எங்கே பார்க்கலாம்?', 'wa': 'அன்றிரவு 7 மணி முதல் 4D Malam Ini முகப்புப் பக்கத்தில் நேரலையாக வரும். மேலே உள்ள ஒவ்வொரு கடந்த சிறப்புக் குலுக்கலும் அனைத்து நிறுவனங்களின் முழு முடிவுப் பக்கத்துக்கு இணைக்கப்பட்டுள்ளது.', 'ylist': '{y}: {c}', 'nod': '{y} சிறப்புக் குலுக்கல் தேதிகள் இன்னும் அறிவிக்கப்படவில்லை.'}}
+ZHM = ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"]
+LONGM = {"en": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+         "ms": ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember"]}
+
 CSS = """.sdp{--mu:#9DB0D3;--cd:#0F1F3D;--ln:#1D3157;--gold:#E9C46B}.sdp h1{margin:8px 0 6px}.sdp .lead{color:var(--mu);margin:0 0 16px}
 .sdp .lng{display:flex;gap:6px;margin:4px 0 10px}.sdp .lng a{padding:5px 10px;border-radius:999px;border:1px solid var(--ln);text-decoration:none;font-size:13px;font-weight:800;color:#C9D4EA}.sdp .lng a[aria-current]{background:#F8F4E8;color:#07142B}
 .sdp .nx{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;background:linear-gradient(135deg,rgba(233,196,107,.18),rgba(233,196,107,.05));border:1px solid rgba(233,196,107,.5)}
@@ -80,7 +85,9 @@ CSS = """.sdp{--mu:#9DB0D3;--cd:#0F1F3D;--ln:#1D3157;--gold:#E9C46B}.sdp h1{marg
 .sdp .nx small{display:block;color:var(--mu);font-weight:700;font-size:12.5px}.sdp .nx strong{display:block;font-size:20px;color:#FFE7A3;margin:2px 0}.sdp .nx em{font-style:normal;display:inline-block;margin-top:4px;padding:4px 10px;border-radius:999px;background:var(--gold);color:#1A1405;font-weight:900;font-size:13px}
 .sdp .lg{display:flex;gap:4px;margin-top:8px}.sdp .lg i{width:22px;height:22px;border-radius:6px;background:url(/img/op/tk11.webp) 0 0/242px 22px no-repeat}
 .sdp table{width:100%;border-collapse:collapse;font-size:14px}.sdp th,.sdp td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--ln)}.sdp th{color:var(--mu);font-size:12px}
-.sdp .ok{color:#4ADE80;font-weight:800}.sdp .up{color:var(--gold);font-weight:800}.sdp .card{background:var(--cd);border:1px solid #233862;border-radius:18px;padding:6px 12px;margin-top:10px}
+.sdp .ok{color:#4ADE80;font-weight:800;text-decoration:none}.sdp .ok .mono{color:#F8F4E8;font-family:ui-monospace,Menlo,monospace;letter-spacing:.03em}.sdp td small{display:block;color:var(--mu);font-size:11px;font-weight:600}
+.sdp .yc{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.sdp .yc span{padding:8px 12px;border-radius:12px;background:var(--cd);border:1px solid #233862;font-weight:800}.sdp .yc span small{color:var(--gold);margin-left:6px}
+.sdp .ds small{display:block}.sdp td.dt{white-space:nowrap}.sdp .ok .mono{white-space:nowrap}.sdp .up{color:var(--gold);font-weight:800}.sdp .card{background:var(--cd);border:1px solid #233862;border-radius:18px;padding:6px 12px;margin-top:10px}
 .sdp .yr{margin-top:18px}.sdp .yr h3{font-size:15px;margin:0 0 8px;color:#F8F4E8}.sdp .ds{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .sdp .ds a{display:block;padding:10px 12px;border-radius:12px;background:var(--cd);border:1px solid #233862;text-decoration:none}.sdp .ds b{display:block;color:#F8F4E8;font-size:14px}.sdp .ds small{color:var(--mu);font-size:12px}.sdp .ds span{font-family:ui-monospace,Menlo,monospace;color:#FFE7A3;font-weight:800}
 .sdp details{background:var(--cd);border:1px solid #233862;border-radius:14px;padding:12px 14px;margin:8px 0}.sdp summary{font-weight:800;cursor:pointer}.sdp .rp{margin-top:20px;padding:12px 14px;border-radius:14px;background:rgba(255,90,95,.08);border:1px solid rgba(255,90,95,.35);font-size:13px}
@@ -103,8 +110,11 @@ def build(site) -> None:
     path = lambda l: LANGS[l][1] + "special-draw/"
     alts = "".join(f'<link rel="alternate" hreflang="{LANGS[l][0]}" href="{site.site}{path(l)}">' for l in LANGS) + f'<link rel="alternate" hreflang="x-default" href="{site.site}special-draw/">'
     names = {"en": "EN", "ms": "BM", "zh": "中文", "ta": "தமிழ்"}
+    data = {k: {r[0]: r for r in site.draws.get(k, [])} for k in "MTD"}
     for lang, x in T.items():
         hl, pre = LANGS[lang]
+        e = EX[lang]
+        top3 = lambda k8: [(e["co"][i], data[c].get(k8, (0, 0, ["–"]))[2][0]) for i, c in enumerate("MTD")]
 
         def fd(d, wd=True):
             if lang == "zh":
@@ -124,24 +134,40 @@ def build(site) -> None:
         rows = ""
         for d in [d for d in allsp if d.year == yr]:
             k = d.strftime("%Y%m%d")
-            st = (f'<a class="ok" href="{site.u("keputusan/" + d.isoformat() + "/")}">✓ {esc(x["done"])}</a>' if k in m else f'<span class="up">{esc(x["up"])}</span>')
-            rows += f"<tr><td>{esc(fd(d, False))}</td><td>{WD[lang][d.weekday()]}</td><td>{st}</td></tr>"
-        sch = f'<h2>{esc(x["sch"].format(y=yr))}</h2><div class="card"><table><tr>' + "".join(f"<th>{esc(c)}</th>" for c in x["st"]) + f"</tr>{rows}</table></div>"
+            st = (f'<a class="ok" href="{site.u("keputusan/" + d.isoformat() + "/")}"><span class="mono">{" · ".join(v for _, v in top3(k))}</span><small>{esc(" · ".join(c for c, _ in top3(k)))} ›</small></a>' if k in m else f'<span class="up">{esc(x["up"])}</span>')
+            rows += f'<tr><td class="dt">{esc(fd(d, False))}<small>{WD[lang][d.weekday()]}</small></td><td>{st}</td></tr>'
+        sch = (f'<h2>{esc(x["sch"].format(y=yr))}</h2><div class="card"><table><tr>' + "".join(f"<th>{esc(c)}</th>" for c in (x["st"][0], e["res"])) + f"</tr>{rows}</table></div>"
+               if rows else f'<h2>{esc(x["sch"].format(y=yr))}</h2><p>{esc(e["nod"].format(y=yr))}</p>')
+        # data summary: counts per year, weekday share, busiest months
+        held = sorted(d for d in allsp if d.strftime("%Y%m%d") in m)
+        per = {}
+        for d in held:
+            per[d.year] = per.get(d.year, 0) + 1
+        mc = {}
+        for d in held:
+            mc[d.month] = mc.get(d.month, 0) + 1
+        mname = lambda mm: ZHM[mm - 1] if lang == "zh" else (LONGM[lang][mm - 1] if lang in LONGM else MON["ta"][mm - 1])
+        busy = ("、" if lang == "zh" else ", ").join(f"{mname(mm)} ({mc[mm]})" for mm in sorted(mc, key=lambda mm: (-mc[mm], mm))[:3])
+        tue = round(100 * sum(d.weekday() == 1 for d in held) / max(1, len(held)))
+        stats = (f'<h2>{esc(e["sh"])}</h2><p>{esc(e["stt100" if tue == 100 else "stt"].format(c=len(held), a=fd(held[0], False), t=tue, m=busy))}</p><div class="yc">'
+                 + "".join(f'<span>{y}<small>{esc(e["cnt"].format(c=per[y]))}</small></span>' for y in sorted(per, reverse=True)) + "</div>") if held else ""
+        ylist = ("；" if lang == "zh" else "; ").join(e["ylist"].format(y=y, c=per[y]) for y in sorted(per, reverse=True) if y < today.year or y == yr)
         arch = f'<h2>{esc(x["arch"])}</h2><p class="lead" style="margin:0">{esc(x["archs"])}</p>'
         for y in sorted({d.year for d in past if d.year < yr}, reverse=True):
             arch += f'<div class="yr"><h3>{y}</h3><div class="ds">' + "".join(
-                f'<a href="{site.u("keputusan/" + d.isoformat() + "/")}"><b>{esc(fd(d, False))}</b><small>{esc(x["m1"])} <span>{m[d.strftime("%Y%m%d")][2][0]}</span></small></a>'
+                f'<a href="{site.u("keputusan/" + d.isoformat() + "/")}"><b>{esc(fd(d, False))}</b>' + "".join(f'<small>{esc(c)} <span>{v}</span></small>' for c, v in top3(d.strftime("%Y%m%d"))) + '</a>'
                 for d in sorted([d for d in past if d.year == y], reverse=True)) + "</div></div>"
-        faq = [(q, a.replace("{next}", nxs)) for q, a in x["faq"]]
+        faq = [(q, a.replace("{next}", nxs)) for q, a in x["faq"]] + [(e["yq"], e["ya"].format(list=ylist)), (e["wq"], e["wa"])]
         faqh = f'<h2>{esc(x["fh"])}</h2>' + "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for q, a in faq)
         what = f'<h2>{esc(x["what"])}</h2>' + "".join(f"<p>{esc(p)}</p>" for p in x["p"])
         js = ('<script>(function(){var e=document.querySelector("[data-sd]");if(!e)return;var t=new Date(Date.now()+288e5),a=Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate()),'
               'p=e.dataset.sd.split("-"),b=Date.UTC(+p[0],p[1]-1,+p[2]),n=Math.round((b-a)/864e5);if(n>1)e.textContent=' + json.dumps(x["days"]) + '.replace("{n}",n);'
               'else if(n===1)e.textContent=' + json.dumps(x["tom"]) + ';else if(n===0)e.textContent=' + json.dumps(x["today"]) + '})()</script>')
         bc, bld = site.crumbs([(x["home"], pre), (x["crumb"], None)])
-        body = (f'<div class="sdp">{lng}{bc}<h1>{esc(x["h1"])}</h1><p class="lead">{esc(x["lead"])}</p>{nxh}{sch}{what}{arch}{faqh}'
+        body = (f'<div class="sdp">{lng}{bc}<h1>{esc(x["h1"])}</h1><p class="lead">{esc(x["lead"])}</p>{nxh}{sch}{stats}{what}{arch}{faqh}'
                 f'<div class="rp">{esc(x["rp"])}</div></div>{js}')
         fld = {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": hl,
                "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}
-        site.page(path(lang), x["title"] + " | 4D Malam Ini", x["desc"], body, lang=hl, ld=[bld, fld],
+        desc = e["descn"].format(d=fd(nxt), y=yr) if nxt else x["desc"].replace("2026", str(yr))
+        site.page(path(lang), e["title"].format(y=yr) + " | 4D Malam Ini", desc, body, lang=hl, ld=[bld, fld],
                   head=f'<link rel="stylesheet" href="{site.u(css_name)}">' + alts)

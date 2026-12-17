@@ -27,7 +27,7 @@ DAY = {"en": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"
        "ta": ["திங்கள்", "செவ்வாய்", "புதன்", "வியாழன்", "வெள்ளி", "சனி", "ஞாயிறு"]}
 T = {
  "en": dict(h1="{n} Result Today", title="{n} Result Today – {d} | 4D Malam Ini", home="Home", crumb="{n} results",
-   desc="{n} result for {d}: 1st {a}, 2nd {b}, 3rd {c}. Full Special and Consolation numbers, last 10 draws and draw times. Live from 7pm.",
+   desc="{n} result for {d}: 1st {a}, 2nd {b}, 3rd {c}. Full Special and Consolation numbers, last 10 draws and draw times. {live}",
    latest="Latest {n} result", draw="Draw", p=("1st Prize", "2nd Prize", "3rd Prize", "Special", "Consolation"),
    lead="The {n} result for {day} {d} (draw {no}): 1st prize {a}, 2nd prize {b} and 3rd prize {c}. {sched} On draw nights this page and the live board update as soon as the numbers are out.",
    sched={"wss": "{n} draws every Wednesday, Saturday and Sunday at 7pm Malaysia time, plus special draws announced in advance (usually on a Tuesday).",
@@ -40,7 +40,7 @@ T = {
          "twice": "{n} draws twice a day: J3 from 3pm and J9 from 9pm."},
    more="More: all companies today ›", archive="Results archive ›", howto="How to play ›", t9=("J3 · 3pm", "J9 · 9pm")),
  "ms": dict(h1="Keputusan {n} Hari Ini", title="Keputusan {n} Hari Ini – {d} | 4D Malam Ini", home="Utama", crumb="Keputusan {n}",
-   desc="Keputusan {n} {d}: Pertama {a}, Kedua {b}, Ketiga {c}. Istimewa dan Saguhati penuh, 10 cabutan lepas. Langsung dari 7 malam.",
+   desc="Keputusan {n} {d}: Pertama {a}, Kedua {b}, Ketiga {c}. Istimewa dan Saguhati penuh, 10 cabutan lepas. {live}",
    latest="Keputusan {n} terkini", draw="Cabutan", p=("Hadiah Pertama", "Hadiah Kedua", "Hadiah Ketiga", "Istimewa", "Saguhati"),
    lead="Keputusan {n} untuk {day}, {d} (cabutan {no}): hadiah pertama {a}, kedua {b} dan ketiga {c}. {sched} Pada malam cabutan, halaman ini dan papan langsung dikemas kini sebaik nombor keluar.",
    sched={"wss": "{n} membuat cabutan setiap Rabu, Sabtu dan Ahad pada 7 malam waktu Malaysia, serta cabutan khas yang diumumkan lebih awal (biasanya hari Selasa).",
@@ -53,7 +53,7 @@ T = {
          "twice": "{n} membuat cabutan dua kali sehari: J3 dari 3 petang dan J9 dari 9 malam."},
    more="Semua syarikat hari ini ›", archive="Arkib keputusan ›", howto="Cara main ›", t9=("J3 · 3 ptg", "J9 · 9 mlm")),
  "zh": dict(h1="今日{n}万字成绩", title="今日{n}万字成绩 – {d} | 4D Malam Ini", home="首页", crumb="{n}成绩",
-   desc="{n}万字成绩 {d}：头奖 {a}，二奖 {b}，三奖 {c}。完整特别奖与安慰奖、最近10期成绩与开彩时间。晚上7点起直播。",
+   desc="{n}万字成绩 {d}：头奖 {a}，二奖 {b}，三奖 {c}。完整特别奖与安慰奖、最近10期成绩与开彩时间。{live}",
    latest="{n}最新成绩", draw="期数", p=("头奖", "二奖", "三奖", "特别奖", "安慰奖"),
    lead="{n} {d}（{day}，第 {no} 期）成绩：头奖 {a}，二奖 {b}，三奖 {c}。{sched}开彩夜号码一开出，本页与直播成绩板即刻更新。",
    sched={"wss": "{n}每逢星期三、六、日晚上7点（马来西亚时间）开彩，另有提前公布的特别开彩（通常在星期二）。", "sg": "{n}（新加坡博彩公司）逢星期三、六、日傍晚6点30分开彩（新马同一时间）。", "daily": "{n}每天晚上7点（马来西亚时间）开彩。",
@@ -65,7 +65,7 @@ T = {
    when={"wss": "{n}在星期三、六、日（及特别开彩日）晚上7点开彩。", "sg": "{n}逢星期三、六、日傍晚6点30分开彩。", "daily": "{n}每天晚上7点开彩。", "twice": "{n}每天开彩两次：J3 下午3点起，J9 晚上9点起。"},
    more="今日所有公司成绩 ›", archive="往期成绩 ›", howto="玩法 ›", t9=("J3 · 下午3点", "J9 · 晚上9点")),
  "ta": dict(h1="இன்றைய {n} முடிவுகள்", title="இன்றைய {n} முடிவுகள் – {d} | 4D Malam Ini", home="முகப்பு", crumb="{n} முடிவுகள்",
-   desc="{n} முடிவுகள் {d}: முதல் {a}, இரண்டாம் {b}, மூன்றாம் {c}. சிறப்பு & ஆறுதல் எண்கள், கடைசி 10 குலுக்கல். இரவு 7 முதல் நேரலை.",
+   desc="{n} முடிவுகள் {d}: முதல் {a}, இரண்டாம் {b}, மூன்றாம் {c}. சிறப்பு & ஆறுதல் எண்கள், கடைசி 10 குலுக்கல். {live}",
    latest="சமீபத்திய {n} முடிவு", draw="குலுக்கல்", p=("முதல் பரிசு", "இரண்டாம் பரிசு", "மூன்றாம் பரிசு", "சிறப்பு", "ஆறுதல்"),
    lead="{day}, {d} (குலுக்கல் {no}) {n} முடிவு: முதல் பரிசு {a}, இரண்டாம் {b}, மூன்றாம் {c}. {sched} குலுக்கல் இரவுகளில் எண்கள் வந்தவுடன் இந்தப் பக்கமும் நேரலைப் பலகையும் புதுப்பிக்கப்படும்.",
    sched={"wss": "{n} ஒவ்வொரு புதன், சனி, ஞாயிறு இரவு 7 மணிக்கு (மலேசிய நேரம்) குலுக்கல் நடத்துகிறது; முன்கூட்டியே அறிவிக்கப்படும் சிறப்பு குலுக்கல்களும் உண்டு.",
@@ -79,10 +79,48 @@ T = {
    more="இன்று அனைத்து நிறுவனங்களும் ›", archive="முடிவுக் காப்பகம் ›", howto="விளையாடும் முறை ›", t9=("J3 · மதியம் 3", "J9 · இரவு 9")),
 }
 GUIDE = {"M": "magnum-4d/", "D": "da-ma-cai-1-3d/", "T": "sports-toto-4d/"}
+LIVE = {"en": {"wss": "Live from 7pm.", "daily": "Live from 7pm.", "sg": "Live from 6:30pm.", "twice": "Live at 3pm and 9pm."},
+        "ms": {"wss": "Langsung dari 7 malam.", "daily": "Langsung dari 7 malam.", "sg": "Langsung dari 6:30 petang.", "twice": "Langsung 3 petang dan 9 malam."},
+        "zh": {"wss": "晚上7点起直播。", "daily": "晚上7点起直播。", "sg": "傍晚6点30分起直播。", "twice": "下午3点与晚上9点直播。"},
+        "ta": {"wss": "இரவு 7 முதல் நேரலை.", "daily": "இரவு 7 முதல் நேரலை.", "sg": "மாலை 6:30 முதல் நேரலை.", "twice": "மதியம் 3, இரவு 9 மணிக்கு நேரலை."}}
+# Where each company publishes its own results, and which ones the nightly fetch reads directly (the others come
+# from independent publishers: their official sites block servers or publish no machine-readable result).
+OFFICIAL = {"M": "magnum4d.my", "D": "damacai.com.my", "T": "sportstoto.com.my", "G": "gdlotto.com", "N": "9lotto.com", "J": "superj3.net",
+            "K": "superj3.net", "S": "singaporepools.com.sg", "C": "cashsweep.my", "B": "diriwan88.com", "H": "stc4d.com"}
+READ_OFFICIAL = {"M", "D", "J", "K"}
+# "{n} by the numbers": data from the archive, so each company page carries facts no other page has.
+ST = {
+ "en": dict(hot2="Most frequent winning numbers since {a} (all 23 prizes)", h="{n} by the numbers", rec="{c} draws on record, from {a} to {b}.", hot="Most frequent winning numbers in the last 12 months (all 23 prizes)",
+            rep="Numbers that won 1st prize more than once", none="No number has won 1st prize more than once since {a}.",
+            dig="Most common digit in 1st prize: {g} ({p}% of all 1st-prize digits; an even spread would be 10%).",
+            off="Source: the official {n} results service ({s}), checked again after each draw.",
+            ind="Source: independent results publishers (check4d.org, 4d2ulive.com, loto4d.com), cross-checked between them. {n}'s own results: {s}.",
+            note="Past frequency does not change the odds: every number has the same chance in every draw."),
+ "ms": dict(hot2="Nombor paling kerap menang sejak {a} (semua 23 hadiah)", h="{n} dalam angka", rec="{c} cabutan dalam rekod, dari {a} hingga {b}.", hot="Nombor paling kerap menang dalam 12 bulan lepas (semua 23 hadiah)",
+            rep="Nombor yang menang hadiah pertama lebih sekali", none="Tiada nombor menang hadiah pertama lebih sekali sejak {a}.",
+            dig="Digit paling kerap dalam hadiah pertama: {g} ({p}% daripada semua digit hadiah pertama; sama rata ialah 10%).",
+            off="Sumber: perkhidmatan keputusan rasmi {n} ({s}), disemak semula selepas setiap cabutan.",
+            ind="Sumber: penerbit keputusan bebas (check4d.org, 4d2ulive.com, loto4d.com), disemak silang. Keputusan rasmi {n}: {s}.",
+            note="Kekerapan lalu tidak mengubah peluang: setiap nombor mempunyai peluang sama dalam setiap cabutan."),
+ "zh": dict(hot2="自 {a} 起最常开出的号码（全部23个奖项）", h="{n}数据一览", rec="共收录 {c} 期，{a} 至 {b}。", hot="过去12个月最常开出的号码（全部23个奖项）",
+            rep="头奖开出过不止一次的号码", none="自 {a} 起，没有号码重复开出头奖。",
+            dig="头奖最常见的数字：{g}（占全部头奖数字的 {p}%；平均应为 10%）。",
+            off="数据来源：{n}官方成绩服务（{s}），每期开彩后再次核对。",
+            ind="数据来源：独立成绩发布网站（check4d.org、4d2ulive.com、loto4d.com），互相核对。{n}官方成绩：{s}。",
+            note="过往频率不会改变机会：每个号码每期的机会都一样。"),
+ "ta": dict(hot2="{a} முதல் அதிகம் வென்ற எண்கள் (அனைத்து 23 பரிசுகள்)", h="{n} எண்களில்", rec="{a} முதல் {b} வரை {c} குலுக்கல்கள் பதிவில் உள்ளன.", hot="கடந்த 12 மாதங்களில் அதிகம் வென்ற எண்கள் (அனைத்து 23 பரிசுகள்)",
+            rep="முதல் பரிசை ஒன்றுக்கு மேற்பட்ட முறை வென்ற எண்கள்", none="{a} முதல் எந்த எண்ணும் முதல் பரிசை ஒன்றுக்கு மேல் வெல்லவில்லை.",
+            dig="முதல் பரிசில் அதிகம் வரும் இலக்கம்: {g} (அனைத்து முதல் பரிசு இலக்கங்களில் {p}%; சமமாக இருந்தால் 10%).",
+            off="ஆதாரம்: {n} அதிகாரப்பூர்வ முடிவு சேவை ({s}), ஒவ்வொரு குலுக்கலுக்குப் பிறகும் மீண்டும் சரிபார்க்கப்படுகிறது.",
+            ind="ஆதாரம்: சுயாதீன முடிவு வெளியீட்டாளர்கள் (check4d.org, 4d2ulive.com, loto4d.com), ஒன்றோடொன்று சரிபார்க்கப்படுகிறது. {n} அதிகாரப்பூர்வ முடிவுகள்: {s}.",
+            note="கடந்த கால அதிர்வெண் வாய்ப்பை மாற்றாது: ஒவ்வொரு குலுக்கலிலும் ஒவ்வொரு எண்ணுக்கும் ஒரே வாய்ப்பு."),
+}
 CSS = """.chips.yr{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}.chips.yr a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;background:#0F1F3D;border:1px solid #233862;text-decoration:none;color:#F8F4E8;font-weight:700}.chips.yr a small{color:#9FB0D3;font-weight:600;font-size:11.5px}
 .opp .lead{color:#C9D3EA;line-height:1.65}.opp .card.op{border-left:4px solid var(--c)}.opp .cta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
 .opp .cta a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:#172A4D;color:#F8F4E8;text-decoration:none;font-weight:700}.opp .cta a.p{background:#E9C46B;color:#1B1300}
 .opp table{width:100%;border-collapse:collapse;font-size:14px}.opp td,.opp th{padding:9px 6px;border-bottom:1px solid #1A2C50;text-align:left}.opp th{color:#A9B4CC;font-size:12px}
+.opp .stat p{color:#C9D3EA;line-height:1.6;margin:8px 0}.opp .stat h3{font-size:14px;color:#A9B4CC;margin:14px 0 6px;font-weight:700}
+.opp .hot{display:flex;flex-wrap:wrap;gap:8px}.opp .hot a{display:inline-flex;align-items:baseline;gap:5px;min-height:40px;padding:8px 12px;border-radius:12px;background:#0F1F3D;border:1px solid #233862;color:#F8F4E8;text-decoration:none;font-family:ui-monospace,Menlo,monospace;font-weight:800;letter-spacing:.04em}.opp .hot a small{font-family:inherit;color:#E9C46B;font-weight:700;letter-spacing:0}
 .opp td.n{font-family:ui-monospace,Menlo,monospace;font-weight:700;letter-spacing:.04em}.opp details{border-bottom:1px solid #1A2C50;padding:12px 0}.opp summary{font-weight:700;cursor:pointer}.opp details p{color:#C9D3EA;margin:8px 0 0}"""
 
 
@@ -132,6 +170,35 @@ def build(site) -> None:
                 + (f'<div class="lbl">6D Jackpot</div><p class="mono" style="font-size:26px;font-weight:800;letter-spacing:.14em;margin:4px 0 0;color:#E9C46B">{"".join(v[2:] for v in n[:3])}</p>' if k in "JK" else "")
                 + '</section>')
 
+    def stats(keys, rows, lang, nm):
+        z = ST[lang]
+        allr = sorted((r for k in keys for r in rows[k]), key=lambda r: r[0])
+        if len(allr) < 20:
+            return ""
+        last = d8(allr[-1][0]); cut = (last - dt.timedelta(days=365)).strftime("%Y%m%d")
+        cnt, seen = {}, {}
+        for d, _, n in allr:
+            if d > cut:
+                for v in n:
+                    cnt[v] = cnt.get(v, 0) + 1; seen[v] = d
+        hot = sorted(cnt, key=lambda v: (-cnt[v], -int(seen[v]), v))[:6]
+        firsts = {}
+        for d, _, n in allr:
+            firsts.setdefault(n[0], []).append(d)
+        reps = sorted((v for v in firsts if len(firsts[v]) > 1), key=lambda v: (-len(firsts[v]), -int(firsts[v][-1])))[:5]
+        digs = [c for _, _, n in allr for c in n[0]]
+        g = max("0123456789", key=lambda c: (digs.count(c), -int(c)))
+        a, b = fd(allr[0][0], lang), fd(allr[-1][0], lang)
+        src = (z["off"] if keys[0] in READ_OFFICIAL else z["ind"]).replace("{n}", nm).replace("{s}", OFFICIAL[keys[0]])
+        h = (f'<section class="card stat"><h2 style="margin-top:0">{esc(z["h"].replace("{n}", nm))}</h2><p>{esc(z["rec"].format(c=len(allr), a=a, b=b))}</p>'
+             f'<h3>{esc(z["hot"] if allr[0][0] <= cut else z["hot2"].format(a=a))}</h3><div class="hot">' + "".join(f'<a href="{site.u(f"4d/{v}/")}">{v}<small>×{cnt[v]}</small></a>' for v in hot) + '</div>'
+             f'<h3>{esc(z["rep"])}</h3>')
+        h += (('<div class="hot">' + "".join(f'<a href="{site.u(f"4d/{v}/")}">{v}<small>×{len(firsts[v])}</small></a>' for v in reps) + '</div>') if reps
+              else f'<p>{esc(z["none"].format(a=a))}</p>')
+        h += (f'<p>{esc(z["dig"].format(g=g, p=round(100 * digs.count(g) / len(digs), 1)))}</p>'
+              f'<p>{esc(src)}</p><p style="font-size:13px;color:#A9B4CC">{esc(z["note"])}</p></section>')
+        return h
+
     for slug, keys, names, col, sk in CO:
         rows = {k: site.draws.get(k, []) for k in keys}
         if not any(rows.values()):
@@ -173,12 +240,13 @@ def build(site) -> None:
             body = (f'<div class="opp" style="--c:{col}">{nav}<h1>{esc(f(x["h1"]))}<small>{DAY[lang][d8(d).weekday()]}, {fd(d, lang)}{(" · " + x["draw"] + " " + esc(no)) if no else ""}</small></h1>'
                     f'<p class="lead">{esc(lead)}</p><div class="cta">{links[0]}</div>{cards}<div class="cta">{"".join(links[1:])}</div>'
                     f'<h2>{esc(f(x["prev"]))}</h2><table><tr><th>{x["date"]}</th><th>{x["draw"]}</th><th>{x["top"]}</th></tr>{trs}</table>'
+                    + stats(keys, rows, lang, nm) +
                     f'<h2>{esc(y_["yrs"])}</h2><div class="chips yr">{ychips}</div>'
                     f'<h2>{esc(f(x["faqh"]))}</h2>' + "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a_)}</p></details>" for q, a_ in faq) + "</div>")
             fql = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a_}} for q, a_ in faq]}
             alts = "".join(f'<link rel="alternate" hreflang="{LANGS[l][0]}" href="{site.site}{LANGS[l][1]}{slug}/">' for l in LANGS) + f'<link rel="alternate" hreflang="x-default" href="{site.site}{slug}/">'
             title = f(x["title"]).replace("{d}", fd(d, lang))
-            desc = f(x["desc"]).replace("{d}", fd(d, lang)).replace("{a}", n[0]).replace("{b}", n[1]).replace("{c}", n[2])
+            desc = f(x["desc"]).replace("{live}", LIVE[lang][sk]).replace("{d}", fd(d, lang)).replace("{a}", n[0]).replace("{b}", n[1]).replace("{c}", n[2])
             ld_d = {"@context": "https://schema.org", "@type": "Dataset", "license": "https://creativecommons.org/licenses/by/4.0/", "name": title.split(" | ")[0], "inLanguage": hl,
                     "description": desc, "url": site.site + path, "isAccessibleForFree": True,
                     "license": site.site + "data-policy/", "temporalCoverage": f"{d8(min(r[0] for k in keys for r in rows[k])).isoformat()}/{d8(d).isoformat()}",

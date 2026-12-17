@@ -134,9 +134,9 @@ T = {
   checkbtn="Semak nombor 4D", back="← Kembali ke Panduan 4D", res="Lihat keputusan terkini", lnk="Halaman rasmi",
 ),
 "zh": dict(
-  home="首页", guide="万字攻略", title="马来西亚万字怎么玩：大字、小字、Box 与奖金说明",
-  desc="马来西亚万字（4D）入门：大字与小字的分别、每 RM1 奖金、Box、iBox 与 Roll 玩法、中奖机会、开彩日期与查询成绩。",
-  h1="马来西亚万字（4D）怎么玩", sub="大字与小字、每 RM1 奖金、Box 与 iBox，以及真实的中奖机会，一次说清楚。",
+  home="首页", guide="万字攻略", title="万字是什么？马来西亚万字玩法、赔率与奖金（大字小字、iBox）",
+  desc="万字（4D）是什么、怎么玩：大字小字赔率、每 RM1 奖金表、Box 与 iBox 是什么、真实中奖机会，以及万能、多多、大马彩今晚开彩时间与成绩。",
+  h1="万字是什么？马来西亚万字（4D）玩法与赔率", sub="大字与小字、每 RM1 奖金、Box 与 iBox，以及真实的中奖机会，一次说清楚。",
   toc=[("pick", "选号码"), ("bigsmall", "大字或小字"), ("ways", "Box 与 iBox"), ("odds", "中奖机会"), ("days", "开彩日期"), ("rules", "规则")],
   s1="选一个4位数号码", p1="从 <strong>0000</strong> 到 <strong>9999</strong> 任选一个，共 10,000 个号码。很多人用生日、车牌，或在<a href=\"{dict}\">万字图</a>里查梦境对应的号码。每个号码在每期的机会都完全一样。",
   s2="选择大字或小字", p2="每期开出 23 个中奖号码：头奖、二奖、三奖，10 个特别奖（入围奖）和 10 个安慰奖。",
