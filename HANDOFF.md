@@ -379,6 +379,11 @@ line only count chosen providers. Home internals live inside `start(RAW)`, so Pl
   identical with and without the script in all 4 languages on 17 Dec). Live/waiting cards show no extras.
 - `board_lang` now also translates the Won / Partially won badges.
 
+- **Language mix-up on the home page (17 Dec):** a visitor with a saved language (`4dl`, or `?lang=`) who opened the
+  English home `/` got results in their language but the server-rendered intro, company links, schedule and FAQ
+  in English (URL was rewritten to `/zh/` etc.). A tiny script first in `<head>` now loads `/ms/`, `/zh/` or `/ta/`
+  itself (query and hash kept, `?lang=en` respected). The language pages are unaffected (path wins, as before).
+
 ### Open
 - **HSTS** — user's decision, not started. Start at `max-age=86400`, no `includeSubDomains`,
   no `preload`. Hard to undo; see the reasoning in the session history.

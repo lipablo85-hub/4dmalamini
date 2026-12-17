@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="__HTMLLANG__">
-<head><script>try{if(JSON.parse(localStorage.getItem("4dmine")||"[]").length)document.documentElement.classList.add("mine-on")}catch(e){}</script><script>(function(){var t=new Date(Date.now()+288e5),m=t.getUTCHours()*60+t.getUTCMinutes(),b=m<895?new Date(t-864e5):t,d=b.getUTCDay(),y=b.toISOString().slice(0,10).replace(/-/g,"");if(d!==0&&d!==3&&d!==6&&(__SPECIAL__).indexOf(y)<0){var e=document.documentElement.classList;e.add("nd");if(m>=895&&m<1135)e.add("sJ");else if(m>=1255)e.add("sK")}})()</script>
+<head><script>/* A saved language (or ?lang=) on the English home page: load that language's page itself, so the
+intro, company links, schedule and FAQ are in the same language as the results (17 Dec 2026). */
+(function(){try{var p=location.pathname;if(p!=="/"&&p!=="/index.html")return;var q=new URLSearchParams(location.search),l=q.get("lang")||localStorage.getItem("4dl");if(l!=="ms"&&l!=="zh"&&l!=="ta")return;q.delete("lang");var s=q.toString();location.replace("/"+l+"/"+(s?"?"+s:"")+location.hash)}catch(e){}})()</script><script>try{if(JSON.parse(localStorage.getItem("4dmine")||"[]").length)document.documentElement.classList.add("mine-on")}catch(e){}</script><script>(function(){var t=new Date(Date.now()+288e5),m=t.getUTCHours()*60+t.getUTCMinutes(),b=m<895?new Date(t-864e5):t,d=b.getUTCDay(),y=b.toISOString().slice(0,10).replace(/-/g,"");if(d!==0&&d!==3&&d!==6&&(__SPECIAL__).indexOf(y)<0){var e=document.documentElement.classList;e.add("nd");if(m>=895&&m<1135)e.add("sJ");else if(m>=1255)e.add("sK")}})()</script>
 <meta charset="utf-8">
 <base href="__BASE__">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -729,6 +731,7 @@ try{const l=localStorage.getItem("4dl");if(T[l])st.lang=l}catch(e){}
 const P=new URLSearchParams(location.search);
 if(T[P.get("lang")])st.lang=P.get("lang");
 {const PL=location.pathname.match(/\/(ms|zh|ta)\/(?:index\.html)?$/);if(PL)st.lang=PL[1]}
+{const sv=document.querySelector(".seo");if(sv&&sv.dataset.l!==st.lang)sv.hidden=true}  /* fallback if the redirect above could not run */
 /* keep the address in the shown language, so a copied or shared link opens in that language */
 const langUrl=()=>(st.lang==="en"?"/":"/"+st.lang+"/")+location.search.replace(/([?&])lang=[^&]*&?/,"$1").replace(/[?&]$/,"")+location.hash;
 function syncLangUrl(){try{if(location.pathname.replace(/index\.html$/,"")!==(st.lang==="en"?"/":"/"+st.lang+"/"))history.replaceState(history.state,"",langUrl())}catch(e){}}
