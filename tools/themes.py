@@ -5,7 +5,7 @@ variable, so the three themes cost ~1.5 KB of variables instead of three stylesh
 The Starry Night painting is NOT in the page: it is a separate fingerprinted fragment
 (assets/sky.<hash>.txt, cached forever) fetched only when a visitor picks Starry Night, so
 Black and Day visitors never download it.
-GA4: user property ui_theme on every hit (queued before gtag config, so the first page_view has
+GA4: user property UI_theme (matches the GA custom dimension, case-sensitive) on every hit (queued before gtag config, so the first page_view has
 it) and a theme_select event {theme, theme_from} on each button press.
 """
 import hashlib, re
@@ -62,11 +62,11 @@ LABEL = {"black": "Black", "day": "Day", "starry": "Starry Night"}
 SWITCH = ('<div class="thsw" role="group" aria-label="Theme">'
           + "".join(f'<button type="button" data-th="{k}" aria-label="{LABEL[k]}" title="{LABEL[k]}">{ICON[k]}</button>' for k in THEMES) + "</div>")
 
-# GA4: the theme rides on every hit as user property ui_theme (queued before gtag("config") so the
+# GA4: the theme rides on every hit as user property UI_theme (matches the GA custom dimension, case-sensitive) (queued before gtag("config") so the
 # first page_view carries it); a theme_select event fires on each button press.
 HEAD_JS = ('<script>try{var t=localStorage.getItem("th");if(!/^(black|day|starry)$/.test(t))t="black"}catch(e){t="black"}'
            'document.documentElement.setAttribute("data-th",t);window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}'
-           'gtag("set","user_properties",{ui_theme:t})</script>')
+           'gtag("set","user_properties",{UI_theme:t})</script>')
 DAY_FIX = ('[data-th=day] .mops>span{color:#5A5345}[data-th=day] .mopc button{color:#1C1A16!important;background:#FFFFFF!important;border-color:rgba(28,26,22,.2)!important}[data-th=day] .mopc button[aria-pressed=true]{color:#FFFFFF!important;background:#1C1A16!important;border-color:#1C1A16!important}[data-th=day] .mopc button[aria-pressed=true] i{box-shadow:0 0 0 1.5px #FFFFFF}'
            '[data-th=day] .dbooks button i,[data-th=day] .bksec i{color:#1C1A16!important}[data-th=day] .spd b,[data-th=day] .sch3 .tm{color:#7A5A00}'
            '[data-th=day] .mark [fill="#F8F4E8"]{fill:#1C1A16}[data-th=day] .mark [stroke="#F8F4E8"],[data-th=day] .mark [stroke="#FFF7DE"]{stroke:#1C1A16}[data-th=day] .mark [fill="#E9C46B"],[data-th=day] .mark [fill="#FFF3CF"]{fill:#A87A00}[data-th=day] .mark [stroke="#E9C46B"]{stroke:#A87A00}'
@@ -111,7 +111,7 @@ def body_js(sky_url):
     return ('<script>(function(){var M=' + str(META).replace("'", '"') + ',r=document.documentElement,m=document.querySelector("meta[name=theme-color]"),k=0;'
             'function sky(){if(k)return;k=1;fetch("' + sky_url + '").then(function(x){return x.ok?x.text():""}).then(function(h){if(h)document.body.insertAdjacentHTML("afterbegin",h)}).catch(function(){k=0})}'
             'function set(t){r.setAttribute("data-th",t);if(m)m.content=M[t];if(t==="starry")sky();document.querySelectorAll(".thsw button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.th===t)});try{localStorage.setItem("th",t)}catch(e){}}'
-            'document.querySelectorAll(".thsw button").forEach(function(b){b.addEventListener("click",function(){var f=r.getAttribute("data-th"),t=b.dataset.th;if(f===t)return;set(t);try{gtag("set","user_properties",{ui_theme:t});gtag("event","theme_select",{theme:t,theme_from:f})}catch(e){}})});'
+            'document.querySelectorAll(".thsw button").forEach(function(b){b.addEventListener("click",function(){var f=r.getAttribute("data-th"),t=b.dataset.th;if(f===t)return;set(t);try{gtag("set","user_properties",{UI_theme:t});gtag("event","theme_select",{theme:t,theme_from:f})}catch(e){}})});'
             'set(r.getAttribute("data-th")||"black")})()</script>')
 
 def write_fragment(out: Path) -> str:

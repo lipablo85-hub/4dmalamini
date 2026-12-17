@@ -392,6 +392,13 @@ line only count chosen providers. Home internals live inside `start(RAW)`, so Pl
   Local tests: do NOT abort `/api/**` or `live.json` in Playwright, or the app script never starts (the prerender
   then hides it; earlier "JS" checks were really no-JS until this was found).
 
+- **GA custom dimensions (17 Dec, registered in GA):** Search term (search_term), Method (method), Content type
+  (content_type), Draw date (draw_date), Action source (source), Language switched to (to), Theme picked (theme),
+  plus the older user-scoped Theme (UI_theme). The site sent `ui_theme` until 17 Dec, so Theme was empty before then;
+  it now sends `UI_theme`. Key event: `share_result` (to be starred once GA lists it, ~24 h after first hit).
+  Search Console: the Google account signed in to the owner's Chrome has no Search Console properties; the site is
+  verified under another account.
+
 ### Open
 - **HSTS** — user's decision, not started. Start at `max-age=86400`, no `includeSubDomains`,
   no `preload`. Hard to undo; see the reasoning in the session history.
