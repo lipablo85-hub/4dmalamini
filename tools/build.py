@@ -488,17 +488,23 @@ def main() -> None:
     url = {"en": site, "ms": site + "ms/", "zh": site + "zh/", "ta": site + "ta/"}
     hl = {"en": "en", "ms": "ms", "zh": "zh-Hans", "ta": "ta"}
     alts = [(hl[k], v) for k, v in url.items()] + [("x-default", site)]
+    _y, _m, _d = (int(x) for x in lastiso.split("-"))   # "Last updated" date on the home Data line = newest draw saved
+    asof = {"en": f"{_d} {['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][_m-1]} {_y}",
+            "ms": f"{_d} {['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'][_m-1]} {_y}",
+            "zh": f"{_y}年{_m}月{_d}日",
+            "ta": f"{_d} {['ஜன.','பிப்.','மார்.','ஏப்.','மே','ஜூன்','ஜூலை','ஆக.','செப்.','அக்.','நவ.','டிச.'][_m-1]} {_y}"}
     hreflang = "\n".join(f'<link rel="alternate" hreflang="{h}" href="{u}">' for h, u in alts)
     h1 = {"en": "Malaysia 4D results tonight — Magnum, Sports Toto, Da Ma Cai", "ms": "Keputusan 4D Malaysia malam ini — Magnum, Sports Toto, Da Ma Cai",
           "zh": "今晚马来西亚万字成绩 — 万能、多多、大马彩", "ta": "இன்றிரவு மலேசியா 4D முடிவுகள் — Magnum, Sports Toto, Da Ma Cai"}
     h1 = SC.H1
     locale = {"en": "en_MY", "ms": "ms_MY", "zh": "zh_MY", "ta": "ta_MY"}
     titles = {k: v[0] for k, v in SP.LANG_META.items()}
-    ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": "4D Malam Ini", "url": site, "inLanguage": ["en", "ms", "zh-Hans", "ta"],
+    ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": "4D Malam Ini", "alternateName": ["4DMalamIni", "4dmalamini.com"], "url": site, "inLanguage": ["en", "ms", "zh-Hans", "ta"],
            "potentialAction": {"@type": "SearchAction", "target": site + "?n={search_term_string}", "query-input": "required name=search_term_string"}},
-          {"@context": "https://schema.org", "@type": "Organization", "name": "4D Malam Ini", "url": site, "logo": site + "icon-512.png", "sameAs": ["https://t.me/ssgsales"], "contactPoint": {"@type": "ContactPoint", "contactType": "customer support", "url": "https://t.me/ssgsales", "availableLanguage": ["en", "ms", "zh", "ta"]}}]
+          {"@context": "https://schema.org", "@type": "Organization", "name": "4D Malam Ini", "alternateName": "4DMalamIni", "description": "Malaysia 4D results in English, Bahasa Malaysia, Chinese and Tamil: Magnum, Sports Toto, Da Ma Cai, GD Lotto, 9 Lotto, Singapore 4D, Cash Sweep, Sabah 88, Sandakan and Super J3/J9, with five years of draw history.", "url": site, "logo": site + "icon-512.png", "sameAs": ["https://t.me/ssgsales"], "contactPoint": {"@type": "ContactPoint", "contactType": "customer support", "url": "https://t.me/ssgsales", "availableLanguage": ["en", "ms", "zh", "ta"]}}]
     ldjson = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False, separators=(",", ":"))}</script>' for x in ld)
     html = (html.replace("__BASE__", base).replace("__HREFLANG__", hreflang).replace("__LDJSON__", ldjson)
+                .replace("__ASOF_EN__", asof["en"]).replace("__ASOF_MS__", asof["ms"]).replace("__ASOF_ZH__", asof["zh"]).replace("__ASOF_TA__", asof["ta"])
                 .replace("__LASTISO__", lastiso).replace("__TITLES__", json.dumps(titles, ensure_ascii=False)))
     xf = Path(a.results).with_name("extras.json")
     html = prerender_latest(html, data, json.loads(xf.read_text(encoding="utf-8")) if xf.exists() else {})

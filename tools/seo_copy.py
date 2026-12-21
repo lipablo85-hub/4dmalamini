@@ -143,7 +143,12 @@ def _extra(lang: str) -> str:
 
 def block(lang: str) -> str:
     c = COPY[lang]
-    faq = "".join(f'<details><summary>{H.escape(q)}</summary><p>{a}</p></details>' for q, a in c["faq"])
+    # Link the number checker to its own indexable page (/check-4d-number/), not the app view "?tab=check",
+    # which only canonicalises back to the home page and gives Google nothing to rank.
+    chk = ("" if lang == "en" else lang + "/") + "check-4d-number/"
+    fix = lambda s: s.replace('href="?tab=check"', f'href="{chk}"')
+    faq = "".join(f'<details><summary>{H.escape(q)}</summary><p>{fix(a)}</p></details>' for q, a in c["faq"])
+    c = {**c, "p": [fix(p) for p in c["p"]]}
     return (f'<section class="seo" data-l="{lang}" aria-labelledby="seo-h"><h2 id="seo-h">{H.escape(c["h"])}</h2>'
             + "".join(f"<p>{p}</p>" for p in c["p"])
             + _bycompany(lang) + _extra(lang)[1] + f'<h2>{H.escape(c["fh"])}</h2><div class="faq">{faq}</div>' + _extra(lang)[2] + '</section>')
