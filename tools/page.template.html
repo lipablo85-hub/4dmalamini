@@ -1079,7 +1079,7 @@ $("#mrand").onclick=()=>{SH.d=String(Math.floor(Math.random()*10000)).padStart(4
 $("#mdream").onclick=()=>{shClose();setTab&&setTab("dict")};
 document.addEventListener("keydown",e=>{if($("#msheet").hidden)return;if(/^\d$/.test(e.key))shKey(e.key);else if(e.key==="Backspace")shKey("del");else if(e.key==="Enter")shKey("ok");else if(e.key==="Escape")shClose()});
 let shY=null;$("#msheet").addEventListener("touchstart",e=>{if(e.target.closest(".grab,.msh>b,.mshS"))shY=e.touches[0].clientY},{passive:true});$("#msheet").addEventListener("touchend",e=>{if(shY!==null&&e.changedTouches[0].clientY-shY>60)shClose();shY=null},{passive:true});
-$("#mlist").addEventListener("click",e=>{const r=e.target.closest("[data-rm]");if(r){e.stopPropagation();MINE.splice(+r.dataset.rm,1);saveMine();renderLatest()}});
+$("#mlist").addEventListener("click",e=>{const r=e.target.closest("[data-rm]");if(r){e.stopPropagation();const x=MINE.splice(+r.dataset.rm,1)[0];saveMine();renderLatest();if(x)ga("my_number_remove",{box:!!x.b})}});
 if(location.hash==="#mine")mineOpen(true);
 $("#mtX").onclick=()=>$("#mtoast").classList.remove("on");
 /* live board: Wed/Sat/Sun (GD daily) from 6:55pm MYT, standby cards + countdown, polls live.json until every result is in */
@@ -1231,7 +1231,7 @@ $("#fm").onchange=e=>{st.m=e.target.value;st.page=1;renderDraws()};
 $("#more").onclick=()=>{st.page++;renderDraws()};
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(/^\d{4}$/.test(h)&&h!==st.q)checkNum(h)});
 document.addEventListener("click",e=>{
-  const op=e.target.closest("[data-op]");if(op){const k=op.dataset.op;st.ops.has(k)?st.ops.delete(k):st.ops.add(k);renderStatic();renderFreq();renderCheck();if(st.tab==="browse")renderDraws();return}
+  const op=e.target.closest("[data-op]");if(op){const k=op.dataset.op,on=!st.ops.has(k);on?st.ops.add(k):st.ops.delete(k);ga("operator_select",{company:k,selected:on});renderStatic();renderFreq();renderCheck();if(st.tab==="browse")renderDraws();return}
   const dd=e.target.closest("[data-dict]");if(dd){ds.q=dd.dataset.dict;$("#dq").value=ds.q;ds.open=ds.q;ds.page=1;setTab("dict");scrollTo({top:0});return}
   const sh=e.target.closest("#share");if(sh){const u=location.href.split("#")[0]+"#"+st.q;const sp=sh.querySelector("span"),ok=()=>{sp.textContent=t("copied")},no=()=>{sp.textContent=u};try{navigator.clipboard.writeText(u).then(ok,no)}catch(err){no()}return}
   const n=e.target.closest("[data-n]");if(n){checkNum(n.dataset.n);return}
