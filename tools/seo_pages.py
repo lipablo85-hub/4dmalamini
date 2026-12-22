@@ -156,6 +156,7 @@ class Site:
             f = (l.split("|") + [""] * 7)[:7]
             self.dict[f[0]] = {"zh": f[2], "en": f[3], "ms": f[4], "ta": f[5], "img": f[6]}
         self.urls = []             # (path, lastmod)
+        self.alts = {}             # canonical URL -> [(hreflang, href)] from the page head
 
     # ---------- helpers ----------
     def u(self, path: str) -> str:
@@ -193,6 +194,10 @@ class Site:
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(doc, encoding="utf-8")
         self.urls.append((canon, lastmod))
+        # The page's own hreflang set, repeated in the sitemap (Google reads either; both must match)
+        hd = doc.split("</head>", 1)[0]
+        alts = re.findall(r'<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"', hd)
+        if alts: self.alts[canon] = alts
 
     def bnav(self, path: str, lang: str) -> str:
         pre = {"en": "", "ms": "ms/", "zh-Hans": "zh/", "ta": "ta/"}.get(lang, "") if any(x in path for x in ("guide/", "info/", "about/", "-result/", "special-draw/", "4d-statistics/", "popular-4d-numbers/", "sitemap/", "dream/", "mimpi/")) else ""
@@ -640,7 +645,8 @@ class Site:
             if g == "dreams":   # newest win among its numbers, or the last change to the topics themselves
                 lm = max(lm or "", __import__("dream_topics").CONTENT_DATE)
             if lm: newest[g] = max(newest.get(g, ""), lm)
-            groups[g].append(f"<url><loc>{loc}</loc>" + (f"<lastmod>{lm}</lastmod>" if lm else "") + "</url>")
+            xl = "".join(f'<xhtml:link rel="alternate" hreflang="{hl}" href="{href}"/>' for hl, href in self.alts.get(loc, ()))
+            groups[g].append(f"<url><loc>{loc}</loc>" + (f"<lastmod>{lm}</lastmod>" if lm else "") + xl + "</url>")
         names, total = [], 0
         for g, rows in groups.items():
             if not rows:
