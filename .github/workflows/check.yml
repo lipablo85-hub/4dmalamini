@@ -1,10 +1,38 @@
-name: check
+name: Check
 on:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     steps:
-      - name: Probe placeholder (rewrite freely)
-        run: echo "nothing to check"
+      - uses: actions/checkout@v4
+      - name: Test read of the 4d.today backup (read only)
+        run: |
+          mkdir -p probe
+          python3 - <<'PY' > probe/test.txt 2>&1 || true
+          import sys, json, csv, re, time, datetime as dt
+          sys.path.insert(0, "tools")
+          import fetch_results as F
+          raw = F.get(F.J3_BACKUP + f"?t={int(time.time())}", {"Referer": "https://4d.today/super-j3-j9-jackpot/"})
+          open("probe/4d-results.json", "wb").write(raw)
+          data = json.loads(raw)
+          html_ = data.get("html") or ""
+          print("generated_at", data.get("generated_at"), "html chars", len(html_))
+          dates = sorted(set(re.findall(r"20\d\d-\d\d-\d\d", html_)))
+          print("dates in file", dates)
+          rows = {(r["operator"], r["date"]): [r[c] for c in F.COLS[3:]] for r in csv.DictReader(open("malaysia_4d_draws_2021-2026.csv", encoding="utf-8-sig"))}
+          for d in dates:
+              for want, op in (("3PM", F.J3), ("9PM", F.J9)):
+                  p = F.parse_4dtoday_j(html_, dt.date.fromisoformat(d), want)
+                  if not p:
+                      print(op, d, "NOT PARSED"); continue
+                  got = p["top"] + p["sp"] + p["co"]
+                  saved = rows.get((op, d))
+                  print(op, d, "MATCH" if got == saved else ("NOT SAVED" if saved is None else "DIFF"), " ".join(got))
+          PY
+          cat probe/test.txt
+          git config user.name "4d-results-bot"; git config user.email "actions@users.noreply.github.com"
+          git add probe; git commit -qm "test read output" && git push -q origin HEAD:j3-test
