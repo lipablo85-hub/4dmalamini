@@ -1,0 +1,24 @@
+HTTP/2 200 
+date: Wed, 23 Dec 2026 18:05:54 GMT
+content-type: text/html; charset=UTF-8
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=wsh3bKPOdDhAE4LeEEpoH6bruFd4g%2FaY61DfQlZ4Ifop8M%2B%2BexuT7oIj8tWG81GwtfTlJYP5rNHF0yCp5dfrVqyILkSyboeMvk9ZqRYen9a6rC1NovbMuE8icQ%3D%3D"}]}
+x-powered-by: PHP/8.3.38
+p3p: CP="ALL DSP NID CURa ADMa DEVa HISa OTPa OUR NOR NAV DEM"
+link: <https://4d.today/wp-json/>; rel="https://api.w.org/"
+link: <https://4d.today/wp-json/wp/v2/pages/2515>; rel="alternate"; title="JSON"; type="application/json"
+link: <https://4d.today/?p=2515>; rel=shortlink
+last-modified: Mon, 21 Dec 2026 15:11:42 GMT
+cache-control: public, max-age=0
+expires: Mon, 21 Dec 2026 15:11:42 GMT
+x-litespeed-cache: hit
+vary: Accept-Encoding,Accept-Encoding
+nel: {"report_to":"cf-nel","success_fraction":0.0,"max_age":604800}
+server: cloudflare
+platform: hostinger
+panel: hpanel
+content-security-policy: upgrade-insecure-requests
+x-turbo-charged-by: LiteSpeed
+cf-cache-status: DYNAMIC
+cf-ray: a6e94c113e9d7a99-EWR
+alt-svc: h3=":443"; ma=86400
+
