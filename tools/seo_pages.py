@@ -243,6 +243,8 @@ class Site:
         return f"{HARI[x.weekday()][:3]}, {x.day} {BULAN[x.month - 1][:3]} {x.year}"
 
     def result_pages(self) -> None:
+        # Super J3/J9 publish no draw number (only date + session), so show the session instead of a blank number
+        SESS = {"J": " · 3 ptg · 3PM", "K": " · 9 mlm · 9PM"}
         by = {k: {} for k, _, _, _ in OPS}
         by.update({k: {r[0]: r for r in rows} for k, rows in self.draws.items()})
         for i, d in enumerate(self.dates):
@@ -261,7 +263,7 @@ class Site:
                 zhs = f" {zh}" if zh and zh != name and not zh.startswith("J") else ""
                 t3h = "".join(f'<a href="{self.u(f"4d/{x}/")}"><small>{lab}</small><b>{x}</b></a>' for lab, x in zip(("1st 首奖", "2nd 二奖", "3rd 三奖"), n[:3]))
                 body_ops.append(f'<section class="sl" id="r-{k}" style="--ac:{col}"><div class="hd"><img src="{self.u(f"img/op/sm/{logo}.webp")}" alt="" width="36" height="36" loading="lazy">'
-                                f'<div><h2>{name}<i>{zhs.strip()}</i></h2><small>{self.date_sh(d)} · Cabutan {esc(no) or "–"}</small></div><a href="{self.u(OPSLUG[k] + "/")}">Semua ›</a></div>'
+                                f'<div><h2>{name}<i>{zhs.strip()}</i></h2><small>{self.date_sh(d)}{SESS.get(k, f" · Cabutan {esc(no)}" if no else "")}</small></div><a href="{self.u(OPSLUG[k] + "/")}">Semua ›</a></div>'
                                 f'<div class="t3">{t3h}</div>'
                                 f'<div class="sb">Istimewa · Special<i>特别奖</i></div><div class="gr">{"".join(a(x) for x in sorted(n[3:13]))}</div>'
                                 f'<div class="sb">Saguhati · Consolation<i>安慰奖</i></div><div class="gr">{"".join(a(x) for x in sorted(n[13:]))}</div>{six}</section>')

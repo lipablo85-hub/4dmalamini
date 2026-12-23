@@ -213,6 +213,9 @@ def build(site) -> None:
             path = f"{pre}{slug}/"
             sched = f(x["sched"][sk])
             multi = len(keys) > 1
+            # Super J3/J9 (the only multi-session page) publish no draw number: the date cell already names the session
+            dth = "" if multi else f'<th>{x["draw"]}</th>'
+            dtd = (lambda r: "") if multi else (lambda r: f'<td>{esc(r[1])}</td>')
             lab9 = lambda k: x["t9"][1 if k == "K" else 0]
             cards = card(lk, latest, lang, x, (x["latest"].replace("{n}", nm) + (f" · {lab9(lk)}" if multi else "")))
             if multi:
@@ -221,7 +224,7 @@ def build(site) -> None:
             hist = sorted((r + (k,) for k in keys for r in rows[k][-10:]), key=lambda r: (r[0], r[3] == "K"), reverse=True)[:10]
             trs = "".join(f'<tr><td><a href="{site.u(f"keputusan/{d8(r[0]).isoformat()}/")}">{fd(r[0], lang)}</a>'
                           + (f' <small style="color:#A9B4CC">{x["t9"][1 if r[3] == "K" else 0]}</small>' if len(keys) > 1 else "")
-                          + f'</td><td>{esc(r[1])}</td><td class="n">{" · ".join(r[2][:3])}</td></tr>' for r in hist)
+                          + f'</td>{dtd(r)}<td class="n">{" · ".join(r[2][:3])}</td></tr>' for r in hist)
             yrs = {}
             for k in keys:
                 for r in rows[k]:
@@ -239,7 +242,7 @@ def build(site) -> None:
             lead = (x["lead"] if no else x["lead"].replace(" (draw {no})", "").replace(" (cabutan {no})", "").replace("，第 {no} 期", "").replace(" (குலுக்கல் {no})", "")).replace("{n}", nm).replace("{sched}", sched).format(day=DAY[lang][d8(d).weekday()], d=fd(d, lang), no=no, a=n[0], b=n[1], c=n[2])
             body = (f'<div class="opp" style="--c:{col}">{nav}<h1>{esc(f(x["h1"]))}<small>{DAY[lang][d8(d).weekday()]}, {fd(d, lang)}{(" · " + x["draw"] + " " + esc(no)) if no else ""}</small></h1>'
                     f'<p class="lead">{esc(lead)}</p><div class="cta">{links[0]}</div>{cards}<div class="cta">{"".join(links[1:])}</div>'
-                    f'<h2>{esc(f(x["prev"]))}</h2><table><tr><th>{x["date"]}</th><th>{x["draw"]}</th><th>{x["top"]}</th></tr>{trs}</table>'
+                    f'<h2>{esc(f(x["prev"]))}</h2><table><tr><th>{x["date"]}</th>{dth}<th>{x["top"]}</th></tr>{trs}</table>'
                     + stats(keys, rows, lang, nm) +
                     f'<h2>{esc(y_["yrs"])}</h2><div class="chips yr">{ychips}</div>'
                     f'<h2>{esc(f(x["faqh"]))}</h2>' + "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a_)}</p></details>" for q, a_ in faq) + "</div>")
@@ -262,10 +265,10 @@ def build(site) -> None:
                 mn = lambda mm: (y_["mon"].format(m=ZHMON[int(mm) - 1], y=yy) if lang == "zh"
                                  else y_["mon"].format(m=MON["ms" if lang == "ms" else "en"][int(mm) - 1], y=yy))
                 secs = "".join(
-                    f'<h2>{mn(mm)}</h2><table><tr><th>{x["date"]}</th><th>{x["draw"]}</th><th>{x["top"]}</th></tr>' + "".join(
+                    f'<h2>{mn(mm)}</h2><table><tr><th>{x["date"]}</th>{dth}<th>{x["top"]}</th></tr>' + "".join(
                         f'<tr><td><a href="{site.u(f"keputusan/{d8(r[0]).isoformat()}/")}">{fd(r[0], lang)}</a>'
                         + (f' <small style="color:#A9B4CC">{x["t9"][1 if r[3] == "K" else 0]}</small>' if multi else "")
-                        + f'</td><td>{esc(r[1])}</td><td class="n">{" · ".join(r[2][:3])}</td></tr>' for r in g[mm]) + "</table>"
+                        + f'</td>{dtd(r)}<td class="n">{" · ".join(r[2][:3])}</td></tr>' for r in g[mm]) + "</table>"
                     for mm in sorted(g))
                 fa, la = fd(rs[0][0], lang), fd(rs[-1][0], lang)
                 sub = dict(n=nm, y=yy, c=len(rs), a=fa, b=la)
