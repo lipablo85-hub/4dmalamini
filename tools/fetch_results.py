@@ -627,6 +627,29 @@ def fetch_j9(day: dt.date) -> dict | None:
 FETCHERS = [("Magnum 4D", fetch_magnum), ("Sports Toto 4D", fetch_toto), ("Da Ma Cai 1+3D", fetch_damacai), ("GD Lotto 4D", fetch_gd), (N7, fetch_9lotto_7pm), (SG, fetch_sg), (CS, fetch_cs), (SB, fetch_sb), (STC, fetch_stc), (J3, fetch_j3), (J9, fetch_j9)]
 
 
+# ---------- Manual fallback: rows typed into manual_results.csv (same columns as the main CSV) ----------
+# Used only when a draw is missing from the main CSV after the sources were tried. The source always wins:
+# a manual row never replaces a saved draw, and a later source result that differs is logged as CONFLICT.
+def manual_rows(path: Path) -> list:
+    if not path.exists():
+        return []
+    names = {n for n, _ in FETCHERS}
+    out = []
+    for i, r in enumerate(csv.DictReader(open(path, encoding="utf-8-sig")), 2):
+        op, d = (r.get("operator") or "").strip(), (r.get("date") or "").strip()
+        if not op or op.startswith("#"):
+            continue
+        nums = [d4(r.get(c) or "") for c in COLS[3:]]
+        try:
+            dt.date.fromisoformat(d)
+        except ValueError:
+            log(f"manual line {i}: bad date {d!r}, skipped"); continue
+        if op not in names or not all(nums):
+            log(f"manual line {i}: {op} {d} needs a known operator and all 23 four-digit numbers, skipped"); continue
+        out.append(dict(zip(COLS, [op, d, (r.get("draw_no") or "").strip()] + nums)))
+    return out
+
+
 def save_extras(path: Path, day: dt.date, dry: bool) -> None:
     """Merge tonight's jackpots / 5D / 6D / lotto / blank slots into extras.json (keyed YYYYMMDD, last 40 draw days)."""
     try:
@@ -735,6 +758,12 @@ def main() -> int:
             new.append(row_of(r, day))
             log(f"{name}: {day} {r['draw_no']} {' '.join(r['top'])}  OK")
         save_extras(Path(a.csv).with_name("extras.json"), day, a.dry_run)
+        got = {(r["operator"], r["date"]) for r in new}
+        for m in manual_rows(Path(a.csv).with_name("manual_results.csv")):
+            k = (m["operator"], m["date"])
+            if k not in have and k not in got:
+                new.append(m); got.add(k)
+                log(f"{m['operator']}: {m['date']} {m['first']} {m['second']} {m['third']}  from manual_results.csv")
         if not new and not fixed:
             return 0
         if a.dry_run:

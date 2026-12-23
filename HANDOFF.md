@@ -442,3 +442,14 @@ line only count chosen providers. Home internals live inside `start(RAW)`, so Pl
 3. Build once to `/tmp/` and confirm 12,181 pages with no errors before changing anything.
 4. For anything visual, draft → artifact → approval → build → deploy → verify live via
    `check.yml`.
+
+### 23 Dec: Super J3/J9 draw number and manual fallback
+- Super J3/J9 publish **no draw number**: superj3.net's result page and 4d.today both show only date + session
+  (3PM / 9PM), so `draw_no` stays blank and the site shows "–". Not a fetch bug.
+- superj3.net shows two details we don't keep yet: the A-M special slot letters (blanks "-") and a **6D Jackpot**
+  number per session (e.g. 22 Dec: 3PM 454490, 9PM 538725).
+- 4d.today's Super J3/J9 page loads its numbers with JavaScript (raw HTML says "Loading..."), so it can't be read
+  without finding its data address first. Numbers matched ours for 22 Dec.
+- **Manual fallback:** `manual_results.csv` (same columns as the main CSV). Each results run adds any row from it
+  whose operator + date is not already saved. A saved draw is never replaced; if the source later differs, the run
+  logs CONFLICT. Specials and consolations: 10 each, blanks left out, as in the main CSV.
