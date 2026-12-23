@@ -1,10 +1,26 @@
-name: check
+name: Check
 on:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     steps:
-      - name: Probe placeholder (rewrite freely)
-        run: echo "nothing to check"
+      - uses: actions/checkout@v4
+      - name: Probe Super J3/J9 sources (read only)
+        run: |
+          mkdir -p probe
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Safari/537.36"
+          curl -sSL -A "$UA" --max-time 30 -D probe/4dtoday.headers https://4d.today/super-j3-j9-jackpot/ -o probe/4dtoday.html || echo "4d.today page failed" >> probe/err.txt
+          curl -sS -A "$UA" -H "Referer: https://superj3.net/" --max-time 30 "https://superj3.net/data/data-api.php?op=get_landing_info&api_key=e0a5d3fsdfdsghhg18b0c8bgfdgd7c06e&ao=1" -o probe/j3feed.json || echo "j3 feed failed" >> probe/err.txt
+          grep -oE '<script[^>]+src="[^"]+"' probe/4dtoday.html | sed -E 's/.*src="//;s/"$//' | sed 's/&#038;/\&/g' | grep -viE 'googletagmanager|google-analytics|gstatic|jquery\.min|cloudflare' | head -30 > probe/js_list.txt || true
+          while read -r u; do
+            case "$u" in //*) u="https:$u";; /*) u="https://4d.today$u";; esac
+            n=$(echo "$u" | md5sum | cut -c1-8); echo "$n $u" >> probe/js_index.txt
+            curl -sSL -A "$UA" --max-time 20 "$u" -o "probe/js_$n.js" || true
+          done < probe/js_list.txt
+          ls -la probe
+          git config user.name "4d-results-bot"; git config user.email "actions@users.noreply.github.com"
+          git add probe; git commit -qm "probe output" && git push -q origin HEAD:j3-probe
