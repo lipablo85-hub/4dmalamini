@@ -603,16 +603,86 @@ def parse_j3(r: dict) -> dict | None:
     return {"top": top, "sp": sp, "co": co, "draw_no": ""}
 
 
+# Backup: 4d.today's Super J3 & J9 page fills its tables from this JSON file ({"html": "...<table class=tab10>..."}).
+# Used only when superj3.net has no complete result for the draw (Steve's ask, 23 Dec 2026). Neither source has a draw number.
+J3_BACKUP = "https://4d.today/wp-content/uploads/4d-results.json"
+
+
+class _Tables(HTMLParser):
+    """Collects every <table class="tab10"> as a list of cell texts, in page order."""
+    def __init__(self):
+        super().__init__()
+        self.tables, self.depth, self.cell = [], 0, None
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "table":
+            if self.depth or "tab10" in (dict(attrs).get("class") or "").split():
+                self.depth += 1
+                if self.depth == 1:
+                    self.tables.append([])
+        elif self.depth and tag in ("td", "th"):
+            self.cell = []
+
+    def handle_endtag(self, tag):
+        if self.depth and tag in ("td", "th") and self.cell is not None:
+            self.tables[-1].append(" ".join("".join(self.cell).split()))
+            self.cell = None
+        elif self.depth and tag == "table":
+            self.depth -= 1
+
+    def handle_data(self, d):
+        if self.cell is not None:
+            self.cell.append(d)
+
+
+def parse_4dtoday_j(page_html: str, day: dt.date, want: str) -> dict | None:
+    """4d.today table -> our row. want "3PM" (J3) or "9PM" (J9). Blank special slots ("---") are left out."""
+    p = _Tables()
+    p.feed(html.unescape(page_html) if "&lt;table" in page_html else page_html)
+    tag = "J3" if want == "3PM" else "J9"
+    for cells in p.tables:
+        head = " ".join(cells[:4]).upper()
+        if tag not in head or day.isoformat() not in cells:
+            continue
+        top, sp, co, part = {}, [], [], None
+        for i, c in enumerate(cells):
+            lab = c.lower()
+            if lab in ("1st prize", "2nd prize", "3rd prize") and i + 1 < len(cells):
+                top[lab[0]] = d4(cells[i + 1]); part = None
+            elif lab == "special":
+                part = sp
+            elif lab == "consolation":
+                part = co
+            elif part is not None and d4(c):
+                part.append(d4(c))
+        t3 = [top.get(k) for k in "123"]
+        if complete(t3, sp, co):
+            return {"top": t3, "sp": sp, "co": co, "draw_no": ""}
+    return None
+
+
 def _fetch_j(day: dt.date, dtk: str, name: str) -> dict | None:
     now = dt.datetime.now(MYT)
     if day == now.date() and now.hour < int(dtk):
         return None
-    j = j3_landing()
-    r = (j.get("last_result") or {}).get(f"{day:%Y%m%d}_{dtk}")
-    if not r:
-        want = ("3PM" if dtk == "15" else "9PM")
-        r = next((x for x in j.get("past_results") or [] if x.get("DATE", "")[:10] == day.isoformat() and x.get("TIME") == want), None)
-    p = parse_j3(r) if r else None
+    want = ("3PM" if dtk == "15" else "9PM")
+    p = None
+    try:
+        j = j3_landing()
+        r = (j.get("last_result") or {}).get(f"{day:%Y%m%d}_{dtk}")
+        if not r:
+            r = next((x for x in j.get("past_results") or [] if x.get("DATE", "")[:10] == day.isoformat() and x.get("TIME") == want), None)
+        p = parse_j3(r) if r else None
+    except Exception as e:
+        log(f"{name}: superj3.net unavailable ({type(e).__name__}); trying 4d.today")
+    if not p:
+        try:
+            data = json.loads(get(J3_BACKUP + f"?t={int(time.time())}", {"Referer": "https://4d.today/super-j3-j9-jackpot/"}))
+            p = parse_4dtoday_j(data.get("html") or "", day, want)
+            if p:
+                log(f"{name}: {day} taken from 4d.today (backup)")
+        except Exception as e:
+            log(f"{name}: 4d.today backup unavailable ({type(e).__name__})")
     return dict(p, operator=name) if p else None
 
 

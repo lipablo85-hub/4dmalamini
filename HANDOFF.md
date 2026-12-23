@@ -448,8 +448,11 @@ line only count chosen providers. Home internals live inside `start(RAW)`, so Pl
   (3PM / 9PM), so `draw_no` stays blank and the site shows "–". Not a fetch bug.
 - superj3.net shows two details we don't keep yet: the A-M special slot letters (blanks "-") and a **6D Jackpot**
   number per session (e.g. 22 Dec: 3PM 454490, 9PM 538725).
-- 4d.today's Super J3/J9 page loads its numbers with JavaScript (raw HTML says "Loading..."), so it can't be read
-  without finding its data address first. Numbers matched ours for 22 Dec.
+- 4d.today's Super J3/J9 page loads its numbers from `https://4d.today/wp-content/uploads/4d-results.json`
+  (`{"generated_at", "html"}`, tables `table.tab10`). Found by a one-time GitHub probe on 24 Dec. It is now the
+  **backup** in `_fetch_j`: used only when superj3.net is down or has no complete result for that draw.
+  superj3.net's feed fields: FIRST/SECOND/THIRD (+ _pos letters), SP A-M, CS N-W, DATE, TIME. No draw number, no 6D
+  field (6D = last two digits of 1st+2nd+3rd, which the site already shows).
 - **Manual fallback:** `manual_results.csv` (same columns as the main CSV). Each results run adds any row from it
   whose operator + date is not already saved. A saved draw is never replaced; if the source later differs, the run
   logs CONFLICT. Specials and consolations: 10 each, blanks left out, as in the main CSV.
