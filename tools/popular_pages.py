@@ -137,7 +137,7 @@ def build(site) -> None:
         body = (f'<div class="pop">{lng}{bc}<h1>{esc(x["h1"])}</h1>'
                 f'<p class="lead">{esc(x["lead"].format(n=f"{site.ndraws:,}", s=S))}</p>{tabs}{secs}'
                 f'<div class="nt">{esc(x["note"])}</div>'
-                f'<a class="cta" href="{site.u(pre + "?tab=check")}">{esc(x["cta"])} ›</a>'
+                f'<a class="cta" href="{site.u(pre + "check-4d-number/")}">{esc(x["cta"])} ›</a>'
                 f'<a class="cta2" href="{site.u(pre + "4d-statistics/")}">{esc(x["stats"])} ›</a></div>')
         il = {"@context": "https://schema.org", "@type": "ItemList", "name": x["title"], "inLanguage": hl,
               "itemListOrder": "https://schema.org/ItemListOrderAscending", "numberOfItems": len(nums),

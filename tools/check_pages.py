@@ -150,7 +150,7 @@ CSS = """.chk{max-width:640px}
 JS = ("<script>(function(){var f=document.getElementById('cf'),i=document.getElementById('cn'),e=document.getElementById('ce'),m=%s;"
       "i.addEventListener('input',function(){i.value=i.value.replace(/\\D/g,'').slice(0,4);e.textContent=''});"
       "f.addEventListener('submit',function(ev){ev.preventDefault();var v=i.value;"
-      "if(!/^\\d{4}$/.test(v)){e.textContent=m;i.focus();return}location.href='/4d/'+v+'/'})})()</script>")
+      "if(!/^\\d{4}$/.test(v)){e.textContent=m;i.focus();return}location.href=%s})})()</script>")
 
 EGS = [("8888", "发发发发"), ("1314", "一生一世"), ("5201", "我爱你"), ("6888", "顺发发发")]
 
@@ -195,4 +195,4 @@ def build(site) -> None:
             + f'<link rel="alternate" hreflang="x-default" href="{site.site}{SLUG}/">'
         site.page(f"{pre}{SLUG}/", f(x["title"]), f(x["desc"]), body, hl, [bld, fql, app], lastmod,
                   head=f'<link rel="stylesheet" href="{site.u(css)}">' + alts,
-                  foot=JS % json.dumps(x["err"]))
+                  foot=JS % (json.dumps(x["err"]), "'/4d/'+v+'/'" if lang == "ms" else f"'/{pre}?n='+v"))

@@ -456,3 +456,17 @@ line only count chosen providers. Home internals live inside `start(RAW)`, so Pl
 - **Manual fallback:** `manual_results.csv` (same columns as the main CSV). Each results run adds any row from it
   whose operator + date is not already saved. A saved draw is never replaced; if the source later differs, the run
   logs CONFLICT. Specials and consolations: 10 each, blanks left out, as in the main CSV.
+
+### 24 Dec: small fixes from the site watch
+- **"Today" for the 3pm draw.** Super J3 said "Tonight · 3:00pm" (next-draw line, waiting card, date label before 6pm).
+- **Checker keeps opening on MKT** (owner's default). When that view leaves wins out, a line under "Where it won" says how
+  many, which is newest, and shows all on tap (`hxMore`, `.hx-more`).
+- **"Check number" links** (bottom bar, footers, statistics, popular, guide, about) go to `/{lang}/check-4d-number/`, not
+  `?tab=check`. A typed number opens `/4d/NNNN/` from the Malay page and `?n=` in the other three languages. "Dictionary"
+  stays on `?tab=dict`: `/4d/` is Malay only and has no word search.
+- Chinese and Tamil pages outside the old path list (check, privacy, terms, contact) linked to the English info, guide and
+  sitemap pages; `bnav` and the footer now always use the page's own language.
+- Footer Data line says "Results up to <newest draw>", since the header "Updated" time is when results were last checked.
+- The no-JavaScript note sits below the results; special-draw text says six companies.
+- Left as they are on purpose: the nofollow language row on date and number pages (`?d=` / `?n=`, 17 Dec), and the logo intro
+  (option D), during which the site name appears after about 1.5 s.

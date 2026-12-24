@@ -340,7 +340,7 @@ def build(site) -> None:
                 + sec("top3", "🏆", x["top"], x["tops"], f'<div class="card">{top_h}</div>')
                 + sec("digits", "🔢", x["dig"], x["digs"], f'<div class="card" style="padding:12px">{hm}</div>')
                 + sec("box", "🎲", x["box"], x["boxs"], bx)
-                + f'<a class="cta" href="{site.u(pre + "?tab=check")}">{esc(x["more"])} ›</a>'
+                + f'<a class="cta" href="{site.u(pre + "check-4d-number/")}">{esc(x["more"])} ›</a>'
                 + f'<a class="cta2" href="{site.u(pre + "popular-4d-numbers/")}">{esc(x["pop"])} ›</a><div class="nt">{esc(x["note"])}</div></div>'
                 + fscript())
         bc, bld = site.crumbs([(x["home"], pre), (x["crumb"], None)])
