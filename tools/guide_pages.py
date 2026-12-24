@@ -247,7 +247,7 @@ def build(site) -> None:
 
     for lang, x in T.items():
         home = site.u(LANGS[lang][1])
-        links = {"home": home, "check": home + "?tab=check", "dict": home + "?tab=dict"}
+        links = {"home": home, "check": home + "check-4d-number/", "dict": home + "?tab=dict"}
         hl = LANGS[lang][0]
         bc, bld = site.crumbs([(x["home"], LANGS[lang][1]), (x["guide"], None)])
         table = (f'<div class="tbl"><table><caption>{esc(x["tcap"])}</caption>'

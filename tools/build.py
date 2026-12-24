@@ -488,7 +488,7 @@ def main() -> None:
     url = {"en": site, "ms": site + "ms/", "zh": site + "zh/", "ta": site + "ta/"}
     hl = {"en": "en", "ms": "ms", "zh": "zh-Hans", "ta": "ta"}
     alts = [(hl[k], v) for k, v in url.items()] + [("x-default", site)]
-    _y, _m, _d = (int(x) for x in lastiso.split("-"))   # "Last updated" date on the home Data line = newest draw saved
+    _y, _m, _d = (int(x) for x in lastiso.split("-"))   # "Results up to" date on the home Data line = newest draw saved
     asof = {"en": f"{_d} {['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][_m-1]} {_y}",
             "ms": f"{_d} {['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'][_m-1]} {_y}",
             "zh": f"{_y}年{_m}月{_d}日",
