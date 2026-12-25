@@ -470,3 +470,13 @@ line only count chosen providers. Home internals live inside `start(RAW)`, so Pl
 - The no-JavaScript note sits below the results; special-draw text says six companies.
 - Left as they are on purpose: the nofollow language row on date and number pages (`?d=` / `?n=`, 17 Dec), and the logo intro
   (option D), during which the site name appears after about 1.5 s.
+
+### 25 Dec: jackpot estimates were one draw late; checker's draw count
+- **"Next draw estimate"** came from check4d.org and was saved while check4d still showed the previous figure; the results
+  run then ended, so Da Ma Cai was always one draw behind and Sports Toto stood at RM 7,929,000 / 547,000 from 28 Nov.
+  `refresh_estimates()` now runs on every pass (also the 3pm and 9pm runs on other days). Da Ma Cai is read from the dated bar on
+  damacai.com.my/home (`nextd` = the draw it is for), with check4d as fallback. An undated figure equal to the one known at the
+  previous draw goes under `stale`, which the site doesn't show, so the line is left out rather than wrong.
+- `extras.json`: Da Ma Cai 16-23 Dec corrected; Toto's frozen figure moved to `stale` on every saved date.
+- Not yet run from GitHub: check the first run's log for "Da Ma Cai estimate: official page unavailable".
+- **/check-4d-number/** counts draws (`site.ndraws`, 8,236 on 24 Dec) like the other pages; the FAQ also gives the draw days (1,879).
