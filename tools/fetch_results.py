@@ -728,6 +728,8 @@ def save_extras(path: Path, day: dt.date, dry: bool) -> None:
         log(f"extras: could not fetch ({type(e).__name__}: {e})")
         return
     x.pop("date", None)
+    for k in "MDT":
+        x.get(k, {}).pop("next", None)   # "Next draw estimate" is kept by refresh_estimates()
     if not x:
         log(f"extras: nothing for {day} yet")
         return
@@ -744,6 +746,60 @@ def save_extras(path: Path, day: dt.date, dry: bool) -> None:
     log(f"extras: {key} " + ", ".join(f"{k}:{'/'.join(sorted(v))}" for k, v in cur.items()))
     if not dry:
         path.write_text(json.dumps(j, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+def parse_damacai_estimate(text: str) -> tuple | None:
+    """(draw date, [Jackpot 1, Jackpot 2]) from the "estimated Jackpot & Bonus" bar of damacai.com.my."""
+    m = re.search(r"estimated Jackpot\s*&\s*Bonus\s*draw date:\s*(\d{2})/(\d{2})/(\d{4}).{0,40}?1\+3D Jackpot 1\s*RM\s*([\d,]+)"
+                  r"(?:\.\d+)?\s*1\+3D Jackpot 2\s*RM\s*([\d,]+)", re.sub(r"\s+", " ", text), re.I)
+    return (dt.date(int(m.group(3)), int(m.group(2)), int(m.group(1))), [m.group(4), m.group(5)]) if m else None
+
+
+def set_estimate(cur: dict, prev: dict, val: list, date: str = "") -> None:
+    """Keep `val` as the estimate for the draw after `cur`. check4d gives no date and still shows the previous
+    estimate for hours after a draw (Toto's stood still for a month), so an undated figure equal to the one
+    already known at the previous draw is parked under "stale", which the site does not show."""
+    if date:
+        cur.update(next=val, nextd=date); cur.pop("stale", None)
+    elif "nextd" in cur:
+        return
+    elif val in (prev.get("next"), prev.get("stale")):
+        if "next" not in cur:
+            cur["stale"] = val
+    else:
+        cur["next"] = val; cur.pop("stale", None)
+
+
+def refresh_estimates(path: Path, day: dt.date, dry: bool) -> None:
+    """Re-read the jackpot estimates of the newest Magnum / Da Ma Cai / Toto draw. Runs on every pass, also on days
+    without those draws, because the companies publish the new estimate after our results run has ended."""
+    if not path.exists():
+        return
+    j = json.loads(path.read_text(encoding="utf-8"))
+    was = json.dumps(j)
+    for k in "MDT":
+        ks = [d for d in sorted(j) if k in j[d] and d <= day.strftime("%Y%m%d")]
+        if not ks:
+            continue
+        cur, prev = j[ks[-1]][k], j[ks[-2]][k] if len(ks) > 1 else {}
+        last = dt.datetime.strptime(ks[-1], "%Y%m%d").date()
+        if k == "D" and "nextd" not in cur:
+            try:
+                e = parse_damacai_estimate(html_text(get("https://www.damacai.com.my/home", {"cookiesession": "301", "Referer": "https://www.damacai.com.my/"})))
+                if e and e[0] > last:
+                    set_estimate(cur, prev, e[1], e[0].strftime("%Y%m%d"))
+            except Exception as ex:
+                log(f"Da Ma Cai estimate: official page unavailable ({type(ex).__name__}); using check4d.org")
+        try:
+            v = parse_check4d_extras(check4d_text(), last).get(k, {}).get("next")
+        except Exception:
+            v = None
+        if v and len(v) == 2:
+            set_estimate(cur, prev, v)
+    if json.dumps(j) != was:
+        log("estimates: " + ", ".join(f"{k} {' / '.join(j[d][k]['next'])}" for k in "MDT" for d in [max((d for d in j if k in j[d]), default="")] if d and j[d][k].get("next")))
+        if not dry:
+            path.write_text(json.dumps(j, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
 def row_of(r: dict, day: dt.date) -> dict:
@@ -828,6 +884,8 @@ def main() -> int:
             new.append(row_of(r, day))
             log(f"{name}: {day} {r['draw_no']} {' '.join(r['top'])}  OK")
         save_extras(Path(a.csv).with_name("extras.json"), day, a.dry_run)
+        if day == dt.datetime.now(MYT).date():
+            refresh_estimates(Path(a.csv).with_name("extras.json"), day, a.dry_run)
         got = {(r["operator"], r["date"]) for r in new}
         for m in manual_rows(Path(a.csv).with_name("manual_results.csv")):
             k = (m["operator"], m["date"])

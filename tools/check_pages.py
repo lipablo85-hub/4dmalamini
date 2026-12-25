@@ -33,7 +33,7 @@ T = {
         ("What is a Box bet?",
          "A Box bet covers every order of the same four digits. 1234 Box also wins on 4321, 2143 and the rest. Each number page lists the permutations and how often each has won."),
         ("How far back does the history go?",
-         "To {y}. That is {n} draw dates across Magnum 4D, Da Ma Cai, Sports Toto, GD Lotto, 9 Lotto, Singapore 4D, Cash Sweep, Sabah 88, Sandakan 4D and Super J3/J9."),
+         "To {y}. That is {n} draws on {d} draw days, across Magnum 4D, Da Ma Cai, Sports Toto, GD Lotto, 9 Lotto, Singapore 4D, Cash Sweep, Sabah 88, Sandakan 4D and Super J3/J9."),
         ("Is the data official?",
          "No. It is an unofficial record compiled from the companies' own result pages. Confirm with the company before claiming a prize.")],
    more="Popular numbers", stats="4D statistics", arch="Results archive", dict_="4D dictionary"),
@@ -60,7 +60,7 @@ T = {
         ("Apa itu taruhan Box?",
          "Taruhan Box meliputi setiap susunan empat digit yang sama. 1234 Box juga menang pada 4321, 2143 dan yang lain. Setiap halaman nombor menyenaraikan susunan dan kekerapan menang setiap satu."),
         ("Sejauh mana sejarah ini?",
-         "Sejak {y}. Itu {n} tarikh cabutan merentasi Magnum 4D, Da Ma Cai, Sports Toto, GD Lotto, 9 Lotto, Singapore 4D, Cash Sweep, Sabah 88, Sandakan 4D dan Super J3/J9."),
+         "Sejak {y}. Itu {n} cabutan pada {d} hari cabutan, merentasi Magnum 4D, Da Ma Cai, Sports Toto, GD Lotto, 9 Lotto, Singapore 4D, Cash Sweep, Sabah 88, Sandakan 4D dan Super J3/J9."),
         ("Adakah data ini rasmi?",
          "Tidak. Ia rekod tidak rasmi yang dikumpul daripada laman keputusan syarikat sendiri. Sahkan dengan syarikat sebelum menuntut hadiah.")],
    more="Nombor popular", stats="Statistik 4D", arch="Arkib keputusan", dict_="Kamus 4D"),
@@ -87,7 +87,7 @@ T = {
         ("什么是 Box 投注？",
          "Box 投注涵盖相同四个数字的所有排列。1234 Box 在开出 4321、2143 等时同样中奖。每个号码页面都列出排列及各自的中奖次数。"),
         ("记录可以追溯到多久以前？",
-         "{y} 年。共 {n} 个开奖日期，涵盖万能、大马彩、多多、豪龙、9 Lotto、新加坡万字、砂拉越大万、沙巴88、山打根和 Super J3/J9。"),
+         "{y} 年。共 {n} 期，分布在 {d} 个开奖日，涵盖万能、大马彩、多多、豪龙、9 Lotto、新加坡万字、砂拉越大万、沙巴88、山打根和 Super J3/J9。"),
         ("这些数据是官方的吗？",
          "不是。这是根据各公司成绩页面整理的非官方记录。兑奖前请向公司核实。")],
    more="热门号码", stats="万字统计", arch="成绩记录", dict_="万字图"),
@@ -114,7 +114,7 @@ T = {
         ("Box பந்தயம் என்றால் என்ன?",
          "Box பந்தயம் அதே நான்கு இலக்கங்களின் எல்லா வரிசைகளையும் உள்ளடக்கும். 1234 Box என்பது 4321, 2143 வந்தாலும் வெல்லும். ஒவ்வொரு எண் பக்கமும் வரிசைகளைப் பட்டியலிடுகிறது."),
         ("வரலாறு எவ்வளவு பின்னோக்கி செல்கிறது?",
-         "{y} வரை. Magnum 4D, Da Ma Cai, Sports Toto, GD Lotto, 9 Lotto, Singapore 4D, Cash Sweep, Sabah 88, Sandakan 4D, Super J3/J9 ஆகியவற்றில் {n} குலுக்கல் தேதிகள்."),
+         "{y} வரை. Magnum 4D, Da Ma Cai, Sports Toto, GD Lotto, 9 Lotto, Singapore 4D, Cash Sweep, Sabah 88, Sandakan 4D, Super J3/J9 ஆகியவற்றில் {d} குலுக்கல் நாட்களில் {n} குலுக்கல்கள்."),
         ("இந்தத் தரவு அதிகாரப்பூர்வமானதா?",
          "இல்லை. நிறுவனங்களின் சொந்த முடிவுப் பக்கங்களிலிருந்து தொகுக்கப்பட்ட அதிகாரப்பூர்வமற்ற பதிவு. பரிசு கோருவதற்கு முன் நிறுவனத்துடன் உறுதிப்படுத்தவும்.")],
    more="பிரபல எண்கள்", stats="4D புள்ளிவிவரம்", arch="முடிவுகள் காப்பகம்", dict_="4D அகராதி"),
@@ -160,11 +160,11 @@ def build(site) -> None:
     from seo_pages import d8
     css = "assets/ck." + hashlib.sha256(CSS.encode()).hexdigest()[:8] + ".css"
     (site.out / css).write_text(CSS)
-    n, y = f"{len(site.dates):,}", d8(site.dates[0]).year
+    n, dd, y = f"{site.ndraws:,}", f"{len(site.dates):,}", d8(site.dates[0]).year
     lastmod = d8(site.dates[-1]).isoformat()
     for lang, (hl, pre) in LANGS.items():
         x = T[lang]
-        f = lambda s: s.format(n=n, y=y)
+        f = lambda s: s.format(n=n, d=dd, y=y)
         items = "".join(f'<li><b>{esc(f(a))}</b><span>{esc(f(b))}</span></li>' for a, b in x["items"])
         egs = "".join(f'<a href="{site.u(f"4d/{num}/")}">{num}<small>{esc(mean)}</small></a>' for num, mean in EGS)
         faq = [(f(q), f(a)) for q, a in x["faq"]]
