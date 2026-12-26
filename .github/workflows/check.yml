@@ -9,21 +9,9 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Build the test copy
-        run: python3 tools/build.py --results malaysia_4d_draws_2021-2026.csv --dict 4d_dictionary_template.csv --img-src sprites --text dict_text --site https://www.4dmalamini.com/ --out /tmp/dist > /tmp/b.log && tail -1 /tmp/b.log
-      - name: Browser and fonts
-        run: |
+      - run: |
           pip install -q playwright
-          python3 -m playwright install --with-deps chromium > /tmp/pw.log 2>&1 || tail -20 /tmp/pw.log
+          python3 -m playwright install --with-deps webkit > /tmp/pw.log 2>&1 || tail -20 /tmp/pw.log
           sudo apt-get install -y -q fonts-noto-cjk fonts-noto-core > /dev/null
-      - name: Test
-        run: |
-          (cd /tmp/dist && python3 -m http.server 8123 >/dev/null 2>&1 &)
-          sleep 2; mkdir -p shots
-          for v in small phone computer; do python3 .check/t.py $v > $v.log 2>&1 & done; wait
-          cat small.log phone.log computer.log
-      - name: Pictures
-        run: for f in shots/*.jpg; do echo "PIC $(basename $f)"; base64 -w 4000 $f | sed 's/^/B64 /'; done
+          python3 .check/p.py
+      - run: for f in shots/*.jpg; do echo "PIC $(basename $f)"; base64 -w 4000 $f | sed 's/^/B64 /'; done
