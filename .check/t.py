@@ -6,7 +6,7 @@ P={'en':'/','ms':'/ms/','zh':'/zh/','ta':'/ta/'}; LAB={'en':'EN','ms':'BM','zh':
 bad=[];n=0;taps=0;box=[]
 with sync_playwright() as p:
     b=p.chromium.launch()
-    for name,w,h in (('small',320,640),('phone',390,844),('computer',1280,900)):
+    for name,w,h in [v for v in (('small',320,640),('phone',390,844),('computer',1280,900)) if v[0]==sys.argv[1]]:
         c=b.new_context(viewport={'width':w,'height':h},device_scale_factor=2 if w<500 else 1,has_touch=w<500,is_mobile=w<500)
         c.route('**/*',lambda r:r.continue_() if r.request.url.startswith(B) else r.abort())
         g=c.new_page(); errs=[]; g.on('pageerror',lambda e:errs.append(str(e)))
@@ -26,13 +26,16 @@ with sync_playwright() as p:
                     if name!='small' and (sub in('','2021/') or co=='magnum-4d-result'):
                         for t in P:
                             if t==l: continue
-                            g.goto(B+u); q=g.locator('.lng a',has_text=LAB[t]); (q.tap() if w<500 else q.click()); g.wait_for_load_state(); taps+=1
+                            g.goto(B+u); q=g.locator('.lng a',has_text=LAB[t]); T=B+P[t]+co+'/'+sub; (q.tap() if w<500 else q.click())
+                            try: g.wait_for_url(T,timeout=5000)
+                            except Exception: pass
+                            taps+=1
                             if g.url!=B+P[t]+co+'/'+sub or g.evaluate('document.documentElement.lang')!=HL[t]: bad.append((name,u,'tap',t,g.url))
         if errs: bad.append((name,'js',errs[:3]))
         for l in P:
-            g.goto(B+P[l]+'magnum-4d-result/'); g.wait_for_timeout(300); g.screenshot(path=f'shots/{name}-{l}-magnum.png')
-        g.goto(B+'/zh/magnum-4d-result/2026/'); g.wait_for_timeout(300); g.screenshot(path=f'shots/{name}-zh-magnum-2026.png')
-        g.goto(B+'/4d-statistics/'); g.wait_for_timeout(300); g.screenshot(path=f'shots/{name}-en-statistics.png')
+            g.goto(B+P[l]+'magnum-4d-result/'); g.wait_for_timeout(300); g.screenshot(path=f'shots/{name}-{l}-magnum.jpg',type='jpeg',quality=80)
+        g.goto(B+'/zh/magnum-4d-result/2026/'); g.wait_for_timeout(300); g.screenshot(path=f'shots/{name}-zh-magnum-2026.jpg',type='jpeg',quality=80)
+        g.goto(B+'/4d-statistics/'); g.wait_for_timeout(300); g.screenshot(path=f'shots/{name}-en-statistics.jpg',type='jpeg',quality=80)
         c.close()
     b.close()
-print('pages opened',n,'button presses',taps,'problems',len(bad)); [print(x) for x in bad[:20]]; [print(x) for x in box]
+print(sys.argv[1],'pages opened',n,'button presses',taps,'problems',len(bad)); [print(x) for x in bad[:20]]; [print(x) for x in box]

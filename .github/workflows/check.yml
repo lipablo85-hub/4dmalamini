@@ -22,10 +22,8 @@ jobs:
       - name: Test
         run: |
           (cd /tmp/dist && python3 -m http.server 8123 >/dev/null 2>&1 &)
-          sleep 2; mkdir -p shots; python3 .check/t.py
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: shots
-          path: shots
-          retention-days: 3
+          sleep 2; mkdir -p shots
+          for v in small phone computer; do python3 .check/t.py $v > $v.log 2>&1 & done; wait
+          cat small.log phone.log computer.log
+      - name: Pictures
+        run: for f in shots/*.jpg; do echo "PIC $(basename $f)"; base64 -w 4000 $f | sed 's/^/B64 /'; done
