@@ -480,3 +480,9 @@ line only count chosen providers. Home internals live inside `start(RAW)`, so Pl
 - `extras.json`: Da Ma Cai 16-23 Dec corrected; Toto's frozen figure moved to `stale` on every saved date.
 - Not yet run from GitHub: check the first run's log for "Da Ma Cai estimate: official page unavailable".
 - **/check-4d-number/** counts draws (`site.ndraws`, 8,236 on 24 Dec) like the other pages; the FAQ also gives the draw days (1,879).
+
+### 26 Dec: language buttons on company pages
+- The 40 company pages and 200 company-year pages had `hreflang` in the head but no visible switch. `lng()` in `op_pages.py`
+  adds the same EN / BM / 中文 / தமிழ் row the statistics and special-draw pages have; each button opens the same company
+  and year in that language. About +170 bytes gzipped per page, no script.
+- Still without a switch: `/check-4d-number/`, `/privacy/`, `/terms/`, `/contact/` (4 languages each).

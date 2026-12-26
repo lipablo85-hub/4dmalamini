@@ -121,7 +121,9 @@ CSS = """.chips.yr{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}.chips.
 .opp table{width:100%;border-collapse:collapse;font-size:14px}.opp td,.opp th{padding:9px 6px;border-bottom:1px solid #1A2C50;text-align:left}.opp th{color:#A9B4CC;font-size:12px}
 .opp .stat p{color:#C9D3EA;line-height:1.6;margin:8px 0}.opp .stat h3{font-size:14px;color:#A9B4CC;margin:14px 0 6px;font-weight:700}
 .opp .hot{display:flex;flex-wrap:wrap;gap:8px}.opp .hot a{display:inline-flex;align-items:baseline;gap:5px;min-height:40px;padding:8px 12px;border-radius:12px;background:#0F1F3D;border:1px solid #233862;color:#F8F4E8;text-decoration:none;font-family:ui-monospace,Menlo,monospace;font-weight:800;letter-spacing:.04em}.opp .hot a small{font-family:inherit;color:#E9C46B;font-weight:700;letter-spacing:0}
-.opp td.n{font-family:ui-monospace,Menlo,monospace;font-weight:700;letter-spacing:.04em}.opp details{border-bottom:1px solid #1A2C50;padding:12px 0}.opp summary{font-weight:700;cursor:pointer}.opp details p{color:#C9D3EA;margin:8px 0 0}"""
+.opp td.n{font-family:ui-monospace,Menlo,monospace;font-weight:700;letter-spacing:.04em}.opp details{border-bottom:1px solid #1A2C50;padding:12px 0}.opp summary{font-weight:700;cursor:pointer}.opp details p{color:#C9D3EA;margin:8px 0 0}
+.opp .lng{display:flex;gap:6px;margin:4px 0 12px}.opp .lng a{padding:6px 11px;border-radius:999px;border:1px solid #1D3157;text-decoration:none;font-size:12.5px;font-weight:700;color:#C9D4EA}.opp .lng a[aria-current]{background:#F8F4E8;color:#07142B;border-color:#F8F4E8}"""
+NAMES = {"en": "EN", "ms": "BM", "zh": "中文", "ta": "தமிழ்"}
 
 
 # ---- provider-year archive strings ----
@@ -150,6 +152,12 @@ def build(site) -> None:
     from seo_pages import d8
     # 1.1 KB — inlined instead of a second stylesheet request on 248 pages
     head0 = "<style>" + CSS + "</style>"
+
+    def lng(cur, sub):
+        """Language buttons, as on the statistics and special-draw pages: the same company (and year) in each language."""
+        return '<nav class="lng" aria-label="Language">' + "".join(
+            f'<a href="{site.u(LANGS[l][1] + sub)}" hreflang="{LANGS[l][0]}"' + (' aria-current="page"' if l == cur else "") + f'>{NAMES[l]}</a>'
+            for l in LANGS) + "</nav>"
 
     def fd(d, lang):
         x = d8(d)
@@ -240,7 +248,7 @@ def build(site) -> None:
                 links.append(f'<a href="{site.u(pre + "guide/" + GUIDE[lk])}">{x["howto"]}</a>')
             nav, bld = site.crumbs([(x["home"], pre), (f(x["crumb"]), None)])
             lead = (x["lead"] if no else x["lead"].replace(" (draw {no})", "").replace(" (cabutan {no})", "").replace("，第 {no} 期", "").replace(" (குலுக்கல் {no})", "")).replace("{n}", nm).replace("{sched}", sched).format(day=DAY[lang][d8(d).weekday()], d=fd(d, lang), no=no, a=n[0], b=n[1], c=n[2])
-            body = (f'<div class="opp" style="--c:{col}">{nav}<h1>{esc(f(x["h1"]))}<small>{DAY[lang][d8(d).weekday()]}, {fd(d, lang)}{(" · " + x["draw"] + " " + esc(no)) if no else ""}</small></h1>'
+            body = (f'<div class="opp" style="--c:{col}">{lng(lang, slug + "/")}{nav}<h1>{esc(f(x["h1"]))}<small>{DAY[lang][d8(d).weekday()]}, {fd(d, lang)}{(" · " + x["draw"] + " " + esc(no)) if no else ""}</small></h1>'
                     f'<p class="lead">{esc(lead)}</p><div class="cta">{links[0]}</div>{cards}<div class="cta">{"".join(links[1:])}</div>'
                     f'<h2>{esc(f(x["prev"]))}</h2><table><tr><th>{x["date"]}</th>{dth}<th>{x["top"]}</th></tr>{trs}</table>'
                     + stats(keys, rows, lang, nm) +
@@ -275,7 +283,7 @@ def build(site) -> None:
                 ynav, ybld = site.crumbs([(x["home"], pre), (f(x["crumb"]), f"{pre}{slug}/"), (yy, None)])
                 yalts = "".join(f'<link rel="alternate" hreflang="{LANGS[l][0]}" href="{site.site}{LANGS[l][1]}{slug}/{yy}/">' for l in LANGS) \
                     + f'<link rel="alternate" hreflang="x-default" href="{site.site}{slug}/{yy}/">'
-                ybody = (f'<div class="opp" style="--c:{col}">{ynav}<h1>{esc(y_["h1"].format(**sub))}<small>{fa} – {la}</small></h1>'
+                ybody = (f'<div class="opp" style="--c:{col}">{lng(lang, f"{slug}/{yy}/")}{ynav}<h1>{esc(y_["h1"].format(**sub))}<small>{fa} – {la}</small></h1>'
                          f'<p class="lead">{esc(y_["lead"].format(**sub))}</p>'
                          f'<h2>{esc(y_["yrs"])}</h2><div class="chips yr">{ychips}</div>'
                          + secs + f'<div class="cta"><a class="p" href="{site.u(f"{pre}{slug}/")}">{esc(y_["all"].format(n=nm))}</a>'
