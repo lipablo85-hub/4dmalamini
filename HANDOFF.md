@@ -495,5 +495,6 @@ line only count chosen providers. Home internals live inside `start(RAW)`, so Pl
 - **Inside the site use `#`, never `?n=` / `?d=`:** the app view is `/zh/#2813` and `/zh/#d=20260604` (language row on date and
   number pages, checker in EN/ZH/TA, dictionary share link, "Semak NNNN" button). The part after `#` never reaches the server, so Google sees
   one home page. A visitor still holding a saved older page is sent to the `#` form (302, by same-site Referer).
+- The Facebook button in the dictionary shares `/4d/NNNN/` in every language, in case Facebook drops the part after `#`.
 - The 301 is cached for a day only, so it can be undone. No new function route: `_redirects` cannot match a query string.
 - Number and date pages themselves are untouched: none moved, deleted or noindexed.
