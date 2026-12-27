@@ -17,6 +17,6 @@ jobs:
           for i in $(seq 60); do curl -s -o /dev/null localhost:8788/ && break; sleep 2; done; tail -8 /tmp/w.log; wait %1
       - run: python3 .check/h.py
       - if: always()
-        run: python3 .check/b.py
+        run: python3 .check/b.py webkit > a.log 2>&1 & python3 .check/b.py chromium > b.log 2>&1; wait; cat a.log b.log
       - if: always()
         run: for f in shots/*zh*.jpg; do echo "PIC $(basename $f)"; base64 -w 4000 $f | sed 's/^/B64 /'; done

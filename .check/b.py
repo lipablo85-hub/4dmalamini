@@ -1,14 +1,14 @@
 from playwright.sync_api import sync_playwright
-import re,os
+import re,os,sys
 B='http://localhost:8788'; bad=[]; n=0; os.makedirs('shots',exist_ok=True)
 def ck(ok,*i):
     global n; n+=1
     print('ok ' if ok else 'BAD',*i)
     if not ok: bad.append(i)
 CHK='''()=>({u:location.pathname+location.search+location.hash,l:document.documentElement.lang,q:(document.querySelector("#q")||{}).value,check:!(document.querySelector("#p-check")||{hidden:true}).hidden,txt:(document.querySelector("#p-check")||{innerText:""}).innerText.length})'''
-NUM='''s=>[...new Set((document.querySelector(s).innerText.match(/(?<!\\d)\\d{4}(?!\\d)/g)||[]))]'''
+NUM='''s=>{const w=document.createTreeWalker(document.querySelector(s),4),o=[];while(w.nextNode())o.push(w.currentNode.data);return[...new Set(o.join(" ").match(/(?<!\\d)\\d{4}(?!\\d)/g)||[])]}'''
 with sync_playwright() as p:
-  for en,o in (('webkit',p.devices['iPhone 14']),('chromium',p.devices['Pixel 7'])):
+  for en,o in [x for x in (('webkit',p.devices['iPhone 14']),('chromium',p.devices['Pixel 7'])) if x[0]==sys.argv[1]]:
     b=getattr(p,en).launch()
     def new():
         c=b.new_context(**o); c.route('**/*',lambda r:r.continue_() if r.request.url.startswith(B) else r.abort()); g=c.new_page(); g.errs=[]; g.on('pageerror',lambda e:bad.append((en,'js',str(e)))); return c,g
@@ -41,8 +41,8 @@ with sync_playwright() as p:
     for pre in ('','ms/','zh/','ta/'):
         c,g=new(); g.add_init_script('navigator.share=d=>{window.__s=d;return Promise.resolve()};navigator.canShare=()=>false;'); g.goto(B+f'/{pre}'); g.wait_for_timeout(2000)
         u=g.evaluate('''async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));document.querySelector("#tab-dict,[data-tab=dict]")?.click();await w(1200);const q=document.querySelector("#dq");q.value="2813";q.dispatchEvent(new Event("input",{bubbles:true}));await w(1500);document.querySelector('[data-e="2813"]')?.click();await w(1000);
-          const bs=[...document.querySelectorAll("#p-dict button,#p-dict a")].filter(x=>/share|kongsi|分享|பகிர்/i.test((x.textContent||"")+(x.getAttribute("aria-label")||"")+(x.className||"")+Object.keys(x.dataset).join(" ")));for(const x of bs){x.click();await w(600);if(window.__s)break}return window.__s?window.__s.url:"none of "+bs.length}''')
-        want='https://www.4dmalamini.com/'+('4d/2813/' if pre=='ms/' else pre+'#2813'); ck(u==want,en,'dictionary share',pre or 'en',u); c.close()
+          await w(1500);const x=document.querySelector('#dsheet [data-sh]')||document.querySelector('[data-sh]');if(!x)return 'no button';x.click();await w(600);const h=k=>decodeURIComponent((document.querySelector('.sic.'+k)||{href:''}).href);return[window.__s&&window.__s.url,h('wa').split(' ').pop().split('%20').pop(),h('fb').split('u=').pop()]}''')
+        want='https://www.4dmalamini.com/'+('4d/2813/' if pre=='ms/' else pre+'#2813'); ck(u==[want,want,'https://www.4dmalamini.com/4d/2813/'],en,'dictionary share',pre or 'en',u); c.close()
     # old shared link, and an old saved page that still has the old button
     for u,T in (('/?n=2813','/4d/2813/'),('/zh/?d=20260604','/keputusan/2026-06-04/'),('/ms/?n=8414&utm_source=share','/4d/8414/?utm_source=share')):
         c,g=new(); g.goto(B+u); s=g.evaluate(CHK); ck(s['u']==T,en,'old link',u,'->',s['u']); c.close()
