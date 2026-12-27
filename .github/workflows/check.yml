@@ -9,14 +9,10 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Build the test copy, start it in Cloudflare's local runtime
+      - name: Check the live site
         run: |
           (pip install -q playwright && python3 -m playwright install --with-deps chromium webkit > /tmp/pw.log 2>&1 || tail -20 /tmp/pw.log) &
-          python3 tools/build.py --results malaysia_4d_draws_2021-2026.csv --dict 4d_dictionary_template.csv --img-src sprites --text dict_text --site https://www.4dmalamini.com/ --out /tmp/dist > /tmp/b.log; tail -1 /tmp/b.log
-          nohup npx --yes wrangler@4.156.2 pages dev /tmp/dist --port 8788 --log-level info > /tmp/w.log 2>&1 &
-          for i in $(seq 60); do curl -s -o /dev/null localhost:8788/ && break; sleep 2; done; tail -8 /tmp/w.log; wait %1
-      - run: python3 .check/h.py
+          python3 tools/build.py --results malaysia_4d_draws_2021-2026.csv --dict 4d_dictionary_template.csv --img-src sprites --text dict_text --site https://www.4dmalamini.com/ --out /tmp/dist > /tmp/b.log
+          python3 .check/live.py; wait %1
       - if: always()
-        run: python3 .check/b.py webkit > a.log 2>&1 & python3 .check/b.py chromium > b.log 2>&1; wait; cat a.log b.log
-      - if: always()
-        run: for f in shots/*zh*.jpg; do echo "PIC $(basename $f)"; base64 -w 4000 $f | sed 's/^/B64 /'; done
+        run: python3 .check/lb.py webkit > a.log 2>&1 & python3 .check/lb.py chromium > b.log 2>&1; wait; cat a.log b.log
