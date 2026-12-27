@@ -195,4 +195,4 @@ def build(site) -> None:
             + f'<link rel="alternate" hreflang="x-default" href="{site.site}{SLUG}/">'
         site.page(f"{pre}{SLUG}/", f(x["title"]), f(x["desc"]), body, hl, [bld, fql, app], lastmod,
                   head=f'<link rel="stylesheet" href="{site.u(css)}">' + alts,
-                  foot=JS % (json.dumps(x["err"]), "'/4d/'+v+'/'" if lang == "ms" else f"'/{pre}?n='+v"))
+                  foot=JS % (json.dumps(x["err"]), "'/4d/'+v+'/'" if lang == "ms" else f"'/{pre}#'+v"))

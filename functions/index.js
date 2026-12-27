@@ -1,2 +1,2 @@
-import { canonParams } from "../lib/canon.js";
-export const onRequestGet = canonParams;
+import { oldLinks } from "../lib/oldlinks.js";
+export const onRequest = oldLinks;

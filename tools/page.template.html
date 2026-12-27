@@ -1259,7 +1259,7 @@ const pic=(e,alt,big)=>{
   if(!e.img)return`<span class="pic" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-5-5L5 21"></path></svg></span>`;
   const o=+e.n,sz=big?400:240,c=o%25;return`<span class="pic mv" style="--ox:${20+o*37%60}%;--oy:${30+o*53%40}%"><i class="sp" role="img" aria-label="${esc(alt||t("dictTitle")+" "+e.n)}" style="background-image:url(img/d2/${sz}/${String(Math.floor(o/25)).padStart(3,"0")}.avif);background-position:${c%5*25}% ${Math.floor(c/5)*25}%"></i></span>`};
 const SITE="__SITEURL__";
-function shareData(n){const x=DICT[+n],m=x[st.lang]||x.en||x.zh;return{title:"4D "+n+" · 4D Malam Ini",text:t("shareTxt",{n,m,z:st.lang==="zh"?(x.zh||m):x.zh}),url:st.lang==="ms"?SITE+"4d/"+n+"/":SITE+(st.lang==="en"?"":st.lang+"/")+"?n="+n}}
+function shareData(n){const x=DICT[+n],m=x[st.lang]||x.en||x.zh;return{title:"4D "+n+" · 4D Malam Ini",text:t("shareTxt",{n,m,z:st.lang==="zh"?(x.zh||m):x.zh}),url:st.lang==="ms"?SITE+"4d/"+n+"/":SITE+(st.lang==="en"?"":st.lang+"/")+"#"+n}}
 function winLine(n){
   if(!FULL){loadFull().then(()=>{if(ds.open===n)renderDict()},()=>{});return`<span class="ld">${t("winLoading")}</span>`}
   const hs=hitsOf(n);if(!hs.length)return t("winNone");
@@ -1444,7 +1444,7 @@ $("#dlucky").onclick=()=>{const n=String(Math.floor(Math.random()*1e4)).padStart
 $("#q").value=st.q;
 all(1);
 if(P.get("tab")==="dict")setTab("dict");else if(st.q||P.get("tab")==="check")setTab("check");else setTab("results");
-{const dq=P.get("d");if(/^\d{8}$/.test(dq||"")){setTab("results");scrollTo({top:0});const go=()=>{if(DATES.includes(dq)){st.rd=dq===MAX?null:dq;renderLatest();scrollTo({top:0})}else renderLatest()};if(DATES.includes(dq))go();else{try{$("#rdlabel").textContent=fD(dq)}catch(e){}loadFull().then(go,go)}}}
+{const dq=(location.hash.match(/^#d=(\d{8})$/)||[])[1]||P.get("d");if(/^\d{8}$/.test(dq||"")){setTab("results");scrollTo({top:0});const go=()=>{if(DATES.includes(dq)){st.rd=dq===MAX?null:dq;renderLatest();scrollTo({top:0})}else renderLatest()};if(DATES.includes(dq))go();else{try{$("#rdlabel").textContent=fD(dq)}catch(e){}loadFull().then(go,go)}}}
 syncLangUrl();try{history.replaceState({v:hview()},"",location.href)}catch(e){}HREADY=true;
 }
 (function load(n){fetch("live.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(start).catch(e=>{if(n<2)return setTimeout(()=>load(n+1),1500);const m=document.getElementById("err");m.innerHTML='Results history could not load ('+(e&&e.message||"network")+'). <button type="button" class="retry" onclick="location.reload()">Retry</button>'})})(1);

@@ -500,7 +500,7 @@ def main() -> None:
     locale = {"en": "en_MY", "ms": "ms_MY", "zh": "zh_MY", "ta": "ta_MY"}
     titles = {k: v[0] for k, v in SP.LANG_META.items()}
     ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": "4D Malam Ini", "alternateName": ["4DMalamIni", "4dmalamini.com"], "url": site, "inLanguage": ["en", "ms", "zh-Hans", "ta"],
-           "potentialAction": {"@type": "SearchAction", "target": site + "?n={search_term_string}", "query-input": "required name=search_term_string"}},
+           "potentialAction": {"@type": "SearchAction", "target": site + "4d/{search_term_string}/", "query-input": "required name=search_term_string"}},
           {"@context": "https://schema.org", "@type": "Organization", "name": "4D Malam Ini", "alternateName": "4DMalamIni", "description": "Malaysia 4D results in English, Bahasa Malaysia, Chinese and Tamil: Magnum, Sports Toto, Da Ma Cai, GD Lotto, 9 Lotto, Singapore 4D, Cash Sweep, Sabah 88, Sandakan and Super J3/J9, with five years of draw history.", "url": site, "logo": site + "icon-512.png", "sameAs": ["https://t.me/ssgsales"], "contactPoint": {"@type": "ContactPoint", "contactType": "customer support", "url": "https://t.me/ssgsales", "availableLanguage": ["en", "ms", "zh", "ta"]}}]
     ldjson = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False, separators=(",", ":"))}</script>' for x in ld)
     html = (html.replace("__BASE__", base).replace("__HREFLANG__", hreflang).replace("__LDJSON__", ldjson)

@@ -486,3 +486,14 @@ line only count chosen providers. Home internals live inside `start(RAW)`, so Pl
   adds the same EN / BM / 中文 / தமிழ் row the statistics and special-draw pages have; each button opens the same company
   and year in that language. About +170 bytes gzipped per page, no script.
 - Still without a switch: `/check-4d-number/`, `/privacy/`, `/terms/`, `/contact/` (4 languages each).
+
+### 27 Dec: old `?n=` / `?d=` addresses redirect to their pages (owner asked for it; replaces the 17 Dec canonical fix)
+- Search Console (27 Dec): 9 of the 10 newest "crawled, not indexed" addresses were `/?n=NNNN` / `/?d=YYYYMMDD`: a canonical alone did
+  not stop Google treating them as copies of the home page. `lib/oldlinks.js` (was `canon.js`), run by the same four
+  home functions as before, now answers 301 to `/4d/NNNN/` or `/keputusan/YYYY-MM-DD/`, in all four languages. `utm_*`, `gclid`, `fbclid`
+  are kept. Bad numbers and dates without a draw page still show the home page, never a dead end.
+- **Inside the site use `#`, never `?n=` / `?d=`:** the app view is `/zh/#2813` and `/zh/#d=20260604` (language row on date and
+  number pages, checker in EN/ZH/TA, dictionary share link, "Semak NNNN" button). The part after `#` never reaches the server, so Google sees
+  one home page. A visitor still holding a saved older page is sent to the `#` form (302, by same-site Referer).
+- The 301 is cached for a day only, so it can be undone. No new function route: `_redirects` cannot match a query string.
+- Number and date pages themselves are untouched: none moved, deleted or noindexed.

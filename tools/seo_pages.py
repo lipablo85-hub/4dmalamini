@@ -309,8 +309,9 @@ class Site:
 
     def app_langs(self, q: str) -> str:
         """The same date or number in the home app in English, Chinese or Tamil. rel=nofollow: the static page is
-        the one to index (the app URLs carry a canonical back to it, see functions/)."""
-        return ('<p class="alng">' + " · ".join(f'<a rel="nofollow" href="/{p}?{q}" hreflang="{h}" lang="{h}">{t}</a>'
+        the one to index. The part after # stays in the browser, so no second address for the same page exists
+        (the old /?n= and /?d= addresses redirect to the static pages, see lib/oldlinks.js)."""
+        return ('<p class="alng">' + " · ".join(f'<a rel="nofollow" href="/{p}#{q}" hreflang="{h}" lang="{h}">{t}</a>'
                 for p, h, t in (("", "en", "English"), ("zh/", "zh-Hans", "中文"), ("ta/", "ta", "தமிழ்"))) + "</p>")
 
     def number_pages(self, last: str) -> None:
@@ -410,7 +411,7 @@ class Site:
                      'if(navigator.clipboard)navigator.clipboard.writeText(x).then(ok,function(){prompt("WeChat",x)});else prompt("WeChat",x)}</script>')
             body = (f"{nav}<h1><span class=\"mono\">{n}</span> {esc(e['zh'])}<small>4D {n} meaning: {esc(e['en'])}{' · maksud: ' + esc(e['ms']) if e['ms'] else ''}</small></h1>{pic}"
                     f'<div class="card"><dl>{dl}</dl></div>'
-                    f'<a class="btn" rel="nofollow" href="/ms/?n={n}">Semak {n} dalam semua syarikat</a>{self.app_langs("n=" + n)}{share}'
+                    f'<a class="btn" rel="nofollow" href="/ms/#{n}">Semak {n} dalam semua syarikat</a>{self.app_langs(n)}{share}'
                     f"{kf}{freq}<h2>Sejarah menang {n} ({span})</h2>{hist}"
                     + (f"<h2>Susunan digit sama (Box) · {len(perms)}</h2><div class=\"chips\">{box}</div>" if perms else "") + __import__("dream_pages").number_links(self, n) + pn
                     + f'<p class="note">Sumber: keputusan rasmi syarikat, disemak semula. <a href="{self.u("data-policy/")}">Dasar data · Data policy</a></p>')
