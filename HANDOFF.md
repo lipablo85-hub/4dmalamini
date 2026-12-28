@@ -506,3 +506,12 @@ line only count chosen providers. Home internals live inside `start(RAW)`, so Pl
   not found, so it can never stop a results build. If a label in the template changes, check the build log for `malay_home`.
 - Same leftovers exist on `/zh/` and `/ta/` (unchanged). Company, jackpot and Da Ma Cai zodiac names stay as the companies write them.
 - Button names (aria-label) stay in the page's first language when a visitor switches language without reloading.
+
+### 28 Dec: Magnum 27 Dec (468/26) corrected by hand
+- The row was saved at 19:24 on 27 Dec with 3rd prize 8589. Magnum's own feed: 3rd 2232, specials 8589 2091 3128 8867 9395 4668 7200 4686
+  6667 1128. Row now matches the feed (all 23 numbers read on 28 Dec).
+- **Cause:** `parse_check4d_magnum()` read check4d while the 3rd prize was still blank. `3rd\D*?(\d{4})` ran past the blank into the first
+  special number, and the 11 specials then on the board (one still had to become the 3rd prize) were cut to 10. That passes `complete()`.
+  Every later pass logged `CONFLICT Magnum 4D 2026-12-27`, which nobody sees. `parse_check4d_toto()` uses the same pattern.
+- **Not fixed in code yet** (owner to decide): save only when each prize sits next to its own label and there are exactly 10 specials.
+  Don't refuse repeated numbers: real repeats happen.
