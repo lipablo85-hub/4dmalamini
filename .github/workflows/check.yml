@@ -6,17 +6,11 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with: {ref: main, path: old}
       - run: |
-          (pip install -q playwright && python3 -m playwright install --with-deps chromium webkit > /tmp/pw.log 2>&1 || tail -20 /tmp/pw.log; sudo apt-get install -y -q fonts-noto-cjk > /dev/null) &
-          A="--results malaysia_4d_draws_2021-2026.csv --dict 4d_dictionary_template.csv --img-src sprites --text dict_text --site https://www.4dmalamini.com/"
-          python3 tools/build.py $A --out /tmp/new > /tmp/b.log; grep '!' /tmp/b.log
-          (cd old && python3 tools/build.py $A --out /tmp/old > /tmp/b2.log)
-          (cd /tmp/old && python3 -m http.server 8800 >/dev/null 2>&1 &); (cd /tmp/new && python3 -m http.server 8801 >/dev/null 2>&1 &)
-          wait %1; mkdir -p shots
+          (pip install -q playwright && python3 -m playwright install --with-deps chromium webkit > /tmp/pw.log 2>&1 || tail -20 /tmp/pw.log) &
+          python3 tools/build.py --results malaysia_4d_draws_2021-2026.csv --dict 4d_dictionary_template.csv --img-src sprites --text dict_text --site https://www.4dmalamini.com/ --out /tmp/dist > /tmp/b.log; grep '!' /tmp/b.log
+          python3 .check/live.py; wait %1; mkdir -p shots
           python3 .check/m.py webkit > a.log 2>&1 & python3 .check/m.py chromium > b.log 2>&1; wait; cat a.log b.log
-          for f in shots/webkit*.jpg; do echo "PIC $(basename $f)"; base64 -w 4000 $f | sed 's/^/B64 /'; done

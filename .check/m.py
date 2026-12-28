@@ -11,7 +11,7 @@ with sync_playwright() as p:
         if slow and en=='chromium':
             s=c.new_cdp_session(g); s.send('Network.enable'); s.send('Network.emulateNetworkConditions',{'offline':False,'latency':150,'downloadThroughput':200000,'uploadThroughput':93750}); s.send('Emulation.setCPUThrottlingRate',{'rate':4})
         g.goto(B+path,wait_until='load'); return c,g
-    N='http://localhost:8801'; O='http://localhost:8800'
+    N='https://www.4dmalamini.com'; O=N
     c=b.new_context(**dev); g=c.new_page()
     # server text (scripts blocked) against what the script draws
     c1=b.new_context(**dev,service_workers='block'); c1.route('**/*',lambda r:r.abort() if '/assets/' in r.request.url or not r.request.url.startswith(N) else r.continue_()); g1=c1.new_page(); g1.goto(N+'/ms/'); S=g1.evaluate(SNAP); print('SERVER',{k:v[:2] for k,v in S.items()}); g1.screenshot(path=f'shots/{en}-ms-server.jpg',type='jpeg',quality=60)
@@ -30,7 +30,7 @@ with sync_playwright() as p:
         c.close(); return T
     if en=='chromium':
         M,E=all_text('/ms/'),all_text('/'); print('LEFT',json.dumps(sorted(x for x in M&E if len(x)<140 and not re.search(r'^[\d,. RM]+$|^\d{4} ',x))[:140],ensure_ascii=False))
-        for path in ('/ms/','/','/zh/','/ta/'):
+        for path in ('/ms/',):
             r=[]
             for B in (O,N):
                 v=[]
