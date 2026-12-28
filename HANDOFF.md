@@ -517,4 +517,7 @@ line only count chosen providers. Home internals live inside `start(RAW)`, so Pl
   the next one, and there must be exactly 10 specials, else the board counts as unfinished and the next pass reads again. Repeats are allowed.
   Tested on 307 draws of 2026 replayed stage by stage (8,596 unfinished boards: 0 accepted, the old code took 1,228) and on check4d's real pages
   for 14 draw days, all 7 special draws of 2026 included.
-- Same loose pattern still in `parse_check4d_gd()` (GD Lotto) and in `backfill_gd.py` / `backfill_missing.py`: not changed.
+- **GD Lotto got the same check on 29 Dec (owner's yes):** `parse_check4d_gd()` uses `_c4d_board()` too, and `parse_gd()` (GD's own page, which
+  answers 403 to GitHub) no longer lets a blank prize run on into the next label. Replayed 362 draws of 2026 (7,964 unfinished boards: 0
+  accepted, the old code took 362); check4d's real boards for 36 draw days match the saved rows.
+- Same loose pattern still in the hand-run `backfill_gd.py` / `backfill_missing.py`: not changed, they read finished draws.

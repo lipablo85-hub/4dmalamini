@@ -149,7 +149,7 @@ def check4d_text() -> str:
 
 
 def _c4d_board(body: str) -> tuple | None:
-    """(top 3, 10 specials, 10 consolations) of a finished Magnum / Toto board on check4d.org, else None.
+    """(top 3, 10 specials, 10 consolations) of a finished Magnum / Toto / GD board on check4d.org, else None.
     Each prize must stand between its own label and the next one: while the draw runs a prize can still be blank, and
     the first special number must never be taken for it (Magnum 27 Dec 2026). The special row then still holds a number
     that will move up to a prize, so anything but exactly 10 specials also means "not finished". Repeats are allowed."""
@@ -314,7 +314,8 @@ def parse_gd(text: str, day: dt.date) -> dict | None:
     body = t[start:]
     top = []
     for lab in ("1st", "2nd", "3rd"):
-        mm = re.search(lab + r"\s*Prize\D{0,40}?(\d{4})\b", body, re.I)
+        # a blank prize must not run on into the next label or the specials (see _c4d_board)
+        mm = re.search(lab + r"\s*Prize(?:(?!1st|2nd|3rd|Special|Consolation)\D){0,40}?(\d{4})\b", body, re.I)
         if not mm:
             return None
         top.append(mm.group(1))
@@ -322,7 +323,7 @@ def parse_gd(text: str, day: dt.date) -> dict | None:
     c_ = re.search(r"Consolation\b(.*?)(?:\b6D\b|6\+1D|Jackpot|Special|Draw\s*No|$)", body[s_.end() - len("Consolation"):] if s_ else "", re.S | re.I)
     if not (s_ and c_):
         return None
-    sp = re.findall(r"\b\d{4}\b", s_.group(1))[:10]
+    sp = re.findall(r"\b\d{4}\b", s_.group(1))   # 11+ = a prize is still to come
     co = re.findall(r"\b\d{4}\b", c_.group(1))[:10]
     no = re.search(r"Draw\s*No\.?\s*:?\s*([\d/]+)", t, re.I)
     if complete(top, sp, co):
@@ -336,16 +337,11 @@ def parse_check4d_gd(text: str, day: dt.date) -> dict | None:
     if not m or dt.date(int(m.group(3)), int(m.group(2)), int(m.group(1))) != day:
         return None
     body = m.group(4)
-    p = re.search(r"1st\D*?(\d{4}).*?2nd\D*?(\d{4}).*?3rd\D*?(\d{4})", body, re.S)
-    sp = re.search(r"Special(.*?)Consolation", body, re.S)
-    co = re.search(r"Consolation(.*)$", body, re.S)
+    r = _c4d_board(body)
     last = LAST_NO.get("GD Lotto 4D", "")
     n = re.match(r"(\d+)/", last)
-    if not (p and sp and co and n):
-        return None
-    top, s_, c_ = list(p.groups()), re.findall(r"\b\d{4}\b", sp.group(1))[:10], re.findall(r"\b\d{4}\b", co.group(1))[:10]
-    if complete(top, s_, c_):
-        return {"operator": "GD Lotto 4D", "draw_no": f"{int(n.group(1)) + 1}/{day.year}", "top": top, "sp": s_, "co": c_}
+    if r and n:
+        return {"operator": "GD Lotto 4D", "draw_no": f"{int(n.group(1)) + 1}/{day.year}", "top": r[0], "sp": r[1], "co": r[2]}
     return None
 
 
