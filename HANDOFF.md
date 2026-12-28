@@ -513,5 +513,8 @@ line only count chosen providers. Home internals live inside `start(RAW)`, so Pl
 - **Cause:** `parse_check4d_magnum()` read check4d while the 3rd prize was still blank. `3rd\D*?(\d{4})` ran past the blank into the first
   special number, and the 11 specials then on the board (one still had to become the 3rd prize) were cut to 10. That passes `complete()`.
   Every later pass logged `CONFLICT Magnum 4D 2026-12-27`, which nobody sees. `parse_check4d_toto()` uses the same pattern.
-- **Not fixed in code yet** (owner to decide): save only when each prize sits next to its own label and there are exactly 10 specials.
-  Don't refuse repeated numbers: real repeats happen.
+- **Fixed in code on 28 Dec (owner's yes):** Magnum and Toto both go through `_c4d_board()`: each prize must stand between its own label and
+  the next one, and there must be exactly 10 specials, else the board counts as unfinished and the next pass reads again. Repeats are allowed.
+  Tested on 307 draws of 2026 replayed stage by stage (8,596 unfinished boards: 0 accepted, the old code took 1,228) and on check4d's real pages
+  for 14 draw days, all 7 special draws of 2026 included.
+- Same loose pattern still in `parse_check4d_gd()` (GD Lotto) and in `backfill_gd.py` / `backfill_missing.py`: not changed.

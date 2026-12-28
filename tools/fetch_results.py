@@ -148,22 +148,30 @@ def check4d_text() -> str:
     return _C4D["t"]
 
 
+def _c4d_board(body: str) -> tuple | None:
+    """(top 3, 10 specials, 10 consolations) of a finished Magnum / Toto board on check4d.org, else None.
+    Each prize must stand between its own label and the next one: while the draw runs a prize can still be blank, and
+    the first special number must never be taken for it (Magnum 27 Dec 2026). The special row then still holds a number
+    that will move up to a prize, so anything but exactly 10 specials also means "not finished". Repeats are allowed."""
+    m = re.search(r"1st(.*?)2nd(.*?)3rd(.*?)Special(.*?)Consolation(.*)$", body, re.S)
+    if not m:
+        return None
+    *tops, sp, co = [re.findall(r"\b\d{4}\b", x) for x in m.groups()]
+    co = co[:10]
+    if any(len(t) != 1 for t in tops) or len(sp) != 10 or len(co) != 10:
+        return None
+    return [t[0] for t in tops], sp, co
+
+
 def parse_check4d_toto(text: str, day: dt.date) -> dict | None:
     """Sports Toto 4D block of check4d.org. Blank prize slots show as ****; they are skipped (same as the official page)."""
     m = re.search(r"SportsToto 4D.*?Date:\s*(\d{2})-(\d{2})-(\d{4}).*?Draw No:\s*(\d+/\d{2})(.*?)(?:4D Jackpot 1 Prize|SportsToto 5D)", text, re.S)
     if not m or dt.date(int(m.group(3)), int(m.group(2)), int(m.group(1))) != day:
         return None
     body = m.group(5)
-    p = re.search(r"1st\D*?(\d{4}).*?2nd\D*?(\d{4}).*?3rd\D*?(\d{4})", body, re.S)
-    sp = re.search(r"Special(.*?)Consolation", body, re.S)
-    co = re.search(r"Consolation(.*)$", body, re.S)
-    if not (p and sp and co):
-        return None
-    top = list(p.groups())
-    s_ = re.findall(r"\b\d{4}\b", sp.group(1))[:10]
-    c_ = re.findall(r"\b\d{4}\b", co.group(1))[:10]
-    if complete(top, s_, c_):
-        return {"operator": "Sports Toto 4D", "draw_no": m.group(4), "top": top, "sp": s_, "co": c_}
+    r = _c4d_board(body)
+    if r:
+        return {"operator": "Sports Toto 4D", "draw_no": m.group(4), "top": r[0], "sp": r[1], "co": r[2]}
     return None
 
 
@@ -173,16 +181,9 @@ def parse_check4d_magnum(text: str, day: dt.date) -> dict | None:
     if not m or dt.date(int(m.group(3)), int(m.group(2)), int(m.group(1))) != day:
         return None
     body = m.group(5)
-    p = re.search(r"1st\D*?(\d{4}).*?2nd\D*?(\d{4}).*?3rd\D*?(\d{4})", body, re.S)
-    sp = re.search(r"Special(.*?)Consolation", body, re.S)
-    co = re.search(r"Consolation(.*)$", body, re.S)
-    if not (p and sp and co):
-        return None
-    top = list(p.groups())
-    s_ = re.findall(r"\b\d{4}\b", sp.group(1))[:10]
-    c_ = re.findall(r"\b\d{4}\b", co.group(1))[:10]
-    if complete(top, s_, c_):
-        return {"operator": "Magnum 4D", "draw_no": m.group(4), "top": top, "sp": s_, "co": c_}
+    r = _c4d_board(body)
+    if r:
+        return {"operator": "Magnum 4D", "draw_no": m.group(4), "top": r[0], "sp": r[1], "co": r[2]}
     return None
 
 
