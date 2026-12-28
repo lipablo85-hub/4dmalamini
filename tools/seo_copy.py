@@ -50,7 +50,7 @@ COPY = {
  "faq": [
   ("Pukul berapa keputusan 4D keluar malam ini?", "Magnum, Sports Toto, Da Ma Cai, Cash Sweep, Sabah 88 dan Sandakan membuat cabutan jam 7 malam pada hari Rabu, Sabtu dan Ahad, serta cabutan khas (biasanya hari Selasa). Singapore 4D jam 6:30 petang pada hari yang sama. GD Lotto dan 9 Lotto setiap hari jam 7 malam, Super J3 jam 3 petang dan Super J9 jam 9 malam. Halaman ini dikemas kini secara langsung."),
   ("Bagaimana nak semak nombor 4D saya menang atau tidak?", 'Taip nombor 4 digit anda di <a href="?tab=check">Semak nombor</a>. Anda akan nampak semua kemenangan bagi semua syarikat dalam lima tahun lepas, berserta tarikh dan hadiah. Setiap nombor juga ada halaman sendiri, contohnya <a href="4d/0000/">4D 0000</a>.'),
-  ("Kenapa nombor special dan consolation disusun?", "Susunan dari kecil ke besar membolehkan anda mencari nombor dalam beberapa saat. Hadiah pertama, kedua dan ketiga kekal mengikut susunan hadiah."),
+  ("Kenapa nombor istimewa (special) dan saguhati (consolation) disusun?", "Susunan dari kecil ke besar membolehkan anda mencari nombor dalam beberapa saat. Hadiah pertama, kedua dan ketiga kekal mengikut susunan hadiah."),
   ("Apa itu kamus 4D (万字图)?", 'Buku gambar tradisional yang mengaitkan setiap nombor dari 0000 hingga 9999 dengan maksud atau objek, digunakan untuk menukar mimpi dan kejadian kepada nombor. Cari dalam mana-mana empat bahasa di <a href="?tab=dict">tab kamus</a>.'),
   ("Adakah ini keputusan rasmi?", "Tidak. 4D Malam Ini ialah rujukan tidak rasmi yang dikumpul daripada keputusan awam. Sentiasa sahkan dengan syarikat sebelum menuntut hadiah. Hanya untuk bukan Islam berumur 21 tahun ke atas. Main secara bertanggungjawab."),
  ],

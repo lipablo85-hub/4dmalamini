@@ -361,6 +361,40 @@ def prerender_static(html: str, data: dict) -> str:
     return html
 
 
+def malay_home(html: str, t: dict) -> str:
+    """The parts of /ms/ that were written in English and only turned Malay once the script ran: card dates, the date
+    range, "42 times", the special-draw pill, button names for screen readers and the publisher description. Google
+    reads this HTML first. Wording and date forms are the script's own (T.ms, Intl ms-MY), so nothing moves when it
+    redraws. Runs last, on the finished page. Text it cannot find is left alone with a warning in the build log."""
+    MO = dict(zip("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(), "Jan Feb Mac Apr Mei Jun Jul Ogo Sep Okt Nov Dis".split()))
+    WD = dict(zip("Mon Tue Wed Thu Fri Sat Sun".split(), "Isn Sel Rab Kha Jum Sab Ahd".split()))
+    e = lambda x: H.escape(x, quote=False)
+    def sub(pat, rep, h, need=1):
+        h, n = re.subn(pat, rep, h)
+        if n < need: print(f"  ! malay_home: English text not found, left as it is: {pat}")   # never stop a results build
+        return h
+    html = sub(r"<small>\((\w{3})\) (\d\d)-(\w{3})-(\d{4})", lambda m: f"<small>({WD[m[1]]}) {m[2]}-{MO[m[3]]}-{m[4]}", html)
+    html = sub(r'(id="?range2?"?>)(\w{3}) (\d{4}) – (\d+) (\w{3}) (\d{4}) · ([\d,]+) draws',
+               lambda m: m[1] + e(t["range"].replace("{a}", f"{MO[m[2]]} {m[3]}").replace("{b}", f"{m[4]} {MO[m[5]]} {m[6]}").replace("{n}", m[7])), html, 2)
+    html = sub(r"<span>(\d+) times</span>", lambda m: f"<span>{e(t['times'].replace('{n}', m[1]))}</span>", html)
+    html = sub(r"(\d{1,2}):(\d\d)([ap])m MYT", lambda m: f'{m[1]}:{m[2]} {"pg" if m[3] == "a" else "ptg" if int(m[1]) % 12 < 7 else "mlm"} MYT', html)
+    cd = {"Today": t["spToday"], "Tomorrow": t["spTom"]}
+    html = re.sub(r'<b>Special draw</b><span>(\d+) (\w{3}) \((\w{3})\) · 7:00pm</span><span class="?cd"?>· (?:in (\d+) days|(Today|Tomorrow))</span>',
+                  lambda m: f'<b>{e(t["spT"])}</b><span>{m[1]} {MO[m[2]]} ({WD[m[3]]}) · {e(t["at7"])}</span><span class="cd">· '
+                            f'{e(cd[m[5]] if m[5] else t["spIn"].replace("{n}", m[4]))}</span>', html)
+    for en, ms in (("4D Malam Ini — latest results", "4D Malam Ini — keputusan terkini"),
+                   ("Magnum, Da Ma Cai, Sports Toto: latest 1st, 2nd and 3rd prizes", "Magnum, Da Ma Cai, Sports Toto: hadiah pertama, kedua dan ketiga terkini"),
+                   ("Theme", "Tema"), ("Black", "Hitam"), ("Day", "Siang"), ("Starry Night", "Malam Berbintang"), ("Language", "Bahasa"),
+                   ("Previous draw", t["prevDraw"]), ("Next draw", t["nextDraw"]), ("Jump to company", "Pergi ke syarikat"),
+                   ("By operator", t["byOp"]), ("Delete", "Padam"), ("Main", "Menu utama")):
+        html = sub(rf'\b(aria-label|title)=(?:"{re.escape(en)}"|{re.escape(en)}(?=[ >]))', lambda m: f'{m[1]}="{H.escape(ms)}"', html)
+    html = sub(r'(id="?lcur"?[^>]*>)EN<', r"\1BM<", html)
+    html = sub(r">4D dictionary 万字图</a>", ">kamus 4D 万字图</a>", html)
+    return sub(r'"description":"Malaysia 4D results in English[^"]*"',
+               '"description":"Keputusan 4D Malaysia dalam Bahasa Melayu, Inggeris, Cina dan Tamil: Magnum, Sports Toto, Da Ma Cai, GD Lotto, 9 Lotto, '
+               'Singapore 4D, Cash Sweep, Sabah 88, Sandakan dan Super J3/J9, dengan rekod cabutan lima tahun."', html)
+
+
 def external_app(html: str, out: Path) -> str:
     """Move the app script (~100 KB, identical in all four languages) into a fingerprinted file.
 
@@ -568,7 +602,8 @@ def main() -> None:
         # The app script lives in assets/app.<hash>.js (cached forever). It redraws the board after
         # first paint, so the prerender must match its first render (jackpots, 6D, card order,
         # ticker hidden, special-draw pill) or the page shifts: CLS was 0.58 before that (6 Nov).
-        f.write_text(external_app(TH.apply(f.read_text(), sky_url), out))
+        page = external_app(TH.apply(f.read_text(), sky_url), out)
+        f.write_text(malay_home(page, lang_strings(html, "ms")) if lang == "ms" else page)
     mark = Path(__file__).with_name("brand").joinpath("mark.svg").read_text().replace("<svg ", '<svg width="40" height="28" aria-hidden="true" ', 1)
     sp = SP.Site(out, site, base, data, lines if (a.dict or imgs or text) else [], mark)
     sp.build()

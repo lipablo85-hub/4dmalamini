@@ -498,3 +498,11 @@ line only count chosen providers. Home internals live inside `start(RAW)`, so Pl
 - The Facebook button in the dictionary shares `/4d/NNNN/` in every language, in case Facebook drops the part after `#`.
 - The 301 is cached for a day only, so it can be undone. No new function route: `_redirects` cannot match a query string.
 - Number and date pages themselves are untouched: none moved, deleted or noindexed.
+
+### 28 Dec: Malay home page written in Malay from the server
+- Google fetched `/ms/` on 27 Dec and left it out ("Crawled - currently not indexed", nothing blocked). Its HTML still had English that the
+  script translated only after loading: card dates, date range, "42 times", special-draw pill, button names, the publisher description.
+  `malay_home()` in build.py now writes them in Malay, with the script's own words and Intl `ms-MY` forms. It only warns when text is
+  not found, so it can never stop a results build. If a label in the template changes, check the build log for `malay_home`.
+- Same leftovers exist on `/zh/` and `/ta/` (unchanged). Company, jackpot and Da Ma Cai zodiac names stay as the companies write them.
+- Button names (aria-label) stay in the page's first language when a visitor switches language without reloading.
