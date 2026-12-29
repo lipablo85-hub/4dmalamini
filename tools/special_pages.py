@@ -94,6 +94,38 @@ CSS = """.sdp{--mu:#9DB0D3;--cd:#0F1F3D;--ln:#1D3157;--gold:#E9C46B}.sdp h1{marg
 """
 
 
+# ---- special against normal draws, from the six companies' own archive on this site ----
+VS = {
+ "en": ("Special draw or normal draw: any difference?", "Same six companies since {a}: {c} special draw nights against {n} normal ones. Share of all winning numbers by type:",
+        ("Number type", "Special", "Normal", "By chance"), ("4 different digits", "One pair (like 1123)", "Two pairs or 3 alike", "4 alike"),
+        "The types come up about as often as chance says on both kinds of night. A special draw adds a night, not better odds."),
+ "ms": ("Cabutan khas atau biasa: ada beza?", "Enam syarikat yang sama sejak {a}: {c} malam cabutan khas berbanding {n} malam biasa. Bahagian semua nombor menang mengikut jenis:",
+        ("Jenis nombor", "Khas", "Biasa", "Kebetulan"), ("4 digit berlainan", "Satu pasang (cth. 1123)", "Dua pasang atau 3 sama", "4 sama"),
+        "Setiap jenis keluar lebih kurang seperti jangkaan kebetulan pada kedua-dua malam. Cabutan khas menambah satu malam, bukan peluang yang lebih baik."),
+ "zh": ("特别开彩和平常开彩有分别吗？", "同样六家公司，自{a}起：{c} 个特别开彩夜，对比 {n} 个平常开彩夜。各类号码占全部中奖号码的比例：",
+        ("号码类型", "特别", "平常", "理论值"), ("四个不同数字", "一对（如 1123）", "两对或三个相同", "四个相同"),
+        "两种开彩夜的比例都接近理论值。特别开彩只是多一个晚上，机会并没有更高。"),
+ "ta": ("சிறப்பு, வழக்கமான குலுக்கல்: வித்தியாசம் உண்டா?", "{a} முதல் அதே ஆறு நிறுவனங்கள்: {c} சிறப்பு இரவுகள், {n} வழக்கமான இரவுகள். வென்ற எண்களின் வகை விகிதம்:",
+        ("எண் வகை", "சிறப்பு", "வழக்கமான", "எதிர்பார்ப்பு"), ("4 வெவ்வேறு இலக்கங்கள்", "ஒரு ஜோடி (எ.கா. 1123)", "இரு ஜோடி அல்லது 3 ஒரே", "4 ஒரே இலக்கம்"),
+        "இரு வகை இரவுகளிலும் விகிதங்கள் எதிர்பார்ப்பை ஒட்டியே உள்ளன. சிறப்புக் குலுக்கல் ஒரு கூடுதல் இரவு மட்டுமே; வாய்ப்பு அதிகமாகாது."),
+}
+
+
+def versus(site):
+    """Share of each number type (4 different digits, one pair, two pairs or three alike, four alike) on both kinds of night."""
+    sp = days(site)
+    cnt, tot, nights = {0: [0] * 4, 1: [0] * 4}, [0, 0], [set(), set()]
+    for k in SIX:
+        for d, _, nums in site.draws.get(k, []):
+            s = 0 if d in sp else 1
+            nights[s].add(d)
+            for v in nums:
+                cnt[s][4 - len(set(v))] += 1
+                tot[s] += 1
+    pc = lambda s, i: f"{100 * cnt[s][i] / max(1, tot[s]):.1f}%"
+    return len(nights[0]), len(nights[1]), [(pc(0, i), pc(1, i), e) for i, e in enumerate(("50.4%", "43.2%", "6.3%", "0.1%"))]
+
+
 # ---- labels for the other pages: result dates and the six companies that hold special draws ----
 SIX = "MDTCBH"
 NOTE = {"en": ("Special draw on {d} at 7pm", "{d} was a special draw", "All special draws"), "ms": ("Cabutan khas pada {d}, 7 malam", "{d} ialah cabutan khas", "Semua cabutan khas"),
@@ -141,6 +173,7 @@ def build(site) -> None:
     alts = "".join(f'<link rel="alternate" hreflang="{LANGS[l][0]}" href="{site.site}{path(l)}">' for l in LANGS) + f'<link rel="alternate" hreflang="x-default" href="{site.site}special-draw/">'
     names = {"en": "EN", "ms": "BM", "zh": "中文", "ta": "தமிழ்"}
     data = {k: {r[0]: r for r in site.draws.get(k, [])} for k in "MTD"}
+    VSD = versus(site)
     for lang, x in T.items():
         hl, pre = LANGS[lang]
         e = EX[lang]
@@ -181,6 +214,9 @@ def build(site) -> None:
         tue = round(100 * sum(d.weekday() == 1 for d in held) / max(1, len(held)))
         stats = (f'<h2>{esc(e["sh"])}</h2><p>{esc(e["stt100" if tue == 100 else "stt"].format(c=len(held), a=fd(held[0], False), t=tue, m=busy))}</p><div class="yc">'
                  + "".join(f'<span>{y}<small>{esc(e["cnt"].format(c=per[y]))}</small></span>' for y in sorted(per, reverse=True)) + "</div>") if held else ""
+        vt, vc, vn, vr = VS[lang], *VSD
+        vs = (f'<h2>{esc(vt[0])}</h2><p>{esc(vt[1].format(a=fd(held[0], False), c=vc, n=vn))}</p><div class="card"><table><tr>' + "".join(f"<th>{esc(h)}</th>" for h in vt[2]) + "</tr>"
+              + "".join(f"<tr><td>{esc(vt[3][i])}</td><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for i, (a, b, c) in enumerate(vr)) + f"</table></div><p>{esc(vt[4])}</p>") if held else ""
         ylist = ("；" if lang == "zh" else "; ").join(e["ylist"].format(y=y, c=per[y]) for y in sorted(per, reverse=True) if y < today.year or y == yr)
         arch = f'<h2>{esc(x["arch"])}</h2><p class="lead" style="margin:0">{esc(x["archs"])}</p>'
         for y in sorted({d.year for d in past if d.year < yr}, reverse=True):
@@ -194,7 +230,7 @@ def build(site) -> None:
               'p=e.dataset.sd.split("-"),b=Date.UTC(+p[0],p[1]-1,+p[2]),n=Math.round((b-a)/864e5);if(n>1)e.textContent=' + json.dumps(x["days"]) + '.replace("{n}",n);'
               'else if(n===1)e.textContent=' + json.dumps(x["tom"]) + ';else if(n===0)e.textContent=' + json.dumps(x["today"]) + '})()</script>')
         bc, bld = site.crumbs([(x["home"], pre), (x["crumb"], None)])
-        body = (f'<div class="sdp">{lng}{bc}<h1>{esc(x["h1"])}</h1><p class="lead">{esc(x["lead"])}</p>{nxh}{sch}{stats}{what}{arch}{faqh}'
+        body = (f'<div class="sdp">{lng}{bc}<h1>{esc(x["h1"])}</h1><p class="lead">{esc(x["lead"])}</p>{nxh}{sch}{stats}{vs}{what}{arch}{faqh}'
                 f'<div class="rp">{esc(x["rp"])}</div></div>{js}')
         fld = {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": hl,
                "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}
