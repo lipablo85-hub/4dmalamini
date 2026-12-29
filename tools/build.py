@@ -289,7 +289,7 @@ def prerender_latest(html: str, data: dict, xt: dict | None = None) -> str:
     hc = {"M": "#FFF200", "D": "#000080", "T": "#C00000", "G": "#B0121B", "N": "#0E8F86", "J": "#5B21B6", "K": "#C2410C", "S": "#B91C2C", "C": "#0B7A3B", "B": "#D7141A", "H": "#14532D"}
     fd = lambda d: datetime.date(int(d[:4]), int(d[4:6]), int(d[6:])).strftime("%a, %-d %b %Y")
     cdf = lambda d: datetime.date(int(d[:4]), int(d[4:6]), int(d[6:])).strftime("(%a) %d-%b-%Y")
-    nb = lambda n: f'<button type="button" data-n="{n}">{n}</button>'
+    nb = lambda n: f'<a href="/4d/{n}/">{n}</a>'   # real links to the number pages; the script keeps a tap in the app
     # A card logo is often the LCP element. Only the cards that can be shown first get
     # fetchpriority=high: the first in build order and the ones the head script can move to the top.
     fp = lambda k: ' fetchpriority="high"' if k in {"G", "J", "K", "N", board[0][0]} else ""
@@ -354,7 +354,7 @@ def prerender_static(html: str, data: dict) -> str:
     html = html.replace('<p class="sub" id="range"></p>', f'<p class="sub" id="range">{rng}</p>').replace('<p class="sub" id="range2"></p>', f'<p class="sub" id="range2">{rng}</p>')
     c = collections.Counter(r[2][i:i + 4] for r in rows for i in range(0, 92, 4))
     top = sorted(c.items(), key=lambda x: (-x[1], x[0]))[:12]
-    chips = "".join(f'<button type="button" class="chip" data-n="{n}"><span class="mono">{n}</span><span>{k} times</span></button>' for n, k in top)
+    chips = "".join(f'<a class="chip" href="/4d/{n}/"><span class="mono">{n}</span><span>{k} times</span></a>' for n, k in top)
     html = html.replace('<div class="freq" id="freq"></div>', f'<div class="freq" id="freq">{chips}</div>')
     for i, d in (("df", d0), ("dto", d1)):
         html = html.replace(f'<input type="date" id="{i}">', f'<input type="date" id="{i}" value="{d.isoformat()}" min="{d0.isoformat()}" max="{d1.isoformat()}">')
