@@ -1,10 +1,26 @@
 name: check
 on:
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
-      - name: Probe placeholder (rewrite freely)
-        run: echo "nothing to check"
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Build main and the test copy
+        run: |
+          (pip install -q playwright && python3 -m playwright install --with-deps chromium webkit > /tmp/pw.log 2>&1 || tail -20 /tmp/pw.log) &
+          git worktree add -q /tmp/main origin/main
+          B="--results malaysia_4d_draws_2021-2026.csv --dict 4d_dictionary_template.csv --img-src sprites --text dict_text --site https://www.4dmalamini.com/"
+          (cd /tmp/main && python3 tools/build.py $B --out /tmp/o > /tmp/o.log; tail -1 /tmp/o.log) & (python3 tools/build.py $B --out /tmp/n > /tmp/n.log; tail -1 /tmp/n.log) & wait
+          nohup python3 .check/srv.py /tmp/o 8101 > /dev/null 2>&1 & nohup python3 .check/srv.py /tmp/n 8102 > /dev/null 2>&1 & sleep 1; curl -sI localhost:8102/ | head -1
+      - if: always()
+        run: |
+          for e in webkit chromium; do for p in home tap live pages; do timeout 420 python3 .check/t.py $e $p > $e-$p.log 2>&1 & done; done; wait
+          timeout 200 python3 .check/t.py chromium speed > chromium-speed.log 2>&1; cat *.log
+      - if: always()
+        run: for f in shots/*.jpg; do echo "PIC $(basename $f)"; base64 -w 4000 $f | sed 's/^/B64 /'; done
