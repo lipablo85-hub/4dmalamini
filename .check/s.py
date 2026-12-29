@@ -21,7 +21,7 @@ with sync_playwright() as p:
     for l in ('/','/ms/','/zh/','/ta/'):
         for w in (320,360,390,430):
             c,g=new(w); g.goto(N+l+'special-draw/'); g.wait_for_timeout(300); f=g.evaluate(FIT)
-            ck(f[1]<=f[0] and f[2]==0 and f[3] and f[4]==0 and f[5]==6 and f[6],'fits',l,w,f)
+            ck(f[1]<=f[0] and f[2]==0 and f[3] and f[4]==0 and f[5]==6 and f[6],'fits',l,w,f,*([] if f[2]==0 else g.evaluate("()=>[...document.querySelectorAll('.sdp *')].filter(e=>{const r=e.getBoundingClientRect();return r.right>innerWidth+1}).slice(0,6).map(e=>e.tagName+'.'+e.className+':'+e.textContent.slice(0,40)+Math.round(e.getBoundingClientRect().right))")))
             if w==390:
                 g.screenshot(path=f'shots/{en[0]}{l.strip("/") or "en"}.jpg',type='jpeg',quality=60,clip={'x':0,'y':0,'width':390,'height':1500},full_page=True)
                 if en=='chromium': ck(g.evaluate('window.__c||0')<.01,'nothing jumps',l,g.evaluate('window.__c||0'))
@@ -36,10 +36,10 @@ with sync_playwright() as p:
     for l in ('/','/ms/','/zh/','/ta/'):
         r=[]
         for B in (O,N):
-            c,g=new(); g.goto(B+l); g.wait_for_timeout(2500); r.append(g.evaluate("()=>[...document.querySelectorAll('#board .slip a')].map(e=>{const q=e.getBoundingClientRect();return[e.textContent,q.x|0,(q.y+scrollY)|0].join()}).join('|')"))
+            c,g=new(); g.goto(B+l); g.wait_for_load_state('networkidle'); g.wait_for_timeout(4000); r.append(g.evaluate("()=>[...document.querySelectorAll('#board .slip a')].map(e=>{const q=e.getBoundingClientRect();return[e.textContent,q.x|0,(q.y+scrollY)|0].join()}).join('|')"))
             if B==N: t=g.evaluate("()=>[...document.querySelectorAll('a')].filter(a=>/special-draw/.test(a.href)&&/2027/.test(a.textContent)).map(a=>a.textContent)"); ck(len(t)==1,'link line',l,t)
             c.close()
-        ck(r[0]==r[1] and len(r[0])>2000,'home cards same as live',l,len(r[0]))
+        ck(r[0]==r[1] and len(r[0])>2000,'home cards same as live',l,len(r[0]),[(x,y) for x,y in zip(r[0].split('|'),r[1].split('|')) if x!=y][:5])
     for B,nm in ((O,'live'),(N,'test copy')):
         c,g=new(at='2027-01-26T18:58:00+08:00'); g.goto(B+'/'); g.clock.run_for(4000); g.wait_for_timeout(1500)
         t=g.evaluate("()=>[(document.querySelector('#spd')||{}).hidden,document.querySelector('#upd').innerText,document.querySelector('#rc-M')?document.querySelector('#rc-M').innerText.slice(0,160).replace(/\\n/g,' '):null]"); print('NIGHT',nm,t)
