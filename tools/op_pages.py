@@ -142,6 +142,28 @@ ST = {
             ind="ஆதாரம்: சுயாதீன முடிவு வெளியீட்டாளர்கள் (check4d.org, 4d2ulive.com, loto4d.com), ஒன்றோடொன்று சரிபார்க்கப்படுகிறது. {n} அதிகாரப்பூர்வ முடிவுகள்: {s}.",
             note="கடந்த கால அதிர்வெண் வாய்ப்பை மாற்றாது: ஒவ்வொரு குலுக்கலிலும் ஒவ்வொரு எண்ணுக்கும் ஒரே வாய்ப்பு."),
 }
+# Prizes for each 1 bet, for the companies without a how-to-play guide. Read on 29 Dec 2026: cashsweep.my (prize structures), diriwan88.com
+# (Sabah 4D), stc4d.com, and Singapore's 4D Game Rules in force since 30 Dec 2024 (gra.gov.sg). Re-check there before changing.
+RM = (("2,500", "3,500"), ("1,000", "2,000"), ("500", "1,000"), ("180", ""), ("60", ""))
+PAY = {"S": ("S$", (("2,000", "3,000"), ("1,000", "2,000"), ("490", "800"), ("250", ""), ("60", "")), "gra.gov.sg"),
+       "C": ("RM", RM, "cashsweep.my"), "B": ("RM", RM, "diriwan88.com"), "H": ("RM", RM, "stc4d.com")}
+PT = {"en": ("{n} prizes", "Prize for each {c}1", "Big", "Small", "10 numbers each", "Checked on 29 Dec 2026 against {s}. Confirm with {n} before claiming."),
+      "ms": ("Hadiah {n}", "Hadiah bagi setiap {c}1", "Big", "Small", "10 nombor", "Disemak pada 29 Dis 2026 dengan {s}. Sahkan dengan {n} sebelum menuntut."),
+      "zh": ("{n}奖金", "每 {c}1 奖金", "大字", "小字", "各10个号码", "2026年12月29日对照 {s} 核对。兑奖前请向{n}确认。"),
+      "ta": ("{n} பரிசுத் தொகை", "ஒவ்வொரு {c}1-க்கும் பரிசு", "Big", "Small", "தலா 10 எண்கள்", "29 Dec 2026 அன்று {s} உடன் சரிபார்க்கப்பட்டது. பரிசு கோருவதற்கு முன் {n}-இடம் உறுதிசெய்யுங்கள்.")}
+
+
+def prizes(k, lang, nm, p) -> str:
+    """Prize table of a company page; p = the prize names in the page's language."""
+    if k not in PAY:
+        return ""
+    cur, rows, src = PAY[k]
+    h, c0, big, small, ten, chk = (s.replace("{n}", nm).replace("{c}", cur).replace("{s}", src) for s in PT[lang])
+    return (f"<h2>{esc(h)}</h2><table><tr><th>{esc(c0)}</th><th>{big}</th><th>{small}</th></tr>"
+            + "".join(f'<tr><td>{esc(p[i])}{f' <small style="color:#A9B4CC">{esc(ten)}</small>' if i > 2 else ""}</td><td class="n">{cur}{b}</td><td class="n">{cur + s if s else "–"}</td></tr>' for i, (b, s) in enumerate(rows))
+            + f'</table><p style="font-size:13px;color:#A9B4CC">{esc(chk)}</p>')
+
+
 CSS = """.chips.yr{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}.chips.yr a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;background:#0F1F3D;border:1px solid #233862;text-decoration:none;color:#F8F4E8;font-weight:700}.chips.yr a small{color:#9FB0D3;font-weight:600;font-size:11.5px}
 .opp .lead{color:#C9D3EA;line-height:1.65}.opp .card.op{border-left:4px solid var(--c)}.opp .cta{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
 .opp .cta a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:#172A4D;color:#F8F4E8;text-decoration:none;font-weight:700}.opp .cta a.p{background:#E9C46B;color:#1B1300}
@@ -289,7 +311,7 @@ def build(site) -> None:
             body = (f'<div class="opp" style="--c:{col}">{lng(lang, slug + "/")}{nav}<h1>{esc(f(x["h1"]))}<small>{DAY[lang][d8(d).weekday()]}, {fd(d, lang)}{(" · " + x["draw"] + " " + esc(no)) if no else ""}</small></h1>'
                     f'<p class="lead">{esc(lead)}</p>{SPN.note(site, lang, keys, fd)}<div class="cta">{links[0]}</div>{cards}<div class="cta">{"".join(links[1:])}</div>'
                     f'<h2>{esc(f(x["prev"]))}</h2><table><tr><th>{x["date"]}</th>{dth}<th>{x["top"]}</th></tr>{trs}</table>'
-                    + stats(keys, rows, lang, nm) +
+                    + prizes(keys[0], lang, nm, x["p"]) + stats(keys, rows, lang, nm) +
                     f'<h2>{esc(y_["yrs"])}</h2><div class="chips yr">{ychips}</div>'
                     + (f'<h2>{esc(RG.T[lang]["crumb"])}</h2>{RG.chips(site, pre, lang, co1, keys[0])}' if keys[0] in RG.KEYS else "") +
                     f'<h2>{esc(f(x["faqh"]))}</h2>' + "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a_)}</p></details>" for q, a_ in faq) + "</div>")
