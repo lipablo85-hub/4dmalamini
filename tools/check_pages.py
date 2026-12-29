@@ -120,7 +120,10 @@ T = {
    more="பிரபல எண்கள்", stats="4D புள்ளிவிவரம்", arch="முடிவுகள் காப்பகம்", dict_="4D அகராதி"),
 }
 
+NAMES = {"en": "EN", "ms": "BM", "zh": "中文", "ta": "தமிழ்"}
 CSS = """.chk{max-width:640px}
+.chk .lng{display:flex;gap:6px;margin:4px 0 12px}.chk .lng a{padding:6px 11px;border-radius:999px;border:1px solid #1D3157;text-decoration:none;font-size:12.5px;font-weight:700;color:#C9D4EA}
+.chk .lng a[aria-current]{background:#F8F4E8;color:#07142B;border-color:#F8F4E8}
 .chk .lead{font-size:15.5px;line-height:1.6;color:#C9D4EA;margin:10px 0 18px}
 .chk form{display:flex;gap:8px;margin:0 0 6px}
 .chk input{flex:1;min-width:0;height:60px;border-radius:16px;border:1.5px solid #2C4A7E;background:#0F1F3D;color:#F8F4E8;
@@ -173,7 +176,9 @@ def build(site) -> None:
         cta = "".join(f'<a href="{site.u(h)}">{esc(t)}</a>' for t, h in (
             (x["more"], pre + "popular-4d-numbers/"), (x["stats"], pre + "4d-statistics/"),
             (x["arch"], "keputusan/"), (x["dict_"], "4d/")))
-        body = (f'<div class="chk">{nav}<h1>{esc(x["h1"])}<small>{esc(x["sub"])}</small></h1>'
+        lng = '<nav class="lng" aria-label="Language">' + "".join(
+            f'<a href="{site.u(f"{LANGS[l][1]}{SLUG}/")}" hreflang="{LANGS[l][0]}"' + (' aria-current="page"' if l == lang else "") + f'>{NAMES[l]}</a>' for l in LANGS) + "</nav>"
+        body = (f'<div class="chk">{lng}{nav}<h1>{esc(x["h1"])}<small>{esc(x["sub"])}</small></h1>'
                 f'<p class="lead">{esc(f(x["lead"]))}</p>'
                 f'<form id="cf"><input id="cn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" '
                 f'placeholder="{x["ph"]}" aria-label="{esc(x["h1"])}" autocomplete="off"><button type="submit">{esc(x["go"])}</button></form>'
