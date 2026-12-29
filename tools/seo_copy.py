@@ -120,7 +120,7 @@ def _extra(lang: str) -> str:
     x = EXTRA[lang]
     pre = "" if lang == "en" else lang + "/"
     q = (f'<div class="qs"><h2>{H.escape(x["qh"])}</h2><p>{H.escape(x["qp"])}</p><form action="{pre or "./"}" method="get"><input name="n" inputmode="numeric" pattern="[0-9]{{4}}" maxlength="4" placeholder="1234" aria-label="4D"><button type="submit">{H.escape(x["qb"])}</button></form></div>')
-    D = {"en": "MTWTFSS", "ms": "IST" + "KJSA", "zh": "一二三四五六日", "ta": "திசெபுவிவெசஞா"}[lang]
+    D = {"en": "MTWTFSS", "ms": "ISRKJSA", "zh": "一二三四五六日", "ta": "திசெபுவிவெசஞா"}[lang]
     dl = {"ta": ["தி", "செ", "பு", "வி", "வெ", "ச", "ஞா"]}.get(lang, list(D))
     nm = {"en": ("Every day", "Wed · Sat · Sun", "+ special Tue"), "ms": ("Setiap hari", "Rabu · Sabtu · Ahad", "+ Selasa khas"),
           "zh": ("每天", "三 · 六 · 日", "+ 特别星期二"), "ta": ("தினமும்", "புதன் · சனி · ஞாயிறு", "+ சிறப்பு செவ்வாய்")}[lang]
