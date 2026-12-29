@@ -1187,7 +1187,7 @@ function setTab(tab){
   if(tab==="results"&&st.tab!=="results"){ga("result_view",{draw_date:st.rd||"latest",source:"tab"});RV=st.rd||"latest"}
   st.tab=tab;tkVis();setTimeout(hist,0);if(tab==="browse")renderDraws();if(tab==="dict"){renderDict();Promise.all(needChunks().map(k=>ensureDict(k))).then(renderDict)}
 }
-function syncHash(){try{history.replaceState(history.state,"",st.q?"#"+st.q:location.pathname+location.search)}catch(e){}}
+function syncHash(){try{history.replaceState(history.state,"",location.pathname+location.search+(st.q?"#"+st.q:""))}catch(e){}}
 /* phone Back steps back inside the app (entry -> search -> previous tab) instead of leaving the site */
 let HREADY=false,HREST=false;
 const hview=()=>({tab:st.tab||"results",dq:ds.q||"",dopen:ds.open||"",q:st.q||""});
