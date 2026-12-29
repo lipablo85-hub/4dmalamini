@@ -521,3 +521,9 @@ line only count chosen providers. Home internals live inside `start(RAW)`, so Pl
   answers 403 to GitHub) no longer lets a blank prize run on into the next label. Replayed 362 draws of 2026 (7,964 unfinished boards: 0
   accepted, the old code took 362); check4d's real boards for 36 draw days match the saved rows.
 - Same loose pattern still in the hand-run `backfill_gd.py` / `backfill_missing.py`: not changed, they read finished draws.
+
+### 29 Dec: doubled words and the Super J3 & J9 sentence
+- `put_name()` in `op_pages.py` fills `{n}` for all company pages and drops the extra 万字 / 4D when the company name already ends in it
+  (今日新加坡万字万字成绩, 山打根万字万字成绩, "Semua keputusan 4D Magnum 4D", "Magnum 4D 4D முடிவுகள்"). Names and page addresses are unchanged.
+- `TWO` holds the opening sentence and description of `/super-j3-j9-result/`: both draws, each with its own date and top three, newest first,
+  so J3 leads between 3pm and 9pm. Prize numbers come first so a cut description in Google still shows them.
