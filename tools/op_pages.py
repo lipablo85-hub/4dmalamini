@@ -177,6 +177,7 @@ ZHMON = ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月",
 
 def build(site) -> None:
     import region_pages as RG
+    import special_pages as SPN
     from seo_pages import d8
     co1 = {c[1][0]: c for c in CO}
     # 1.1 KB — inlined instead of a second stylesheet request on 248 pages
@@ -286,7 +287,7 @@ def build(site) -> None:
             else:
                 lead = (x["lead"] if no else x["lead"].replace(" (draw {no})", "").replace(" (cabutan {no})", "").replace("，第 {no} 期", "").replace(" (குலுக்கல் {no})", "")).replace("{n}", nm).replace("{sched}", sched).format(day=DAY[lang][d8(d).weekday()], d=fd(d, lang), no=no, a=n[0], b=n[1], c=n[2])
             body = (f'<div class="opp" style="--c:{col}">{lng(lang, slug + "/")}{nav}<h1>{esc(f(x["h1"]))}<small>{DAY[lang][d8(d).weekday()]}, {fd(d, lang)}{(" · " + x["draw"] + " " + esc(no)) if no else ""}</small></h1>'
-                    f'<p class="lead">{esc(lead)}</p><div class="cta">{links[0]}</div>{cards}<div class="cta">{"".join(links[1:])}</div>'
+                    f'<p class="lead">{esc(lead)}</p>{SPN.note(site, lang, keys, fd)}<div class="cta">{links[0]}</div>{cards}<div class="cta">{"".join(links[1:])}</div>'
                     f'<h2>{esc(f(x["prev"]))}</h2><table><tr><th>{x["date"]}</th>{dth}<th>{x["top"]}</th></tr>{trs}</table>'
                     + stats(keys, rows, lang, nm) +
                     f'<h2>{esc(y_["yrs"])}</h2><div class="chips yr">{ychips}</div>'

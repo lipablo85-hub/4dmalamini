@@ -94,6 +94,36 @@ CSS = """.sdp{--mu:#9DB0D3;--cd:#0F1F3D;--ln:#1D3157;--gold:#E9C46B}.sdp h1{marg
 """
 
 
+# ---- labels for the other pages: result dates and the six companies that hold special draws ----
+SIX = "MDTCBH"
+NOTE = {"en": ("Special draw on {d} at 7pm", "{d} was a special draw", "All special draws"), "ms": ("Cabutan khas pada {d}, 7 malam", "{d} ialah cabutan khas", "Semua cabutan khas"),
+        "zh": ("特别开彩：{d} 晚上7点", "{d} 是特别开彩", "全部特别开彩"), "ta": ("சிறப்புக் குலுக்கல்: {d}, இரவு 7 மணி", "{d} சிறப்புக் குலுக்கல் நாள்", "அனைத்து சிறப்புக் குலுக்கல்கள்")}
+
+
+def days(site) -> set:
+    """Every special draw as YYYYMMDD: the announced dates, and past nights Magnum drew outside Wed/Sat/Sun (same rule as the archive below)."""
+    if not hasattr(site, "_spdays"):
+        s = {d.replace("-", "") for d in json.loads(Path(__file__).with_name("special_draws.json").read_text())["dates"]}
+        site._spdays = s | {r[0] for r in site.draws.get("M", []) if dt.date(int(r[0][:4]), int(r[0][4:6]), int(r[0][6:])).weekday() not in (2, 5, 6)}
+    return site._spdays
+
+
+def note(site, lang, keys, fd) -> str:
+    """One line for a company page: the special draw coming within 10 days, else that its latest result is from one. It
+    names the date, never "today", so it stays true until the next build (every saved result rebuilds the site)."""
+    if keys[0] not in SIX:
+        return ""
+    have = {r[0] for r in site.draws[keys[0]]}
+    now = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
+    lim = [(now + dt.timedelta(days=n)).strftime("%Y%m%d") for n in (0, 10)]
+    nx = next((d for d in sorted(days(site)) if lim[0] <= d <= lim[1] and d not in have), None)
+    last = max(have)
+    if not nx and last not in days(site):
+        return ""
+    t = NOTE[lang][0].format(d=fd(nx, lang)) if nx else NOTE[lang][1].format(d=fd(last, lang))
+    return f'<p style="margin:10px 0;padding:10px 12px;border-radius:12px;background:rgba(233,196,107,.12);border:1px solid rgba(233,196,107,.45)">★ <b>{esc(t)}</b> · <a href="{site.u(LANGS[lang][1] + "special-draw/")}">{esc(NOTE[lang][2])} ›</a></p>'
+
+
 def build(site) -> None:
     spd = [dt.date.fromisoformat(d) for d in json.loads(Path(__file__).with_name("special_draws.json").read_text())["dates"]]
     m = {r[0]: r for r in site.draws.get("M", [])}

@@ -73,6 +73,7 @@ def chips(site, pre, lang, co, cur=None):
 
 
 def build(site, card, fd, lng, head0, langs, texts, day) -> None:
+    import special_pages as SPN
     from op_pages import CO
     from seo_pages import d8
     if not all(site.draws.get(k) for k in KEYS):
@@ -103,7 +104,7 @@ def build(site, card, fd, lng, head0, langs, texts, day) -> None:
               + "".join(f'<tr><td class="n">{num(n)}</td><td>{" + ".join(esc(sn[k]) for k in ks)}</td><td>{day_a(v, lang)}</td></tr>' for v, n, ks in same[-6:][::-1]) + "</table>")
         faq = "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for q, a in x["faq"])
         cta = (f'<div class="cta"><a class="p" href="{site.u(pre)}#rc-B">{t["live"]}</a><a href="{site.u(pre)}">{t["more"]}</a><a href="{site.u("keputusan/")}">{t["archive"]}</a></div>')
-        body = (f'<div class="opp">{lng(lang, SLUG + "/")}{nav}<h1>{esc(x["h1"])}<small>{day[lang][d8(d).weekday()]}, {fd(d, lang)}</small></h1><p class="lead">{esc(x["lead"])}</p>'
+        body = (f'<div class="opp">{lng(lang, SLUG + "/")}{nav}<h1>{esc(x["h1"])}<small>{day[lang][d8(d).weekday()]}, {fd(d, lang)}</small></h1><p class="lead">{esc(x["lead"])}</p>{SPN.note(site, lang, KEYS, fd)}'
                 f'{cards}{cta}{prev}{sm}{who}<h2>{esc(x["fq"])}</h2>{faq}</div>')
         fql = {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": hl, "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in x["faq"]]}
         lst = {"@context": "https://schema.org", "@type": "ItemList", "name": x["h1"], "numberOfItems": 3, "itemListElement": [

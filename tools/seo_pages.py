@@ -248,8 +248,9 @@ class Site:
         SESS = {"J": " · 3 ptg · 3PM", "K": " · 9 mlm · 9PM"}
         by = {k: {} for k, _, _, _ in OPS}
         by.update({k: {r[0]: r for r in rows} for k, rows in self.draws.items()})
+        spd = __import__("special_pages").days(self)
         for i, d in enumerate(self.dates):
-            iso = d8(d).isoformat()
+            iso, khas = d8(d).isoformat(), d in spd
             body_ops, titles = [], []
             for k, name, zh, col in OPS:
                 r = by[k].get(d)
@@ -274,14 +275,14 @@ class Site:
             nxt = f'<a data-l="Seterusnya · Next ›" href="{self.u(f"keputusan/{d8(self.dates[i + 1]).isoformat()}/")}">{self.date_sh(self.dates[i + 1])}</a>' if i + 1 < len(self.dates) else "<span></span>"
             dd = d8(d)
             ks = [k for k, _, _, _ in OPS if d in by[k]]
-            base = f"Keputusan 4D {dd.day} {BULAN[dd.month - 1][:3]} {dd.year}"
+            base = f"Keputusan 4D {'Cabutan Khas ' if khas else ''}{dd.day} {BULAN[dd.month - 1][:3]} {dd.year}"
             title, pv = f"{base} · Past Result | 4D Malam Ini", []
             for k in ks:
                 t2 = f"{base}: {', '.join(pv + [SHORTN[k]])} Result | 4D Malam Ini"
                 if len(t2) > 70:
                     break
                 pv.append(SHORTN[k]); title = t2
-            desc = f"4D result {dd.day} {dd:%b %Y} / keputusan 4D {self.date_ms(d)}: " + "; ".join(
+            desc = f"4D {'special draw ' if khas else ''}result {dd.day} {dd:%b %Y} / keputusan 4D {'cabutan khas ' if khas else ''}{self.date_ms(d)}: " + "; ".join(
                 f"{name} {by[k][d][2][0]}, {by[k][d][2][1]}, {by[k][d][2][2]}" for k, name, _, _ in OPS if d in by[k]) + ". Hadiah istimewa dan saguhati."
             desc = desc if len(desc) <= 158 else desc[:155].rsplit(";", 1)[0] + "…"
             pa = f'<a href="{self.u(f"keputusan/{d8(self.dates[i - 1]).isoformat()}/")}" aria-label="{self.date_ms(self.dates[i - 1])}">‹</a>' if i else "<span>‹</span>"
@@ -296,7 +297,8 @@ class Site:
                       "creator": {"@type": "Organization", "name": "4D Malam Ini", "url": self.site},
                       "variableMeasured": [{"@type": "PropertyValue", "name": nm, "value": " ".join(by[k][d][2][:3])} for k, nm, _, _ in OPS if d in by[k]]}
             body = (f"{nav}<h1>Keputusan 4D {self.date_ms(d)}<small><span lang='en'>4D results {dd:%A, %-d %B %Y}</span> · <span lang='zh-Hans'>{dd.year}年{dd.month}月{dd.day}日万字成绩</span></small></h1>"
-                    f'<div class="dnav">{pa}<b>{self.date_ms(d)}<small>{len(body_ops)} syarikat · companies</small></b>{na}</div>{self.app_langs("d=" + d)}{jmp}'
+                    f'<div class="dnav">{pa}<b>{self.date_ms(d)}<small>{len(body_ops)} syarikat · companies</small></b>{na}</div>'
+                    + (f'<a class="arch" href="{self.u("special-draw/")}">★ Cabutan khas · Special draw · 特别开彩 ›</a>' if khas else "") + f'{self.app_langs("d=" + d)}{jmp}'
                     + "".join(body_ops) + self.verified(self.date_sh(d), "Keputusan disemak") + f'<div class="pn">{prev}{nxt}</div><a class="arch" href="{self.u("keputusan/")}">Arkib keputusan · All past results ›</a>')
             ld_li = {"@context": "https://schema.org", "@type": "ItemList",
                      "name": f"Keputusan 4D {self.date_ms(d)}", "description": f"Keputusan 4D penuh {self.date_ms(d)}.",
