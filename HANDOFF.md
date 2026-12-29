@@ -543,3 +543,6 @@ Why: Search Console (27-28 Dec) had ~10,800 pages found but never visited and ne
 - `/check-4d-number/` has language buttons (privacy, terms and contact still don't). `/4d-statistics/` names its newest draw and sources.
 - `syncHash()` used `"#"+n`, which `<base href="/">` turned into `/#n` on /ms/ /zh/ /ta/, so a reload came back in English. It now keeps the path.
 - Malay, Chinese and Tamil wording of the new page, table and notes: not yet read by a native speaker.
+- **Safari blank card on draw nights:** with `content-visibility:auto` on `.rc`, WebKit left the first card on screen white for 5 to 10 s after opening the page during a
+  draw (cards change order, then refill). Reproduced on the live build in Playwright WebKit with a real clock; Chromium was fine. Now the first three cards, and all
+  cards while `#board` has `.on` (set in `renderLatest` when a draw is on), are always drawn. Speed unchanged (largest item 520-532 ms, layout shift 0).
