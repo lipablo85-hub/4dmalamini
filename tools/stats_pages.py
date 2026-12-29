@@ -176,6 +176,13 @@ document.querySelectorAll(".fchip").forEach(function(b){b.addEventListener("clic
 })});
 })();"""
 
+# newest draw counted and where the numbers come from (same split as the data policy page)
+SRC = {"en": ("Counted up to {d}.", "Magnum, Da Ma Cai and Super J3/J9 come from their official result services, the others from independent publishers, cross-checked.", "Sources & corrections"),
+       "ms": ("Dikira sehingga {d}.", "Magnum, Da Ma Cai dan Super J3/J9 daripada perkhidmatan keputusan rasmi; syarikat lain daripada penerbit bebas, disemak silang.", "Sumber & pembetulan"),
+       "zh": ("统计至{d}。", "万能、大马彩与 Super J3/J9 取自官方成绩服务，其他公司取自独立成绩网站并经交叉核对。", "来源与更正"),
+       "ta": ("{d} வரை கணக்கிடப்பட்டது.", "Magnum, Da Ma Cai, Super J3/J9 அதிகாரப்பூர்வ சேவைகளிலிருந்து; மற்றவை சுயாதீன வெளியீட்டாளர்களிடமிருந்து, ஒன்றோடொன்று சரிபார்க்கப்பட்டவை.", "ஆதாரங்கள் & திருத்தங்கள்")}
+
+
 def build(site) -> None:
     hits = site.hits
     dates = site.dates
@@ -341,10 +348,10 @@ def build(site) -> None:
                 + sec("digits", "🔢", x["dig"], x["digs"], f'<div class="card" style="padding:12px">{hm}</div>')
                 + sec("box", "🎲", x["box"], x["boxs"], bx)
                 + f'<a class="cta" href="{site.u(pre + "check-4d-number/")}">{esc(x["more"])} ›</a>'
-                + f'<a class="cta2" href="{site.u(pre + "popular-4d-numbers/")}">{esc(x["pop"])} ›</a><div class="nt">{esc(x["note"])}</div></div>'
+                + f'<a class="cta2" href="{site.u(pre + "popular-4d-numbers/")}">{esc(x["pop"])} ›</a><div class="nt"><b>{esc(SRC[lang][0].format(d=fd(last)))}</b> {esc(SRC[lang][1])} <a href="{site.u("data-policy/")}">{esc(SRC[lang][2])} ›</a><br><br>{esc(x["note"])}</div></div>'
                 + fscript())
         bc, bld = site.crumbs([(x["home"], pre), (x["crumb"], None)])
         ds = {"@context": "https://schema.org", "@type": "Dataset", "license": "https://creativecommons.org/licenses/by/4.0/", "name": x["title"], "description": x["desc"].format(n=f"{NDALL:,}", s=S), "inLanguage": hl,
-              "temporalCoverage": f"{d8(s0).isoformat()}/{last.isoformat()}", "creator": {"@type": "Organization", "name": "4D Malam Ini"}}
+              "temporalCoverage": f"{d8(s0).isoformat()}/{last.isoformat()}", "dateModified": last.isoformat(), "creator": {"@type": "Organization", "name": "4D Malam Ini"}}
         site.page(path(lang), x["title"] + " | 4D Malam Ini", x["desc"].format(n=f"{NDALL:,}", s=S), body, lang=hl, ld=[bld, ds],
                   head=f'<link rel="stylesheet" href="{site.u(css_name)}">' + alts, lastmod=last.isoformat())
