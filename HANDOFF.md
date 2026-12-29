@@ -527,3 +527,19 @@ line only count chosen providers. Home internals live inside `start(RAW)`, so Pl
   (今日新加坡万字万字成绩, 山打根万字万字成绩, "Semua keputusan 4D Magnum 4D", "Magnum 4D 4D முடிவுகள்"). Names and page addresses are unchanged.
 - `TWO` holds the opening sentence and description of `/super-j3-j9-result/`: both draws, each with its own date and top three, newest first,
   so J3 leads between 3pm and 9pm. Prize numbers come first so a cut description in Google still shows them.
+
+### 29 Dec: internal links, Sabah & Sarawak page, special draw labels, prize tables
+Why: Search Console (27-28 Dec) had ~10,800 pages found but never visited and nearly all impressions on the home page, so links from strong pages come first.
+- **Home numbers are links.** Every winning number and popular-number chip is `<a href="/4d/NNNN/">` (was a button): 3 -> about 265 linked number pages per home page,
+  HTML ~90 bytes gz lighter. A plain tap is still caught by the click handler and checks the number in place; Ctrl/Cmd/Shift-click and long-press open the page.
+  A number not drawn yet is an `<a>` without `href`. `nb` in `build.py` and in the page script must write the same markup. CSS targets `.slip a`, not `button`.
+- **`/sabah-sarawak-4d-result/`** (4 languages, `tools/region_pages.py`, built from the end of `op_pages.build()`): the three draws, last 10 nights, numbers two of
+  them drew on the same night, who runs each. Linked from the three company pages, home company list, archive and `/sitemap/`. Falls in `sitemap-operators.xml`.
+- **Special draws:** `special_pages.days(site)` is the one list (announced dates + nights Magnum drew outside Wed/Sat/Sun). Past date pages carry "Cabutan Khas" in title,
+  description and a label; `special_pages.note()` puts one line on the six companies' pages from 10 days before. It always names the date, never "today", because pages are
+  only rebuilt when a result is saved. No 2027 dates were published anywhere on 29 Dec: add them to `special_draws.json` when announced.
+- `/special-draw/` compares number types on special and normal nights (`versus()`), recomputed on every build.
+- **Prizes** for S, C, B, H: `PAY` in `op_pages.py`, with sources and the check date. Re-check at the source before changing.
+- `/check-4d-number/` has language buttons (privacy, terms and contact still don't). `/4d-statistics/` names its newest draw and sources.
+- `syncHash()` used `"#"+n`, which `<base href="/">` turned into `/#n` on /ms/ /zh/ /ta/, so a reload came back in English. It now keeps the path.
+- Malay, Chinese and Tamil wording of the new page, table and notes: not yet read by a native speaker.
