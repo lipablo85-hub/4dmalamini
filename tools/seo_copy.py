@@ -164,8 +164,10 @@ BYCO_N = [("magnum-4d-result", {"zh": "万能"}, "Magnum 4D"), ("sports-toto-res
 def _bycompany(lang: str) -> str:
     h, t = BYCO[lang]
     pre = "" if lang == "en" else lang + "/"
+    import region_pages as RG
     return f'<h2>{H.escape(h)}</h2><ul class="byco">' + "".join(
-        f'<li><a href="{pre}{s}/">{H.escape(t.replace("{n}", z.get(lang, n)))}</a></li>' for s, z, n in BYCO_N) + "</ul>"
+        f'<li><a href="{pre}{s}/">{H.escape(t.replace("{n}", z.get(lang, n)))}</a></li>' for s, z, n in BYCO_N) + (
+        f'<li><a href="{pre}{RG.SLUG}/">{H.escape(RG.T[lang]["link"])}</a></li></ul>')
 
 
 def _plain(s: str) -> str:

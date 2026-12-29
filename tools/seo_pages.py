@@ -18,7 +18,7 @@ LPRE = {"en": "", "zh-Hans": "zh/", "zh": "zh/", "ta": "ta/"}
 # section roots that exist in all four languages: Malay-namespace pages (/keputusan/, /4d/) must
 # link to the ms/ copy, not the prefix-free English one.
 MSROOT = re.compile(r"^(magnum-4d-result|da-ma-cai-result|sports-toto-result|gd-lotto-result|9-lotto-result|"
-                    r"singapore-4d-result|cash-sweep-result|sabah-88-4d-result|sandakan-4d-result|super-j3-j9-result|info|about|"
+                    r"singapore-4d-result|cash-sweep-result|sabah-88-4d-result|sandakan-4d-result|sabah-sarawak-4d-result|super-j3-j9-result|info|about|"
                     r"guide|special-draw|4d-statistics|popular-4d-numbers|sitemap)/")
 
 

@@ -176,7 +176,9 @@ ZHMON = ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月",
 
 
 def build(site) -> None:
+    import region_pages as RG
     from seo_pages import d8
+    co1 = {c[1][0]: c for c in CO}
     # 1.1 KB — inlined instead of a second stylesheet request on 248 pages
     head0 = "<style>" + CSS + "</style>"
 
@@ -288,6 +290,7 @@ def build(site) -> None:
                     f'<h2>{esc(f(x["prev"]))}</h2><table><tr><th>{x["date"]}</th>{dth}<th>{x["top"]}</th></tr>{trs}</table>'
                     + stats(keys, rows, lang, nm) +
                     f'<h2>{esc(y_["yrs"])}</h2><div class="chips yr">{ychips}</div>'
+                    + (f'<h2>{esc(RG.T[lang]["crumb"])}</h2>{RG.chips(site, pre, lang, co1, keys[0])}' if keys[0] in RG.KEYS else "") +
                     f'<h2>{esc(f(x["faqh"]))}</h2>' + "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a_)}</p></details>" for q, a_ in faq) + "</div>")
             fql = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a_}} for q, a_ in faq]}
             alts = "".join(f'<link rel="alternate" hreflang="{LANGS[l][0]}" href="{site.site}{LANGS[l][1]}{slug}/">' for l in LANGS) + f'<link rel="alternate" hreflang="x-default" href="{site.site}{slug}/">'
@@ -329,3 +332,4 @@ def build(site) -> None:
                        "creator": {"@type": "Organization", "name": "4D Malam Ini", "url": site.site}}
                 site.page(f"{pre}{slug}/{yy}/", y_["ttl"].format(**sub), f(y_["dsc"]).format(**sub), ybody, hl,
                           [ybld, yld], d8(rs[-1][0]).isoformat(), head=head0 + yalts)
+    RG.build(site, card, fd, lng, head0, LANGS, T, DAY)   # the three East Malaysia draws on one page

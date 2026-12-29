@@ -78,6 +78,7 @@ CSS = """.smp{--mu:#9DB0D3;--cd:#0F1F3D;--ln:#1D3157;--gold:#E9C46B;--ui:-apple-
 def build(site) -> None:
     from collections import Counter
     import hashlib
+    import region_pages as RG
     yrs = Counter(d[:4] for d in site.dates)
     css_name = "assets/sm." + hashlib.sha256(CSS.encode()).hexdigest()[:8] + ".css"
     (site.out / "assets").mkdir(exist_ok=True)
@@ -94,7 +95,7 @@ def build(site) -> None:
         num = "<ul>" + "".join(
             f'<li><a href="{site.u(u if u == "4d/" else pre + u)}">{esc(t)}</a></li>' for t, u in x["num"]) + "</ul>"
         inf = "<ul>" + "".join(f'<li><a href="{site.u((pre if u != "data-policy/" else "") + u)}">{esc(t)}</a></li>' for t, u in x["inf"]) + "</ul>"
-        co = "<ul>" + "".join(f'<li><a href="{site.u(pre + u + "/")}"><span class="lg" style="background-position:{-i * 26}px 0"></span>{esc(t)}</a></li>' for t, u, i in CO) + "</ul>"
+        co = "<ul>" + "".join(f'<li><a href="{site.u(pre + u + "/")}"><span class="lg" style="background-position:{-i * 26}px 0"></span>{esc(t)}</a></li>' for t, u, i in CO) + f'<li><a href="{site.u(pre + RG.SLUG + "/")}"><span class="lg" style="background-position:{-10 * 26}px 0"></span>{esc(RG.T[lang]["link"])}</a></li></ul>'
         lastof = {d[:4]: d for d in sorted(site.dates)}
         ar = '<div class="yr">' + "".join(
             f'<a href="{site.u(f"keputusan/{y}/")}"><b>{y}</b><span>{esc(x["draws"].format(n=n))}</span></a>'
