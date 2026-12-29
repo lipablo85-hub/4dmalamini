@@ -211,6 +211,9 @@ footer>p{line-height:1.6}
 /* Off-screen sections skip layout and paint until scrolled near (cut first-load layout ~60%). Sizes are
    the measured heights, and "auto" remembers the real size once rendered, so nothing jumps. */
 .rc{content-visibility:auto;contain-intrinsic-size:auto 360px}
+/* Safari leaves a card blank for ~10 s when the script moves or refills it on screen (live nights), so the
+   first three cards are always drawn, and every card is while a draw is on (#board.on, set in renderLatest). */
+#board>.rc:nth-child(-n+3),#board.on>.rc{content-visibility:visible}
 .seo{content-visibility:auto;contain-intrinsic-size:auto 2000px}body>footer{content-visibility:auto;contain-intrinsic-size:auto 600px}
 .seo{margin-top:28px;font-size:14px;line-height:1.65;color:#A9B4CC}.seo h2{font-size:17px;color:#F8F4E8;margin:22px 0 8px}.seo p{margin:0 0 10px}.seo strong{color:#F8F4E8;font-weight:700}.seo a{color:#E9C46B;text-underline-offset:2px}.faq details{background:#0F1F3D;border:1px solid #233862;border-radius:12px;margin:0 0 8px}.faq summary{cursor:pointer;padding:12px 14px;color:#F8F4E8;font-weight:700;list-style:none}.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";float:right;color:#E9C46B}.faq details[open] summary::after{content:"−"}.faq details p{padding:0 14px 12px;margin:0}
 .rc>header b{display:inline-flex;align-items:center;gap:8px}.opl{width:32px;height:32px;flex:none;object-fit:contain}
@@ -1032,6 +1035,7 @@ function renderLatest(){
     const dr=boardDraw(k);
     if(!dr)return`<article class="rc slip none k-${k}" id="rc-${k}" ${st_}>${head(k,o,nm,fD(st.rd))}<div class="rb">${t("noDraw")}</div></article>`;
     return`<article class="rc slip k-${k}${L&&dr.d===L.n.ymd?" fresh":""}" id="rc-${k}" ${st_}>${head(k,o,nm,cd(dr.d)+(dr.no?` #${dr.no}`:""),0,k+"|"+dr.d)}${body(dr.n,0,X_(k,dr.d))}${j6(k,dr.n.slice(0,3))}${xin(k,X_(k,dr.d))}</article>`}).join("");
+  if(L&&L.ks.length)$("#board").classList.add("on");
   if($("#board").innerHTML!==cards)morph($("#board"),cards);
   {const rv=st.rd||"latest";if(st.tab==="results"&&RV!==rv){ga("result_view",{draw_date:st.rd||(L&&L.ks.length?"live":"latest"),source:RV===null?"load":"date"});RV=rv}}
   $("#rjump").innerHTML=BOARD.map(([k,c])=>{const o=LIVE.find(x=>x.k===k),nn=!(L&&L.wait.includes(k))&&o&&o.D.length&&!boardDraw(k);return`<a href="#rc-${k}" class="${nn?"nn":""}" style="--c:${c}"><i></i>${o?oname(o):OPS.find(x=>x.k===k).name}</a>`}).join("");
