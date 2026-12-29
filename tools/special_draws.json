@@ -1,5 +1,7 @@
 {
- "note": "Malaysia 4D special draws (usually Tuesday, 7pm): Magnum, Sports Toto, Da Ma Cai, Cash Sweep, Sandakan. Add new dates when announced.",
+ "note": "Malaysia 4D special draws (usually Tuesday, 7pm): Magnum, Sports Toto, Da Ma Cai, Cash Sweep, Sabah 88, Sandakan. TO ADD A DATE: one new line in dates, and every place on the site follows. Only a date shown on a company's own site; never one from another results site. src (optional) names that company by its letter (M D T C B H). checked = the day the companies' calendars were last read.",
+ "checked": "2026-12-29",
+ "src": {"2027-01-26": "M"},
  "dates": [
   "2026-01-27",
   "2026-02-10",
@@ -8,6 +10,7 @@
   "2026-07-28",
   "2026-09-01",
   "2026-10-27",
-  "2026-12-29"
+  "2026-12-29",
+  "2027-01-26"
  ]
 }

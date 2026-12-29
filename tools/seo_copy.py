@@ -3,6 +3,8 @@ Edit the text here; build.py drops it into <!--SEO--> on each home page."""
 import html as H
 import json
 
+import special_pages as SPN
+
 META = {
     "en": ("Malaysia 4D Result Today Live: Magnum, Toto, Damacai | 4D Malam Ini",
            "Live Malaysia 4D results today: Magnum, Sports Toto, Da Ma Cai, GD Lotto, 9 Lotto, Super J3/J9, Singapore and more. Check any number against 5 years."),
@@ -135,6 +137,10 @@ def _extra(lang: str) -> str:
         f'<div class="sl"><b class="tm">{H.escape(t)}</b><div class="bd"><span class="lg">' + "".join(f'<u style="background-position:{-i * 22}px 0"></u>' for i in ks)
         + f'</span><small>{H.escape(n)}</small><span class="wk">{week(k)}</span>' + (f'<em>{H.escape(nm[2])}</em>' if k == "wsssp" else "") + '</div></div>'
         for t, ks, k, n in slots) + f'</div><p><a href="{pre}special-draw/">{H.escape({"en": "Special draw dates & results", "ms": "Tarikh & keputusan cabutan khas", "zh": "特别开彩日期与成绩", "ta": "சிறப்புக் குலுக்கல் தேதிகள் & முடிவுகள்"}[lang])} ›</a></p>')
+    nx = SPN.upcoming()
+    if nx:   # the next special draw by name, for readers and Google; the list is tools/special_draws.json
+        sch = sch[:-len(" ›</a></p>")] + H.escape({"en": f": next {nx.day} {SPN.MON['en'][nx.month - 1]} {nx.year}", "ms": f": seterusnya {nx.day} {SPN.MON['ms'][nx.month - 1]} {nx.year}",
+                                                  "zh": f"：下一期 {nx.year}年{nx.month}月{nx.day}日", "ta": f": அடுத்தது {nx.day} {SPN.MON['ta'][nx.month - 1]} {nx.year}"}[lang]) + " ›</a></p>"
     src = (f'<h2>{H.escape(x["oh"])}</h2><p>{H.escape(x["op"])}</p><ul class="byco">' + "".join(f'<li><a href="{u}" target="_blank" rel="noopener nofollow">{H.escape(n)} ↗</a></li>' for n, u in SRC)
            + f'</ul><p><a href="data-policy/">{H.escape(x["pol"])} ›</a></p>')
     rp = f'<div class="rp"><b>{H.escape(x["rh"])} · 21+</b><p>{H.escape(x["rp"])}</p></div>'

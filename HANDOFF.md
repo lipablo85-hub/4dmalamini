@@ -537,7 +537,7 @@ Why: Search Console (27-28 Dec) had ~10,800 pages found but never visited and ne
   them drew on the same night, who runs each. Linked from the three company pages, home company list, archive and `/sitemap/`. Falls in `sitemap-operators.xml`.
 - **Special draws:** `special_pages.days(site)` is the one list (announced dates + nights Magnum drew outside Wed/Sat/Sun). Past date pages carry "Cabutan Khas" in title,
   description and a label; `special_pages.note()` puts one line on the six companies' pages from 10 days before. It always names the date, never "today", because pages are
-  only rebuilt when a result is saved. No 2027 dates were published anywhere on 29 Dec: add them to `special_draws.json` when announced.
+  only rebuilt when a result is saved. New dates: see "2027 special draws" below.
 - `/special-draw/` compares number types on special and normal nights (`versus()`), recomputed on every build.
 - **Prizes** for S, C, B, H: `PAY` in `op_pages.py`, with sources and the check date. Re-check at the source before changing.
 - `/check-4d-number/` has language buttons (privacy, terms and contact still don't). `/4d-statistics/` names its newest draw and sources.
@@ -546,3 +546,14 @@ Why: Search Console (27-28 Dec) had ~10,800 pages found but never visited and ne
 - **Safari blank card on draw nights:** with `content-visibility:auto` on `.rc`, WebKit left the first card on screen white for 5 to 10 s after opening the page during a
   draw (cards change order, then refill). Reproduced on the live build in Playwright WebKit with a real clock; Chromium was fine. Now the first three cards, and all
   cards while `#board` has `.on` (set in `renderLatest` when a draw is on), are always drawn. Speed unchanged (largest item 520-532 ms, layout shift 0).
+
+### 29 Dec: 2027 special draws
+- **To add a date: one line in `dates` in `tools/special_draws.json`.** Everything follows: `/special-draw/` in 4 languages (title, countdown, table, FAQ), the home page's
+  link line and reminder, the notes on six company pages, and which nights the results fetch and the live board expect a draw. Optional: the company's letter in `src`, and the day
+  you looked in `checked`.
+- **Only dates a company shows on its own site.** Magnum: home page, Next draw, View more; real draws carry a draw number, months without numbers are only the usual Wed/Sat/Sun pattern.
+  Cash Sweep's home page has "Upcoming Special Draw Dates"; Sandakan's ticker and Sabah 88's box name the next one. On 29 Dec only 26 Jan 2027 was there (Magnum, draw 482/27).
+- 4d.today lists eight 2027 dates with no source. Its 2025 list has six nights with no draw and misses two real ones, so do not copy from it.
+- `/special-draw/` always shows the year of the next draw (or this year if none is known), then the last four years month by month, then last year's results. `YR` holds the texts;
+  the "eight a year", Chinese New Year and "last Tuesday" sentences are counted from the archive and drop out by themselves when no longer true. `CNY` has dates to 2030.
+- Malay, Chinese and Tamil wording: not yet read by a native speaker.
