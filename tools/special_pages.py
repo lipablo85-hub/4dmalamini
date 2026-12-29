@@ -78,7 +78,7 @@ ZHM = ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "
 LONGM = {"en": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
          "ms": ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember"]}
 
-CSS = """.sdp{--mu:#9DB0D3;--cd:#0F1F3D;--ln:#1D3157;--gold:#E9C46B}.sdp h1{margin:8px 0 6px}.sdp .lead{color:var(--mu);margin:0 0 16px}
+CSS = """.sdp{--mu:#9DB0D3;--cd:#0F1F3D;--ln:#1D3157;--gold:#E9C46B}.sdp h1{margin:8px 0 6px;text-wrap:balance}.sdp .lead{color:var(--mu);margin:0 0 16px}
 .sdp .lng{display:flex;gap:6px;margin:4px 0 10px}.sdp .lng a{padding:5px 10px;border-radius:999px;border:1px solid var(--ln);text-decoration:none;font-size:13px;font-weight:800;color:#C9D4EA}.sdp .lng a[aria-current]{background:#F8F4E8;color:#07142B}
 .sdp .nx{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;background:linear-gradient(135deg,rgba(233,196,107,.18),rgba(233,196,107,.05));border:1px solid rgba(233,196,107,.5)}
 .sdp .cal{flex:none;width:74px;border-radius:14px;overflow:hidden;text-align:center;background:#fff;color:#1a1a1a}.sdp .cal small{display:block;background:#C00000;color:#fff;font:800 12px/1 Roboto,Arial,sans-serif;padding:5px 0;letter-spacing:.08em}
@@ -91,7 +91,8 @@ CSS = """.sdp{--mu:#9DB0D3;--cd:#0F1F3D;--ln:#1D3157;--gold:#E9C46B}.sdp h1{marg
 .sdp .ds small{display:block}.sdp td.dt{white-space:nowrap}.sdp .ok .mono{white-space:nowrap}.sdp .up{color:var(--gold);font-weight:800}.sdp .card{background:var(--cd);border:1px solid #233862;border-radius:18px;padding:6px 12px;margin-top:10px}
 .sdp .yr{margin-top:18px}.sdp .yr h3{font-size:15px;margin:0 0 8px;color:#F8F4E8}.sdp .ds{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .sdp .ds a{display:block;padding:10px 12px;border-radius:12px;background:var(--cd);border:1px solid #233862;text-decoration:none}.sdp .ds b{display:block;color:#F8F4E8;font-size:14px}.sdp .ds small{color:var(--mu);font-size:12px}.sdp .ds span{font-family:ui-monospace,Menlo,monospace;color:#FFE7A3;font-weight:800}
-.sdp details{background:var(--cd);border:1px solid #233862;border-radius:14px;padding:12px 14px;margin:8px 0}.sdp summary{font-weight:800;cursor:pointer}.sdp .yp th,.sdp .yp td{padding:7px 0;text-align:center;font-size:12px;vertical-align:top}.sdp .yp th:first-child,.sdp .yp td:first-child{text-align:left;font-weight:800;color:#F8F4E8}.sdp .yp i{display:block;font-style:normal;font-weight:800;color:#FFE7A3;line-height:1.5}.sdp .yp .cy i{background:var(--gold);color:#1A1405;border-radius:6px}
+.sdp details{background:var(--cd);border:1px solid #233862;border-radius:14px;padding:12px 14px;margin:8px 0}.sdp summary{font-weight:800;cursor:pointer}.sdp .yp{table-layout:fixed}.sdp .yp th:first-child{width:15%}.sdp .yp th,.sdp .yp td{padding:7px 0;text-align:center;font-size:12px;vertical-align:top}.sdp .yp th:first-child,.sdp .yp td:first-child{text-align:left;font-weight:800;color:#F8F4E8}.sdp .yp i{display:block;font-style:normal;font-weight:800;color:#FFE7A3;line-height:1.5}.sdp .yp .cy i{background:var(--gold);color:#1A1405;border-radius:6px}
+@media(max-width:350px){.sdp table{font-size:12.5px}.sdp th,.sdp td{padding:9px 4px}}
 .sdp .rp{margin-top:20px;padding:12px 14px;border-radius:14px;background:rgba(255,90,95,.08);border:1px solid rgba(255,90,95,.35);font-size:13px}
 """
 
@@ -248,7 +249,7 @@ def build(site) -> None:
             cd = x["today"] if dd == 0 else x["tom"] if dd == 1 else x["days"].format(n=dd)
             mo = (f"{nxt.month}月" if lang == "zh" else MON["en" if lang == "ta" else lang][nxt.month - 1].upper())
             nxh = (f'<div class="nx"><div class="cal"><small>{mo}</small><b>{nxt.day}</b><span>{WD[lang][nxt.weekday()]}</span></div>'
-                   f'<div><small>{esc(x["nx"])}</small><strong>{esc(fd(nxt))}</strong><span style="color:#C9D4EA">7:00pm</span> <em data-sd="{nxt.isoformat()}">{esc(cd)}</em><div class="lg">{logos}</div></div></div>')
+                   f'<div><small>{esc(x["nx"])}</small><strong>{esc(fd(nxt, lang != "zh"))}</strong><span style="color:#C9D4EA">7:00pm</span> <em data-sd="{nxt.isoformat()}">{esc(cd)}</em><div class="lg">{logos}</div></div></div>')
             nxs = x["nxs"].format(d=fd(nxt))
         else:
             nxh, nxs = f'<p class="nx">{esc(x["none"])}</p>', x["none"]
