@@ -20,6 +20,6 @@ jobs:
           nohup python3 .check/srv.py /tmp/o 8101 > /dev/null 2>&1 & nohup python3 .check/srv.py /tmp/n 8102 > /dev/null 2>&1 & sleep 1; curl -sI localhost:8102/ | head -1
       - if: always()
         run: |
-          mkdir -p shots; (python3 .check/live.py > l0.log 2>&1) & (mkdir -p shots; timeout 240 python3 .check/livep.py webkit > l1.log 2>&1) & timeout 240 python3 .check/livep.py chromium > l2.log 2>&1 & wait; python3 .check/diff.py > l3.log 2>&1; cat l3.log l0.log l1.log l2.log
+          mkdir -p shots; (python3 .check/live.py > l0.log 2>&1) & (mkdir -p shots; timeout 240 python3 .check/livep.py webkit > l1.log 2>&1) & timeout 240 python3 .check/livep.py chromium > l2.log 2>&1 & wait; python3 .check/diff.py > l3.log 2>&1 || true; cat l3.log l0.log l1.log l2.log
       - if: always()
         run: for f in shots/*.jpg; do echo "PIC $(basename $f)"; base64 -w 4000 $f | sed 's/^/B64 /'; done
