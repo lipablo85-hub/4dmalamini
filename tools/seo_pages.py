@@ -486,9 +486,12 @@ class Site:
                 if n and n[0].isdigit():
                     fp[d].append(f"{SHORTN[k]} {n[0]}")
         years = sorted(by_y, reverse=True)
-        pv = " · ".join(f'<a href="{self.u("ms/" + sl + "/")}">Keputusan {nm} hari ini</a>' for sl, nm in (
+        # every company page, the Sabah & Sarawak page and the special draws (until 29 Dec 2026 only five companies were linked)
+        pv = "".join(f'<a href="{self.u("ms/" + sl + "/")}">{nm}</a>' for sl, nm in (
             ("magnum-4d-result", "Magnum 4D"), ("sports-toto-result", "Sports Toto"), ("da-ma-cai-result", "Da Ma Cai"),
-            ("gd-lotto-result", "GD Lotto"), ("9-lotto-result", "9 Lotto")))
+            ("gd-lotto-result", "GD Lotto"), ("9-lotto-result", "9 Lotto"), ("super-j3-j9-result", "Super J3 &amp; J9"), ("singapore-4d-result", "Singapore 4D"),
+            ("cash-sweep-result", "Cash Sweep"), ("sabah-88-4d-result", "Sabah 88"), ("sandakan-4d-result", "Sandakan 4D"),
+            (__import__("region_pages").SLUG, "Sabah &amp; Sarawak"), ("special-draw", "Cabutan khas")))
 
         def daycards(ds):
             out = []
@@ -569,7 +572,7 @@ class Site:
                   f'<a href="{self.u(f"keputusan/{lastiso}/")}">{self.date_ms(last)}</a>. Pilih tahun:</p>'
                   f'<div class="yg">{ycards}</div>'
                   f'<h2>Cabutan terkini</h2>' + daycards(self.dates[-10:][::-1])
-                  + f'<p>{pv}</p>', "ms", [ld], lastiso)
+                  + f'<h2>Keputusan ikut syarikat</h2><div class="chips">{pv}</div>', "ms", [ld], lastiso)
 
     def not_found(self) -> None:
         body = (f'<h1>Halaman tidak dijumpai<small>Page not found · 找不到页面 · பக்கம் கிடைக்கவில்லை</small></h1>'
