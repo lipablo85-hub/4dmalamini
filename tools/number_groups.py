@@ -26,7 +26,7 @@ def path(n) -> str:
 
 
 CSS = """.nf{display:flex;gap:8px;margin:14px 0}.nf input{flex:1;min-width:0;height:48px;border-radius:14px;border:1px solid #233862;background:#0F1F3D;color:#F8F4E8;font:800 20px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.2em;text-align:center}.nf input::placeholder{color:#7E8DAE;letter-spacing:.06em;font-size:15px}.nf button{height:48px;padding:0 18px;border:0;border-radius:14px;background:#E9C46B;color:#07142B;font:800 15px/1 inherit;cursor:pointer}
-.ng{list-style:none;margin:0;padding:0}.gs h2{scroll-margin-top:12px}
+.ng{overflow-anchor:none;list-style:none;margin:0;padding:0}.gs h2{scroll-margin-top:12px}
 .ng li{display:grid;grid-template-columns:66px minmax(0,1fr);gap:0 10px;padding:10px 0;border-bottom:1px solid #1A2C50;scroll-margin-top:12px;cursor:pointer}
 .ng .n{font:800 21px/1.3 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:#E9C46B;text-decoration:none;padding:2px 0;min-height:44px}
 .ng p{margin:0;font-size:15px;line-height:1.4;overflow-wrap:anywhere}.ng p+p{font-size:13px;color:#A9B4CC}.ng p.r{color:#C9D4EA}
@@ -77,7 +77,7 @@ function tap(e){
   var a=e.target.closest("a,button");if(a&&a.className!=="n")return;
   if(e.target.closest(".dt"))return;
   if(a)e.preventDefault();
-  if(li.classList.contains("on")){close(li);history.replaceState(null,"",location.pathname)}else{open(li.id);history.replaceState(null,"","#"+li.id)}}
+  if(li.classList.contains("on")){close(li);history.replaceState(null,"",location.pathname)}else{var y=li.getBoundingClientRect().top;open(li.id);scrollBy(0,li.getBoundingClientRect().top-y);history.replaceState(null,"","#"+li.id)}}
 /* on each list, not on the document: Safari on iPhone only turns a tap on plain text into a click when a parent element listens */
 D.querySelectorAll(".ng").forEach(function(u){u.addEventListener("click",tap)});
 D.querySelectorAll(".nf").forEach(function(f){var i=f.querySelector("input");
