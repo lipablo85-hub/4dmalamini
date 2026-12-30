@@ -40,7 +40,9 @@ jobs:
           await g.goto(O+"/4d/6609/");await g.waitForTimeout(1500);await g.screenshot({path:"/tmp/pw/a.png"});
           await g.goto(O+"/4d/6500-6999/");await g.waitForTimeout(800);await g.screenshot({path:"/tmp/pw/b.png"});
           await g.fill(".nf input","1314");await g.tap(".nf button");await g.waitForTimeout(1500);console.log("search",g.url(),JSON.stringify(await on()));
-          await g.locator('[id="1320"] p').first().tap();await g.waitForTimeout(600);console.log("tap",g.url(),JSON.stringify(await on()));
+          await g.goto(O+"/4d/1000-1499/");await g.waitForTimeout(800);
+          for(const q of ['[id="1320"] p','[id="1322"] a.n','[id="1325"] p.r','[id="1325"] a.n']){await g.locator(q).first().tap({position:{x:12,y:8}});await g.waitForTimeout(700);console.log("tap",q,g.url(),JSON.stringify(await on()))}
+          await g.locator('[id="1330"] p').first().click();await g.waitForTimeout(600);console.log("tap mouse",g.url(),JSON.stringify(await on()));
           await g.goto(O+"/ms/");await g.waitForTimeout(2000);await g.locator(".slip a[href]").first().tap();await g.waitForTimeout(800);console.log("home tap",g.url());
           console.log("errors",er);await b.close()
           J

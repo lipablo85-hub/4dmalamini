@@ -72,12 +72,14 @@ function open(n){
   }).catch(function(){hx.innerHTML='<p><a href="/ms/#'+n+'">Lihat sejarah penuh '+n+" · Full history ›</a></p>"});
   return li}
 function go(){var n=location.hash.slice(1);if(!/^\d{4}$/.test(n))return;var li=open(n);if(li){li.scrollIntoView();requestAnimationFrame(function(){requestAnimationFrame(function(){li.scrollIntoView()})})}}
-D.addEventListener("click",function(e){
+function tap(e){
   var li=e.target.closest&&e.target.closest(".ng li");if(!li||e.ctrlKey||e.metaKey||e.shiftKey)return;
   var a=e.target.closest("a,button");if(a&&a.className!=="n")return;
   if(e.target.closest(".dt"))return;
   if(a)e.preventDefault();
-  if(li.classList.contains("on")){close(li);history.replaceState(null,"",location.pathname)}else{open(li.id);history.replaceState(null,"","#"+li.id)}});
+  if(li.classList.contains("on")){close(li);history.replaceState(null,"",location.pathname)}else{open(li.id);history.replaceState(null,"","#"+li.id)}}
+/* on each list, not on the document: Safari on iPhone only turns a tap on plain text into a click when a parent element listens */
+D.querySelectorAll(".ng").forEach(function(u){u.addEventListener("click",tap)});
 D.querySelectorAll(".nf").forEach(function(f){var i=f.querySelector("input");
   i.addEventListener("input",function(){i.value=i.value.replace(/\D/g,"").slice(0,4)});
   f.addEventListener("submit",function(e){e.preventDefault();if(!/^\d{4}$/.test(i.value)){i.focus();return}i.blur();
