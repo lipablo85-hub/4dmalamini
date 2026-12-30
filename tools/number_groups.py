@@ -100,6 +100,9 @@ def build(site, last: str) -> None:
     (site.out / cn).write_text(CSS, encoding="utf-8")
     (site.out / jn).write_text(js, encoding="utf-8")
     head = f'<link rel="stylesheet" href="{site.u(cn)}"><script defer src="{site.u(jn)}"></script>'
+    # arriving at one number (#6609): start its picture with the page instead of after the script
+    head += ('<script>(function(){var h=location.hash.slice(1);if(/^\\d{4}$/.test(h)){var l=document.createElement("link");l.rel="preload";l.as="image";l.type="image/avif";'
+             'l.setAttribute("fetchpriority","high");l.href="/img/d2/240/"+("00"+Math.floor(h/25)).slice(-3)+".avif";document.head.appendChild(l)}})()</script>')
 
     nums = [f"{i:04d}" for i in range(10000)]
     hits = {n: sorted(site.hits.get(n, []), key=lambda h: h[0], reverse=True) for n in nums}
