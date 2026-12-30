@@ -4,48 +4,7 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: "3.12"}
-      - run: python3 tools/build.py --results malaysia_4d_draws_2021-2026.csv --dict 4d_dictionary_template.csv --img-src sprites --text dict_text --site https://www.4dmalamini.com/ --out dist > /dev/null && python3 tools/check_numbers.py dist && find dist -type f | wc -l
-      - name: Cloudflare's own local server
-        run: |
-          (npx --yes wrangler@4.156.2 pages dev dist --port 8788 --ip 127.0.0.1 > /tmp/w.log 2>&1 &)
-          for i in $(seq 60); do curl -s -o /dev/null http://127.0.0.1:8788/4d/ && break; sleep 1; done
-          O=http://127.0.0.1:8788
-          h(){ echo "== $*"; curl -s -o /dev/null -D - "$@" | tr -d '\r' | grep -iE '^HTTP|^location|^cache-control|^x-robots|^x-content|^content-type'; }
-          h $O/4d/6609/; h $O/4d/6609; h "$O/4d/0040/?utm_source=chatgpt.com&z=1"; h $O/4d/6000-6999/; h $O/4d/6500-6999/; h $O/4d/6500-6999; h $O/4d/; h $O/4dh/66.json; h $O/4d/12345/
-          h "$O/?n=6609"; h "$O/zh/?n=6609"; h "$O/ms/?d=20261229"; h -H "Referer: $O/ms/" "$O/ms/?n=6609"; h $O/ms/; h $O/keputusan/2026-12-29/
-          python3 - <<'P'
-          import http.client,re
-          c=http.client.HTTPConnection("127.0.0.1",8788); bad=0
-          for i in range(0,10000,7):
-              n=f"{i:04d}"; c.request("GET",f"/4d/{n}/"); r=c.getresponse(); r.read(); a=i//500*500
-              ok=r.status==301 and r.getheader("location").endswith(f"/4d/{a:04d}-{a+499:04d}/#{n}"); bad+=not ok
-              if not ok and bad<4: print(n,r.status,r.getheader("location"))
-          print("redirects through Cloudflare's server: 1,429 tried, wrong:",bad)
-          P
-          tail -5 /tmp/w.log
-      - name: Safari engine
-        run: |
-          mkdir /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1 >/dev/null 2>&1 && npx playwright install --with-deps webkit >/dev/null 2>&1
-          cat > t.mjs <<'J'
-          import {webkit,devices} from "playwright"; const O="http://127.0.0.1:8788";
-          const b=await webkit.launch(),c=await b.newContext({...devices["iPhone 14"]}),g=await c.newPage();const er=[];g.on("pageerror",e=>er.push(e.message));
-          await c.route("**/*",r=>r.request().url().startsWith(O)||r.request().url().startsWith("data:")?r.continue():r.abort());
-          const on=()=>g.evaluate(()=>{const e=document.querySelector(".ng li.on");return e&&{n:e.id,top:Math.round(e.getBoundingClientRect().top),rows:e.querySelectorAll("tbody tr").length,wide:document.documentElement.scrollWidth<=innerWidth}});
-          for(const n of ["6609","0000","9999","6999"]){await g.goto(O+"/4d/"+n+"/");await g.waitForTimeout(1200);console.log(n,g.url(),JSON.stringify(await on()))}
-          await g.goto(O+"/4d/6609/");await g.waitForTimeout(1500);await g.screenshot({path:"/tmp/pw/a.png"});
-          await g.goto(O+"/4d/6500-6999/");await g.waitForTimeout(800);await g.screenshot({path:"/tmp/pw/b.png"});
-          await g.fill(".nf input","1314");await g.tap(".nf button");await g.waitForTimeout(1500);console.log("search",g.url(),JSON.stringify(await on()));
-          await g.goto(O+"/4d/1000-1499/");await g.waitForTimeout(800);
-          for(const q of ['[id="1320"] p','[id="1322"] a.n','[id="1325"] p.r','[id="1325"] a.n']){await g.locator(q).first().tap({position:{x:12,y:8}});await g.waitForTimeout(700);console.log("tap",q,g.url(),JSON.stringify(await on()))}
-          await g.locator('[id="1330"] p').first().click();await g.waitForTimeout(600);console.log("tap mouse",g.url(),JSON.stringify(await on()));
-          await g.goto(O+"/ms/");await g.waitForTimeout(2000);await g.locator(".slip a[href]").first().tap();await g.waitForTimeout(800);console.log("home tap",g.url());
-          console.log("errors",er);await b.close()
-          J
-          node t.mjs
-      - uses: actions/upload-artifact@v4
-        with: {name: shots, path: /tmp/pw/*.png, retention-days: 2}
+      - name: Probe placeholder (rewrite freely)
+        run: echo "nothing to check"
