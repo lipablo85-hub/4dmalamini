@@ -1016,7 +1016,7 @@ function renderLatest(){
   const L=liveNow(),HC={M:"#FFF200",D:"#000080",T:"#C00000",G:"#B0121B",N:"#0E8F86",J:"#5B21B6",K:"#C2410C",S:"#B91C2C",C:"#0B7A3B",B:"#D7141A",H:"#14532D"};
   const zhn=o=>st.lang==="zh"||!o.zh||/lotto/i.test(o.zh)?"":`<i>${o.zh}</i>`,lab=k=>st.lang==="zh"?t(k):`${t(k)}<em>${["p1","p2","p3"].includes(k)?["首奖","二奖","三奖"][+k[1]-1]:k==="p4"?"特别奖":"安慰奖"}</em>`;
   const cd=d=>`(${fmt(d,{weekday:"short"})}) ${d.slice(6)}-${fmt(d,{month:"short"})}-${d.slice(0,4)}`;
-  const nb=(n,dis)=>`<a${dis?"":` href="/4d/${n}/"`}${!dis&&mineHit(n,CK).length?' class="me"':""}>${n}</a>`;
+  const nb=(n,dis)=>`<a${dis?"":` href="${NH(n)}"`}${!dis&&mineHit(n,CK).length?' class="me"':""}>${n}</a>`;
   const head=(k,o,nm,sub,on,rs)=>`<div class="sh"><span class="lgw">${k==="N"||k==="P"?`<img class="opl" src="img/op/sm/n-s.webp" width="46" height="46" alt="9 Lotto">`:`<img class="opl" src="img/op/sm/${k.toLowerCase()}${k==="D"||k==="T"?"-n":""}.webp" width="40" height="40" alt="">`}</span><div class="sht"><b>${nm} ${o?zhn(o):""}</b><small>${sub}</small></div>${on?`<span class="lvp"><i></i>${t("liveTag")}</span>`:""}${rs?`<button type="button" class="rsb" data-rs="${rs}" aria-label="${t("shareBtn")}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"></path></svg></button>`:""}</div>`;
   const X_=(k,d)=>{const x=XT[d]&&XT[d][k];return x||null};
   const asc=a=>a.slice().sort(),spl=(n,x,dis)=>asc(n.slice(3,13)).map(v=>nb(v,dis)).join("");
@@ -1159,7 +1159,7 @@ function renderFreq(){
   const c=new Int32Array(10000),top=[];
   LIVE.forEach(o=>{if(st.ops.has(o.k))o.D.forEach(dr=>{if(dr.d>=st.from&&dr.d<=st.to)dr.n.forEach(x=>c[+x]++)})});
   for(let n=0;n<10000;n++){const k=c[n];if(k&&(top.length<12||k>top[11][1])){top.push([n,k]);top.sort((a,b)=>b[1]-a[1]||a[0]-b[0]);if(top.length>12)top.pop()}}
-  const h=top.length?top.map(([n,k])=>{const s=String(n).padStart(4,"0");return`<a class="chip" href="/4d/${s}/"><span class="mono">${s}</span><span>${t("times",{n:k})}</span></a>`}).join(""):`<p class="empty" style="grid-column:1/-1">${t("pickOp")}</p>`;
+  const h=top.length?top.map(([n,k])=>{const s=String(n).padStart(4,"0");return`<a class="chip" href="${NH(s)}"><span class="mono">${s}</span><span>${t("times",{n:k})}</span></a>`}).join(""):`<p class="empty" style="grid-column:1/-1">${t("pickOp")}</p>`;
   if($("#freq").innerHTML!==h)$("#freq").innerHTML=h;
 }
 
@@ -1267,8 +1267,8 @@ document.addEventListener("click",e=>{
   const op=e.target.closest("[data-op]");if(op){const k=op.dataset.op,on=!st.ops.has(k);on?st.ops.add(k):st.ops.delete(k);ga("operator_select",{company:k,selected:on});renderStatic();renderFreq();renderCheck();if(st.tab==="browse")renderDraws();return}
   const dd=e.target.closest("[data-dict]");if(dd){ds.q=dd.dataset.dict;$("#dq").value=ds.q;ds.open=ds.q;ds.page=1;setTab("dict");scrollTo({top:0});return}
   const sh=e.target.closest("#share");if(sh){const u=location.href.split("#")[0]+"#"+st.q;const sp=sh.querySelector("span"),ok=()=>{sp.textContent=t("copied")},no=()=>{sp.textContent=u};try{navigator.clipboard.writeText(u).then(ok,no)}catch(err){no()}return}
-  /* winning numbers are links to /4d/NNNN/ (search engines follow them, long-press opens them); a plain tap still checks the number here */
-  const n=e.target.closest("[data-n],.slip a[href],.chip");if(n){if(n.href){if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault()}checkNum(n.dataset.n||n.getAttribute("href").slice(4,8));return}
+  /* winning numbers are links to the number's place on its group page (search engines follow them, long-press opens them); a plain tap still checks the number here */
+  const n=e.target.closest("[data-n],.slip a[href],.chip");if(n){if(n.href){if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault()}checkNum(n.dataset.n||n.getAttribute("href").slice(-4));return}
   const o=e.target.closest("[data-open]");if(o){st.open[o.dataset.open]=!st.open[o.dataset.open];renderDraws()}});
 
 /* ===== 4D Dictionary =====
@@ -1293,7 +1293,9 @@ const pic=(e,alt,big)=>{
   if(!e.img)return`<span class="pic" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-5-5L5 21"></path></svg></span>`;
   const o=+e.n,sz=big?400:240,c=o%25;return`<span class="pic mv" style="--ox:${20+o*37%60}%;--oy:${30+o*53%40}%"><i class="sp" role="img" aria-label="${esc(alt||t("dictTitle")+" "+e.n)}" style="background-image:url(img/d2/${sz}/${String(Math.floor(o/25)).padStart(3,"0")}.avif);background-position:${c%5*25}% ${Math.floor(c/5)*25}%"></i></span>`};
 const SITE="__SITEURL__";
-function shareData(n){const x=DICT[+n],m=x[st.lang]||x.en||x.zh;return{title:"4D "+n+" · 4D Malam Ini",text:t("shareTxt",{n,m,z:st.lang==="zh"?(x.zh||m):x.zh}),url:st.lang==="ms"?SITE+"4d/"+n+"/":SITE+(st.lang==="en"?"":st.lang+"/")+"#"+n}}
+/* where a number lives: /4d/0000-0499/#0123 (same rule as href() in tools/number_groups.py) */
+function NH(n){const p=x=>String(x).padStart(4,"0"),a=Math.floor(+n/__NPER__)*__NPER__;return"/4d/"+p(a)+"-"+p(a+__NPER__-1)+"/#"+p(+n)}
+function shareData(n){const x=DICT[+n],m=x[st.lang]||x.en||x.zh;return{title:"4D "+n+" · 4D Malam Ini",text:t("shareTxt",{n,m,z:st.lang==="zh"?(x.zh||m):x.zh}),url:st.lang==="ms"?SITE.replace(/\/$/,"")+NH(n):SITE+(st.lang==="en"?"":st.lang+"/")+"#"+n}}
 function winLine(n){
   if(!FULL){loadFull().then(()=>{if(ds.open===n)renderDict()},()=>{});return`<span class="ld">${t("winLoading")}</span>`}
   const hs=hitsOf(n);if(!hs.length)return t("winNone");
@@ -1308,7 +1310,7 @@ function shareRow(n){const d=shareData(n),u=encodeURIComponent(d.url),tx=encodeU
   return`<div class="dsh" role="group" aria-label="${t("shareVia")}"><button type="button" class="sbtn main" data-sh="${n}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"></path></svg><span>${t("shareBtn")}</span></button>`+
   `<a class="sic wa" href="https://api.whatsapp.com/send?text=${tx}%20${u}" target="_blank" rel="noopener" data-shm="whatsapp" data-shn="${n}" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.2A9.8 9.8 0 0 0 3.6 17l-1.4 4.8 5-1.3A9.8 9.8 0 1 0 12 2.2z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M8.4 7.4c.3-.6.6-.6 1-.6h.6c.2 0 .4.1.5.4l.8 1.9c.1.3 0 .5-.1.7l-.6.7c-.1.2-.1.4 0 .6.5 1 1.6 2.1 2.6 2.6.2.1.4.1.6 0l.7-.6c.2-.2.4-.2.7-.1l1.9.8c.3.1.4.3.4.5v.6c0 .3 0 .7-.6 1-.6.4-1.6.6-2.5.3-3-1-5.4-3.4-6.4-6.4-.3-.9-.1-1.9.4-2.4z" fill="currentColor"/></svg></a>`+
   `<button type="button" class="sic wc" data-wc="${n}" data-shm="wechat" data-shn="${n}" aria-label="WeChat" title="WeChat"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M9.2 4C5.2 4 2 6.7 2 10c0 1.9 1 3.6 2.7 4.7L4 17l2.6-1.3c.8.2 1.7.4 2.6.4h.5a5.6 5.6 0 0 1-.2-1.5c0-3.3 3.1-6 7-6h.4C16.2 6 13 4 9.2 4zm-2.5 3.3a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zm5 0a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zM16.5 10c-3.3 0-6 2.2-6 5s2.7 5 6 5c.7 0 1.4-.1 2-.3l2.1 1.3-.6-2c1.2-.9 2-2.2 2-3.6 0-2.8-2.5-5.4-5.5-5.4zm-2 2.6a.75.75 0 1 1 0 1.5.75.75 0 0 1 0-1.5zm4 0a.75.75 0 1 1 0 1.5.75.75 0 0 1 0-1.5z"/></svg></button>`+
-  `<a class="sic fb" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(SITE+"4d/"+n+"/")}" target="_blank" rel="noopener" data-shm="facebook" data-shn="${n}" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M13.6 21.5v-8h2.7l.4-3.2h-3.1V8.3c0-.9.3-1.5 1.6-1.5h1.7V4a22 22 0 0 0-2.5-.1c-2.4 0-4.1 1.5-4.1 4.2v2.3H7.6v3.2h2.7v8z"/></svg></a></div>`}
+  `<a class="sic fb" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(SITE+"4d/"+n+"/")}" target="_blank" rel="noopener nofollow" data-shm="facebook" data-shn="${n}" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M13.6 21.5v-8h2.7l.4-3.2h-3.1V8.3c0-.9.3-1.5 1.6-1.5h1.7V4a22 22 0 0 0-2.5-.1c-2.4 0-4.1 1.5-4.1 4.2v2.3H7.6v3.2h2.7v8z"/></svg></a></div>`}
 
 
 

@@ -221,8 +221,8 @@ def build(site) -> None:
 
     def card(k, r, lang, x, label=""):
         d, no, n = r
-        a = lambda v: f'<a href="{site.u(f"4d/{v}/")}" class="mono">{v}</a>'
-        top = "".join(f'<a href="{site.u(f"4d/{v}/")}"><span class="mono">{v}</span><small>{x["p"][j]}</small></a>' for j, v in enumerate(n[:3]))
+        a = lambda v: f'<a href="{site.num(v)}" class="mono">{v}</a>'
+        top = "".join(f'<a href="{site.num(v)}"><span class="mono">{v}</span><small>{x["p"][j]}</small></a>' for j, v in enumerate(n[:3]))
         return (f'<section class="card op" style="--c:inherit"><h2 style="margin:0">{esc(label or x["latest"])} <small style="color:#A9B4CC;font-weight:600">'
                 f'{DAY[lang][d8(d).weekday()]}, {fd(d, lang)}' + (f' · {x["draw"]} {esc(no)}' if no else '') + '</small></h2>'
                 f'<div class="top3">{top}</div><div class="lbl">{x["p"][3]}</div><div class="g5">{"".join(a(v) for v in sorted(n[3:13]))}</div>'
@@ -251,9 +251,9 @@ def build(site) -> None:
         a, b = fd(allr[0][0], lang), fd(allr[-1][0], lang)
         src = (z["off"] if keys[0] in READ_OFFICIAL else z["ind"]).replace("{n}", nm).replace("{s}", OFFICIAL[keys[0]])
         h = (f'<section class="card stat"><h2 style="margin-top:0">{esc(z["h"].replace("{n}", nm))}</h2><p>{esc(z["rec"].format(c=len(allr), a=a, b=b))}</p>'
-             f'<h3>{esc(z["hot"] if allr[0][0] <= cut else z["hot2"].format(a=a))}</h3><div class="hot">' + "".join(f'<a href="{site.u(f"4d/{v}/")}">{v}<small>×{cnt[v]}</small></a>' for v in hot) + '</div>'
+             f'<h3>{esc(z["hot"] if allr[0][0] <= cut else z["hot2"].format(a=a))}</h3><div class="hot">' + "".join(f'<a href="{site.num(v)}">{v}<small>×{cnt[v]}</small></a>' for v in hot) + '</div>'
              f'<h3>{esc(z["rep"])}</h3>')
-        h += (('<div class="hot">' + "".join(f'<a href="{site.u(f"4d/{v}/")}">{v}<small>×{len(firsts[v])}</small></a>' for v in reps) + '</div>') if reps
+        h += (('<div class="hot">' + "".join(f'<a href="{site.num(v)}">{v}<small>×{len(firsts[v])}</small></a>' for v in reps) + '</div>') if reps
               else f'<p>{esc(z["none"].format(a=a))}</p>')
         h += (f'<p>{esc(z["dig"].format(g=g, p=round(100 * digs.count(g) / len(digs), 1)))}</p>'
               f'<p>{esc(src)}</p><p style="font-size:13px;color:#A9B4CC">{esc(z["note"])}</p></section>')

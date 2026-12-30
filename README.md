@@ -27,9 +27,9 @@ number, result and dictionary pages 100 in every category. No layout shift (was 
 
 Pages Google can now index:
 - `/`, `/ms/`, `/zh/`, `/ta/`: the app pre-filled in each language, linked with hreflang. Switching language updates the address.
-- `/4d/0000/` … `/4d/9999/`: one page per number with picture, 4-language meaning, full win history and Box links.
+- `/4d/0000-0499/` … `/4d/9500-9999/`: 20 pages of 500 numbers: 4-language meaning, times won and last win; a tap opens the picture, every win and Box links. One number is `/4d/6500-6999/#6609`; old `/4d/6609/` addresses redirect there.
 - `/keputusan/YYYY-MM-DD/`: full results per draw date (840 so far, a new one after every draw).
-- `/4d/` and `/4d/0000-0999/` … hubs, `/keputusan/` archive, `sitemap.xml` (10,856 URLs), `robots.txt`, branded `404.html`.
+- `/4d/` hub, `/keputusan/` archive, `sitemap.xml` (10,856 URLs), `robots.txt`, branded `404.html`.
 - Structured data: WebSite with search box, Organization, and breadcrumbs on every static page.
 
 After launch:

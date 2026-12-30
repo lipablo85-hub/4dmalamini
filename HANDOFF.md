@@ -131,8 +131,8 @@ functions/api/live.js   Cloudflare Function: live results + auto-save dispatch
 /keputusan/2026/                 year hub
 /keputusan/2026/11/              month silo
 /keputusan/2026-11-04/           date page          ← indexed, never move these
-/4d/8888/                        number page        ← Malay namespace
-/4d/0000-0999/                   dictionary range
+/4d/8500-8999/                   500 numbers a page, one number = #8888   ← Malay namespace (see 31 Dec)
+/4d/8888/  /4d/0000-0999/        old addresses, 301 to the group page
 /{lang}/magnum-4d-result/        operator hub
 /{lang}/magnum-4d-result/2025/   provider-year archive
 /{lang}/4d-statistics/ popular-4d-numbers/ check-4d-number/ special-draw/
@@ -412,7 +412,7 @@ line only count chosen providers. Home internals live inside `start(RAW)`, so Pl
   hreflang set. No redirects, no noindex. Shared code in `lib/canon.js`. Only those four exact paths run a function.
 - **Sitemaps:** main, info, results-YYYY, operators, dictionary-0..9, dreams. Dream lastmod = max(newest win,
   `dream_topics.CONTENT_DATE`); legal pages use their text date; index entries carry each file's newest lastmod.
-- Not done on purpose (user's rule): no deletion, redirects or noindex of number/date pages.
+- Not done on purpose (user's rule): no deletion, redirects or noindex of date pages. (The rule covered number pages too until 30 Dec 2026, when the owner asked to pack them; see 31 Dec.)
 - Source line (`verified()`) on date/number/statistics pages said results came "from the company's official site
   (check4d, loto4d)" — wrong: those are independent publishers. Now names the real split (official services for
   Magnum, Da Ma Cai, Super J3/J9; independent publishers for the rest), matching the data policy page.
@@ -561,3 +561,23 @@ Why: Search Console (27-28 Dec) had ~10,800 pages found but never visited and ne
 ### 30 Dec: "Next draw" moves on as soon as a draw is over
 - `renderUpd()` kept a draw as "next" for 30 minutes after its start, so once the result was in the line still named it (6:30pm at 6:45, also 3pm, 7pm and 9pm).
   Now a started draw is never "next": the line says "Draw in progress" while a result is missing, then names the following draw. The special draw line (`renderSpd()`) is unchanged.
+
+### 31 Dec: 10,000 number pages packed into 20
+Why (owner's ask, 30 Dec: "keep numbers pack into few pages", "lesser than 100", "objective is google can keep"): Search Console had ~10,800 pages found and never visited, mostly
+number pages. In three months they brought 16 clicks, none since 14 Nov, and Google kept 85 of them. A number page was mostly the same words as the next one.
+- **`tools/number_groups.py`** builds `/4d/` and 20 pages of `PER` = 500 numbers. Each row: meaning in 4 languages, times won, last win (linked to its date page). Above the list: a summary
+  in BM, English and Chinese, latest first prizes, most drawn, longest wait, repeat first prizes, all counted from the draws on every build. One set of pages for all languages.
+- **Address of a number:** `/4d/6500-6999/#6609`. Python: `site.num(n)` / `NG.path(n)`; home page script: `NH(n)` (`__NPER__` is filled in by `build.py`); redirects: `lib/numhref.js`,
+  whose `PER` must be changed by hand with the Python one. Never write `/4d/NNNN/` in a link: it works, but through a redirect. The Facebook button and the text on the share picture
+  keep the short form on purpose (Facebook may drop the part after `#`).
+- **A tap on a row** opens picture (240 px sheet), every win, Box, language links and share. The wins come from `/4dh/NN.json` (100 numbers a file, about 7 KB, noindex), so the page itself stays
+  under about 40 KB compressed.
+- **Old addresses:** `functions/4d/[n].js` answers 301 for `/4d/NNNN/` and the ten `/4d/k000-k999/` lists; `lib/oldlinks.js` sends `?n=` straight to the new place, so there is no chain.
+  `_redirects` can't hold 10,000 rules (limit 2,100). Keep the function for good: old links and Google's list still point at these addresses.
+- **Why 20:** on a slowed phone 10 and 20 pages start equally fast, but 10 pages weigh up to 71 KB compressed against 40 KB, with twice the elements. No `content-visibility` on the list: it saves
+  about 0.1 s in Chromium and has left blank areas in Safari here before (29 Dec).
+- Sitemaps `dictionary-0..9` are gone; `sitemap-numbers.xml` holds the hub's 20 pages and `/4d/`. `/4d/*` is cached for 10 minutes instead of a day, because the pages change with every draw.
+- The Malay number checker now opens the number in the app (`/ms/#6609`) like the other three languages.
+- **After every change here:** `python3 tools/check_numbers.py dist` (each number once, 190,000+ wins equal to the CSV, every link lands, no old address left).
+- **Undo:** revert this commit and push; the 10,000 pages come back at their old addresses. Browsers may remember a redirect for up to a day.
+- Malay, Chinese and Tamil wording: not yet read by a native speaker.
