@@ -2,9 +2,83 @@ name: check
 on:
   workflow_dispatch:
 jobs:
-  check:
+  live:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 12
     steps:
-      - name: Probe placeholder (rewrite freely)
-        run: echo "nothing to check"
+      - uses: actions/checkout@v4
+      - name: Live site over HTTP
+        run: |
+          cat > /tmp/l.py <<'P'
+          import csv,json,re,urllib.request as U,urllib.error as E,sys
+          from concurrent.futures import ThreadPoolExecutor as T
+          O="https://www.4dmalamini.com"; bad=0
+          class N(U.HTTPRedirectHandler):
+              def redirect_request(s,*a): return None
+          op=U.build_opener(N)
+          def g(u,h={}):
+              try: r=op.open(U.Request(u if u.startswith("http") else O+u,headers={"User-Agent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1",**h}),timeout=30)
+              except E.HTTPError as e: r=e
+              return r.status if hasattr(r,"status") else r.code,r.headers,r.read().decode("utf-8","replace")
+          def t(c,w):
+              global bad; bad+=not c; print("ok   " if c else "FAIL ",w)
+          place=lambda n:(lambda a:f"/4d/{a:04d}-{a+499:04d}/")(int(n)//500*500)
+          rows=list(csv.DictReader(open("malaysia_4d_draws_2021-2026.csv",encoding="utf-8-sig"))); last=max(r["date"] for r in rows); tn=[r for r in rows if r["date"]==last]
+          print("newest draw date",last,len(tn),"companies")
+          wins={}
+          for r in rows:
+              for k,v in r.items():
+                  if k in("first","second","third") or k.startswith(("special_","consolation_")):
+                      v=v.strip().zfill(4)
+                      if v.isdigit(): wins[v]=wins.get(v,0)+1
+          for p,l in(("/","en"),("/ms/","ms"),("/zh/","zh-Hans"),("/ta/","ta")):
+              s,h,b=g(p); old=re.findall(r'href="/4d/\d{4}/"',b); new=re.findall(r'href="(/4d/\d{4}-\d{4}/)#(\d{4})"',b)
+              t(s==200 and f'lang="{l}"' in b[:400] and not old and len(new)>100 and all(place(n)==a for a,n in new),f"home {p} {s}, {len(new)} number links right, {len(old)} old")
+              miss=[r["operator"]+" "+r["first"] for r in tn if r["first"].strip().zfill(4) not in b]; t(not miss,f"home {p} shows all {len(tn)} first prizes of {last} {miss}")
+          tot=0;badc=[]
+          for a in range(0,10000,500):
+              p=f"/4d/{a:04d}-{a+499:04d}/"; s,h,b=g(p); r=dict(re.findall(r'<li id="(\d{4})">.*?Menang (\d+)×',b)); tot+=len(r)
+              badc+=[n for n in r if int(r[n])!=wins.get(n,0)]
+              if s!=200 or f'<link rel="canonical" href="{O}{p}"' not in b or "noindex" in b[:3000]+str(h.get("x-robots-tag")): t(False,p+str(s))
+              if a==6500: print("     ",h.get("cache-control"),h.get("x-content-type-options"),h.get("content-type"))
+          t(tot==10000 and not badc,f"20 number pages, {tot} numbers, win counts equal to the records {badc[:3]}")
+          def red(n):
+              s,h,_=g(f"/4d/{n}/"); return s==301 and h.get("location")==O+place(n)+"#"+n or (n,s,h.get("location"))
+          with T(6) as x: R=list(x.map(red,[f"{i:04d}" for i in range(0,10000,33)]+["9999","6609","8888"]))
+          t(all(r is True for r in R),f"{len(R)} old number links, one step to the right place {[r for r in R if r is not True][:3]}")
+          for k in range(10): 
+              s,h,_=g(f"/4d/{k}000-{k}999/"); 
+              if not(s==301 and h.get("location")==f"{O}/4d/{k}000-{k}499/"): t(False,f"list {k} {s} {h.get('location')}")
+          for p in("/","/ms/","/zh/","/ta/"):
+              s,h,_=g(p+"?n=6609"); t(s==301 and h.get("location")==O+place("6609")+"#6609",f"old {p}?n=6609 -> {h.get('location')}")
+          s,h,_=g("/4d/0040/?utm_source=chatgpt.com"); t(h.get("location")==O+"/4d/0000-0499/?utm_source=chatgpt.com#0040","visit source kept "+str(h.get("location")))
+          s,h,_=g("/ms/?d="+last.replace("-","")); t(s==301 and h.get("location")==f"{O}/keputusan/{last}/","old date link "+str(h.get("location")))
+          s,_,b=g(f"/keputusan/{last}/"); t(s==200 and all(r["first"].strip().zfill(4) in b for r in tn),f"date page {last}, all first prizes")
+          s,h,b=g("/live.json"); L=json.loads(b); t(s==200,"live.json "+",".join(k+v.split("|")[-1][:8] for k,v in L.items() if k!="X"))
+          s,h,b=g("/4dh/66.json"); t(s==200 and len(json.loads(b)[9])//10==wins["6609"] and "noindex" in str(h.get("x-robots-tag")),"win list for 6609")
+          s,_,b=g("/sitemap.xml"); fs=re.findall(r"<loc>(.*?)</loc>",b); n=0;o=0
+          for f in fs: _,_,x=g(f); n+=x.count("<url>"); o+=len(re.findall(r"/4d/(\d{4}|\d000-\d999)/<",x))
+          t(n and not o and any("numbers" in f for f in fs) and not any("dictionary" in f for f in fs),f"sitemap: {len(fs)} files, {n} addresses, {o} old")
+          for p in("/4d/","/check-4d-number/","/ms/check-4d-number/","/magnum-4d-result/","/4d-statistics/","/popular-4d-numbers/","/dream/","/ms/mimpi/","/robots.txt"):
+              s,_,b=g(p); t(s==200 and not re.search(r'href="/4d/\d{4}/"',b),f"{p} {s}")
+          t(g("/4d/12345/")[0]==404,"a wrong number address gives not found")
+          print("BAD",bad); sys.exit(bad>0)
+          P
+          python3 /tmp/l.py
+      - name: Live site in the Safari engine
+        if: always()
+        run: |
+          mkdir /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1 >/dev/null 2>&1 && npx playwright install --with-deps webkit >/dev/null 2>&1
+          cat > t.mjs <<'J'
+          import {webkit,devices} from "playwright"; const O="https://www.4dmalamini.com";
+          const b=await webkit.launch(),c=await b.newContext({...devices["iPhone 14"]}),g=await c.newPage();const er=[];g.on("pageerror",e=>er.push(e.message));
+          await c.route("**/*",r=>r.request().url().startsWith(O)||r.request().url().startsWith("data:")?r.continue():r.abort());
+          const on=()=>g.evaluate(()=>{const e=document.querySelector(".ng li.on");return e&&{n:e.id,top:Math.round(e.getBoundingClientRect().top),rows:e.querySelectorAll("tbody tr").length}});
+          for(const n of ["6609","0000","9999"]){await g.goto(O+"/4d/"+n+"/");await g.waitForTimeout(1500);console.log("old link",n,g.url(),JSON.stringify(await on()))}
+          await g.fill(".nf input","1314");await g.tap(".nf button");await g.waitForTimeout(2000);console.log("search",g.url(),JSON.stringify(await on()));
+          await g.locator('[id="1320"] p').first().tap();await g.waitForTimeout(1000);console.log("tap",g.url(),JSON.stringify(await on()));
+          for(const p of ["/","/ms/","/zh/","/ta/"]){await g.goto(O+p+"check-4d-number/");await g.fill("#cn","6609");await g.tap("#cf button");await g.waitForTimeout(2500);console.log("checker",g.url(),await g.evaluate(()=>document.body.innerText.includes("6609")));
+            await g.goto(O+p);await g.waitForTimeout(2000);await g.locator(".slip a[href]").first().tap();await g.waitForTimeout(1200);console.log("home tap",g.url())}
+          console.log("script errors",er);await b.close()
+          J
+          node t.mjs
