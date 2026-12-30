@@ -2,7 +2,9 @@
 Edit the text here; build.py drops it into <!--SEO--> on each home page."""
 import html as H
 import json
+import re
 
+import number_groups as NG
 import special_pages as SPN
 
 META = {
@@ -35,7 +37,7 @@ COPY = {
  "fh": "Frequently asked questions",
  "faq": [
   ("What time are the 4D results out tonight?", "Magnum, Sports Toto, Da Ma Cai, Cash Sweep, Sabah 88 and Sandakan draw at 7pm on Wednesday, Saturday and Sunday, plus announced special draws (usually a Tuesday). Singapore 4D draws at 6:30pm on the same days. GD Lotto and 9 Lotto draw every day at 7pm, Super J3 at 3pm and Super J9 at 9pm. This page updates live as each number is drawn."),
-  ("How do I check if my 4D number won?", 'Type your 4-digit number in <a href="?tab=check">Check number</a>. You will see every win across all operators in the last five years, with the date and prize. Each number also has its own page, for example <a href="4d/0000/">4D 0000</a>.'),
+  ("How do I check if my 4D number won?", 'Type your 4-digit number in <a href="?tab=check">Check number</a>. You will see every win across all operators in the last five years, with the date and prize. The dictionary keeps every number\'s record too, for example <a href="4d/0000/">4D 0000</a>.'),
   ("Why are special and consolation numbers sorted?", "Sorting them from small to big lets you scan for your number in seconds instead of reading every box. The 1st, 2nd and 3rd prizes stay in prize order."),
   ("What is the 4D dictionary (万字图)?", 'It is the traditional picture book that links each number from 0000 to 9999 to a meaning or object, used to turn dreams and events into numbers. Search it in any of the four languages in the <a href="?tab=dict">dictionary tab</a>.'),
   ("Are these the official results?", "No. 4D Malam Ini is an unofficial reference compiled from public results. Always confirm with the operator before claiming a prize. For non-Muslims aged 21 and above only. Please play responsibly."),
@@ -51,7 +53,7 @@ COPY = {
  "fh": "Soalan lazim",
  "faq": [
   ("Pukul berapa keputusan 4D keluar malam ini?", "Magnum, Sports Toto, Da Ma Cai, Cash Sweep, Sabah 88 dan Sandakan membuat cabutan jam 7 malam pada hari Rabu, Sabtu dan Ahad, serta cabutan khas (biasanya hari Selasa). Singapore 4D jam 6:30 petang pada hari yang sama. GD Lotto dan 9 Lotto setiap hari jam 7 malam, Super J3 jam 3 petang dan Super J9 jam 9 malam. Halaman ini dikemas kini secara langsung."),
-  ("Bagaimana nak semak nombor 4D saya menang atau tidak?", 'Taip nombor 4 digit anda di <a href="?tab=check">Semak nombor</a>. Anda akan nampak semua kemenangan bagi semua syarikat dalam lima tahun lepas, berserta tarikh dan hadiah. Setiap nombor juga ada halaman sendiri, contohnya <a href="4d/0000/">4D 0000</a>.'),
+  ("Bagaimana nak semak nombor 4D saya menang atau tidak?", 'Taip nombor 4 digit anda di <a href="?tab=check">Semak nombor</a>. Anda akan nampak semua kemenangan bagi semua syarikat dalam lima tahun lepas, berserta tarikh dan hadiah. Kamus 4D juga menyimpan rekod setiap nombor, contohnya <a href="4d/0000/">4D 0000</a>.'),
   ("Kenapa nombor istimewa (special) dan saguhati (consolation) disusun?", "Susunan dari kecil ke besar membolehkan anda mencari nombor dalam beberapa saat. Hadiah pertama, kedua dan ketiga kekal mengikut susunan hadiah."),
   ("Apa itu kamus 4D (万字图)?", 'Buku gambar tradisional yang mengaitkan setiap nombor dari 0000 hingga 9999 dengan maksud atau objek, digunakan untuk menukar mimpi dan kejadian kepada nombor. Cari dalam mana-mana empat bahasa di <a href="?tab=dict">tab kamus</a>.'),
   ("Adakah ini keputusan rasmi?", "Tidak. 4D Malam Ini ialah rujukan tidak rasmi yang dikumpul daripada keputusan awam. Sentiasa sahkan dengan syarikat sebelum menuntut hadiah. Hanya untuk bukan Islam berumur 21 tahun ke atas. Main secara bertanggungjawab."),
@@ -67,7 +69,7 @@ COPY = {
  "fh": "常见问题",
  "faq": [
   ("今晚万字成绩几点出？", "万能、多多、大马彩、砂拉越大万、沙巴88和山打根逢星期三、六、日晚上7点开彩，另有特别开彩日（通常是星期二）。新加坡万字同日傍晚6点30分开彩。豪龙与 9 Lotto 每天晚上7点，Super J3 下午3点，Super J9 晚上9点。本页随开彩即时更新。"),
-  ("怎样查我的万字号码有没有中？", '在<a href="?tab=check">查号码</a>输入4位数号码，即可看到过去5年所有公司的中奖记录、日期和奖项。每个号码也有独立页面，例如 <a href="4d/0000/">万字 0000</a>。'),
+  ("怎样查我的万字号码有没有中？", '在<a href="?tab=check">查号码</a>输入4位数号码，即可看到过去5年所有公司的中奖记录、日期和奖项。万字图也列出每个号码的记录，例如 <a href="4d/0000/">万字 0000</a>。'),
   ("为什么特别奖和安慰奖要排序？", "由小到大排列，几秒内就能找到号码，不用逐格看。头奖、二奖、三奖仍按奖项顺序显示。"),
   ("什么是万字图？", '万字图是传统的号码图册，把0000到9999每个号码对应到一个含义或物件，常用来把梦境和生活事件转成号码。可在<a href="?tab=dict">万字图页面</a>用四种语言搜索。'),
   ("这是官方成绩吗？", "不是。4D Malam Ini 是根据公开成绩整理的非官方参考，领奖前请向相关公司核实。仅限21岁或以上非穆斯林，请理性投注。"),
@@ -83,7 +85,7 @@ COPY = {
  "fh": "அடிக்கடி கேட்கப்படும் கேள்விகள்",
  "faq": [
   ("இன்றிரவு 4D முடிவுகள் எத்தனை மணிக்கு வரும்?", "Magnum, Sports Toto, Da Ma Cai ஆகியவை புதன், சனி, ஞாயிறு இரவு 7 மணிக்கும், நிறுவனங்கள் அறிவிக்கும் சிறப்பு நாட்களிலும் குலுக்கல் நடத்துகின்றன. GD Lotto, 9 Lotto தினமும் இரவில் குலுக்கல் நடத்துகின்றன. முடிவுகள் வரும்போதே இந்தப் பக்கம் புதுப்பிக்கப்படும்; பொதுவாக 8 மணிக்குள் முழுமையாகும்."),
-  ("என் 4D எண் வென்றதா என்று எப்படிச் சரிபார்ப்பது?", '<a href="?tab=check">எண் சரிபார்ப்பு</a> பகுதியில் உங்கள் 4 இலக்க எண்ணைத் தட்டச்சு செய்யுங்கள். கடந்த ஐந்து ஆண்டுகளில் எல்லா நிறுவனங்களிலும் பெற்ற வெற்றிகள், தேதி மற்றும் பரிசுடன் காட்டப்படும். ஒவ்வொரு எண்ணுக்கும் தனிப் பக்கம் உண்டு, எ.கா. <a href="4d/0000/">4D 0000</a>.'),
+  ("என் 4D எண் வென்றதா என்று எப்படிச் சரிபார்ப்பது?", '<a href="?tab=check">எண் சரிபார்ப்பு</a> பகுதியில் உங்கள் 4 இலக்க எண்ணைத் தட்டச்சு செய்யுங்கள். கடந்த ஐந்து ஆண்டுகளில் எல்லா நிறுவனங்களிலும் பெற்ற வெற்றிகள், தேதி மற்றும் பரிசுடன் காட்டப்படும். 4D அகராதியிலும் ஒவ்வொரு எண்ணின் பதிவும் உண்டு, எ.கா. <a href="4d/0000/">4D 0000</a>.'),
   ("சிறப்பு, ஆறுதல் பரிசு எண்கள் ஏன் வரிசைப்படுத்தப்பட்டுள்ளன?", "சிறியதிலிருந்து பெரியது வரை வரிசைப்படுத்துவதால் உங்கள் எண்ணைச் சில நொடிகளில் கண்டுபிடிக்கலாம். முதல், இரண்டாம், மூன்றாம் பரிசுகள் பரிசு வரிசையிலேயே இருக்கும்."),
   ("4D அகராதி (万字图) என்றால் என்ன?", '0000 முதல் 9999 வரை ஒவ்வொரு எண்ணையும் ஒரு பொருள் அல்லது அர்த்தத்துடன் இணைக்கும் பாரம்பரிய படப் புத்தகம்; கனவுகளையும் நிகழ்வுகளையும் எண்களாக மாற்றப் பயன்படுகிறது. <a href="?tab=dict">அகராதி பகுதியில்</a> நான்கு மொழிகளிலும் தேடலாம்.'),
   ("இவை அதிகாரப்பூர்வ முடிவுகளா?", "இல்லை. 4D Malam Ini பொது முடிவுகளிலிருந்து தொகுக்கப்பட்ட அதிகாரப்பூர்வமற்ற குறிப்பு. பரிசு கோருவதற்கு முன் நிறுவனத்திடம் உறுதிப்படுத்துங்கள். 21 வயதுக்கு மேற்பட்ட முஸ்லிம் அல்லாதவர்களுக்கு மட்டும்; பொறுப்புடன் விளையாடுங்கள்."),
@@ -152,7 +154,8 @@ def block(lang: str) -> str:
     # Link the number checker to its own indexable page (/check-4d-number/), not the app view "?tab=check",
     # which only canonicalises back to the home page and gives Google nothing to rank.
     chk = ("" if lang == "en" else lang + "/") + "check-4d-number/"
-    fix = lambda s: s.replace('href="?tab=check"', f'href="{chk}"')
+    # "4d/NNNN/" in the text above is shorthand for the number's place on its group page (number_groups.py)
+    fix = lambda s: re.sub(r'href="4d/(\d{4})/"', lambda m: f'href="{NG.path(m[1])}"', s.replace('href="?tab=check"', f'href="{chk}"'))
     faq = "".join(f'<details><summary>{H.escape(q)}</summary><p>{fix(a)}</p></details>' for q, a in c["faq"])
     c = {**c, "p": [fix(p) for p in c["p"]]}
     return (f'<section class="seo" data-l="{lang}" aria-labelledby="seo-h"><h2 id="seo-h">{H.escape(c["h"])}</h2>'

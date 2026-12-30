@@ -1,4 +1,4 @@
-"""Static, crawlable pages for 4D Malam Ini: one page per 4D number (10,000) and per draw date,
+"""Static, crawlable pages for 4D Malam Ini: one page per draw date, the 4D number group pages (number_groups.py),
 hub pages linking to them, language versions of the home page, sitemap.xml, robots.txt and 404.html.
 Called from build.py. Pure standard library."""
 import datetime as dt
@@ -7,6 +7,8 @@ import json
 import re
 from collections import defaultdict
 from pathlib import Path
+
+import number_groups as NG
 
 OPS = [("M", "Magnum 4D", "万能", "#E9C46B"), ("D", "Da Ma Cai", "大马彩", "#4C8DFF"), ("T", "Sports Toto", "多多", "#FF5A5F"), ("G", "GD Lotto", "豪龙", "#F27BA5"), ("N", "9 Lotto", "9 Lotto", "#2EC4B6"), ("S", "Singapore 4D", "新加坡万字", "#38BDF8"), ("C", "Cash Sweep", "砂拉越大万", "#4ADE80"), ("B", "Sabah 88", "沙巴88", "#E5484D"), ("H", "Sandakan 4D", "山打根", "#FACC15"), ("J", "Super J3 3pm", "J3 下午3点", "#A78BFA"), ("K", "Super J9 9pm", "J9 晚上9点", "#FB923C")]
 PRIZE = {1: ("Hadiah Pertama", "1st Prize", "头奖"), 2: ("Hadiah Kedua", "2nd Prize", "二奖"), 3: ("Hadiah Ketiga", "3rd Prize", "三奖"),
@@ -208,6 +210,10 @@ class Site:
         return '<nav class="bnav" aria-label="Main"><div class="bw">' + "".join(
             f'<a href="{h}"' + (' aria-current="page"' if i == cur else "") + f'>{BN_ICONS[i]}<span>{esc(lab[i])}</span></a>' for i, h in enumerate(hrefs)) + "</div></nav>" + LIVEJS
 
+    def num(self, n: str) -> str:
+        """Address of one 4D number: its place on a group page (number_groups.py)."""
+        return self.u(NG.path(n))
+
     def crumbs(self, items: list) -> tuple[str, dict]:
         html = " › ".join(f'<a href="{self.u(p)}">{esc(n)}</a>' if p is not None else esc(n) for n, p in items)
         ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
@@ -225,7 +231,7 @@ class Site:
         (self.out / self.css).write_text(CSS)
         last = self.dates[-1]
         self.result_pages()
-        self.number_pages(last)
+        NG.build(self, last)
         self.policy_page(last)
         self.hubs(last)
         self.not_found()
@@ -258,12 +264,12 @@ class Site:
                     continue
                 _, no, n = r
                 titles.append(name)
-                a = lambda x: f'<a href="{self.u(f"4d/{x}/")}">{x}</a>' if x.isdigit() else '<a>----</a>'
+                a = lambda x: f'<a href="{self.num(x)}">{x}</a>' if x.isdigit() else '<a>----</a>'
                 hb = HC.get(k, col)
                 logo = "n-s" if k == "N" else k.lower() + ("-n" if k in "DT" else "")
                 six = (f'<div class="j6"><small>6D JACKPOT</small><b>{"".join(x[2:] for x in n[:3])}</b></div>' if k in "JK" else "")
                 zhs = f" {zh}" if zh and zh != name and not zh.startswith("J") else ""
-                t3h = "".join(f'<a href="{self.u(f"4d/{x}/")}"><small>{lab}</small><b>{x}</b></a>' for lab, x in zip(("1st 首奖", "2nd 二奖", "3rd 三奖"), n[:3]))
+                t3h = "".join(f'<a href="{self.num(x)}"><small>{lab}</small><b>{x}</b></a>' for lab, x in zip(("1st 首奖", "2nd 二奖", "3rd 三奖"), n[:3]))
                 body_ops.append(f'<section class="sl" id="r-{k}" style="--ac:{col}"><div class="hd"><img src="{self.u(f"img/op/sm/{logo}.webp")}" alt="" width="36" height="36" loading="lazy">'
                                 f'<div><h2>{name}<i>{zhs.strip()}</i></h2><small>{self.date_sh(d)}{SESS.get(k, f" · Cabutan {esc(no)}" if no else "")}</small></div><a href="{self.u(OPSLUG[k] + "/")}">Semua ›</a></div>'
                                 f'<div class="t3">{t3h}</div>'
@@ -316,119 +322,6 @@ class Site:
         return ('<p class="alng">' + " · ".join(f'<a rel="nofollow" href="/{p}#{q}" hreflang="{h}" lang="{h}">{t}</a>'
                 for p, h, t in (("", "en", "English"), ("zh/", "zh-Hans", "中文"), ("ta/", "ta", "தமிழ்"))) + "</p>")
 
-    def number_pages(self, last: str) -> None:
-        lo, hi = d8(self.dates[0]), d8(self.dates[-1])
-        span = f"{BULAN[lo.month - 1][:3]} {lo.year} – {BULAN[hi.month - 1][:3]} {hi.year}"
-        for i in range(10000):
-            n = f"{i:04d}"
-            e = self.dict.get(n, {"zh": "", "en": "", "ms": "", "ta": "", "img": ""})
-            hits = sorted(self.hits.get(n, []), reverse=True)
-            r = f"{i // 1000}000-{i // 1000}999"
-            nav, ld = self.crumbs([("4D Malam Ini", ""), ("Kamus 4D", "4d/"), (r.replace("-", "–"), f"4d/{r}/"), (n, None)])
-            name = " · ".join(x for x in (e["zh"], e["en"]) if x)
-            pic = pre = ""
-            if e["img"]:
-                # The picture is the LCP element, but a background in a style attribute is invisible to the
-                # preload scanner: preload it so it downloads with the HTML instead of after layout.
-                pre = f'<link rel="preload" as="image" href="{self.u(f"img/d2/400/{int(n) // 25:03d}.avif")}" type="image/avif" fetchpriority="high">'
-                alt = esc(f"4D {n} {e['zh']} {e['en']}".strip())
-                o = int(n); c = o % 25
-                pic = (f'<span class="pic"><i class="sp" role="img" aria-label="{alt}" style="background-image:url({self.u(f"img/d2/400/{o // 25:03d}.avif")});'
-                       f'background-position:{c % 5 * 25}% {c // 5 * 25}%"></i></span>')
-            dl = "".join(f"<dt>{lab}</dt><dd{att}>{esc(e[k]) or '—'}</dd>" for k, lab, att in
-                         (("zh", "中文", ' lang="zh-Hans"'), ("en", "English", ' lang="en"'), ("ms", "Bahasa Melayu", ""), ("ta", "தமிழ்", ' lang="ta"')))
-            cnt = defaultdict(int)
-            for h in hits:
-                cnt["top" if h[3] <= 3 else ("sp" if h[3] == 4 else "co")] += 1
-            opn = {k: nm for k, nm, _, _ in OPS}
-            opc = {k: c for k, _, _, c in OPS}
-            opa = lambda k: f'<a href="{self.u(OPSLUG[k] + "/")}">{opn[k]}</a>'
-            rows = "".join(f'<tr><td><a href="{self.u(f"keputusan/{d8(d).isoformat()}/")}">{self.date_ms(d)}</a></td><td>{opa(k)}</td><td>{PRIZE[t][0]} · {PRIZE[t][1]}</td></tr>' for d, k, no, t in hits)
-            hist = (f'<div class="sum"><div><b>{len(hits)}</b><span>Jumlah menang</span></div><div><b>{cnt["top"]}</b><span>Hadiah 1–3</span></div>'
-                    f'<div><b>{cnt["sp"]}</b><span>Istimewa</span></div><div><b>{cnt["co"]}</b><span>Saguhati</span></div></div>'
-                    + (f'<div class="card" style="padding:4px 12px"><table><thead><tr><th>Tarikh</th><th>Syarikat</th><th>Hadiah</th></tr></thead><tbody>{rows}</tbody></table></div>'
-                       if hits else f'<p>{n} tidak menang dalam mana-mana syarikat sejak {span}.</p>'))
-            perms = sorted({"".join(p) for p in _perms(n)} - {n})
-            pc = {p: len(self.hits.get(p, [])) for p in perms}
-            box = "".join(f'<a class="mono{" hot" if pc[p] else ""}" href="{self.u(f"4d/{p}/")}">{p}<small>{pc[p]}×</small></a>' for p in perms)
-            fam = len(hits) + sum(pc.values())
-            exp = self.ndraws * 23 / 10000
-            # key facts
-            if hits:
-                h0 = hits[0]
-                kf = (f'<div class="kf"><div class="wd"><small>Menang terakhir · Last won</small><b><a href="{self.u(f"keputusan/{d8(h0[0]).isoformat()}/")}">{self.date_ms(h0[0])}</a> · {opa(h0[1])} · {PRIZE[h0[3]][0]}</b></div>'
-                      f'<div><small>Jumlah menang · Times won</small><b>{len(hits)}× <span style="font-size:12px;color:#9FB0D3">(purata ≈ {exp:.0f})</span></b></div>'
-                      f'<div><small>Kali pertama · First win</small><b><a href="{self.u(f"keputusan/{d8(hits[-1][0]).isoformat()}/")}">{d8(hits[-1][0]).day} {BULAN[d8(hits[-1][0]).month - 1][:3]} {d8(hits[-1][0]).year}</a></b></div>'
-                      f'<div class="wd"><small>Keluarga Box {n} (semua susunan) · Box family</small><b>{fam}× dalam {len(perms) + 1} susunan</b></div></div>')
-            else:
-                kf = (f'<div class="kf"><div class="wd"><small>Menang terakhir · Last won</small><b>Belum menang sejak {span}</b></div>'
-                      f'<div><small>Jumlah menang · Times won</small><b>0× <span style="font-size:12px;color:#9FB0D3">(purata ≈ {exp:.0f})</span></b></div>'
-                      f'<div><small>Keluarga Box · Box family</small><b>{fam}×</b></div></div>')
-            # frequency charts
-            yrs = defaultdict(int)
-            for h in hits:
-                yrs[h[0][:4]] += 1
-            ylist = [str(y) for y in range(int(self.dates[0][:4]), int(self.dates[-1][:4]) + 1)]
-            ym = max([yrs[y] for y in ylist] + [1])
-            ybars = "".join(f'<div class="{"" if yrs[y] else "z"}"><span>{y}</span><i style="width:{max(2, yrs[y] / ym * 100):.0f}%"></i><b>{yrs[y]}</b></div>' for y in ylist)
-            oc = defaultdict(int)
-            for h in hits:
-                oc[h[1]] += 1
-            om = max(list(oc.values()) + [1])
-            obars = "".join(f'<a href="{self.u(OPSLUG[k] + "/")}" style="--c:{opc[k]}"><span>{opn[k]}</span><i style="width:{oc[k] / om * 100:.0f}%"></i><b>{oc[k]}</b></a>' for k in sorted(oc, key=lambda k: -oc[k]))
-            freq = (f'<h2>Kekerapan {n} · Frequency</h2><div class="card"><b style="font-size:13px;color:#9FB0D3">Ikut tahun · By year</b><div class="bars">{ybars}</div>'
-                    + (f'<b style="font-size:13px;color:#9FB0D3;display:block;margin-top:12px">Ikut syarikat · By company</b><div class="bars">{obars}</div>' if obars else "")
-                    + f'<p style="font-size:12.5px;color:#9FB0D3;margin:10px 0 0">Setiap nombor dijangka keluar sekitar {exp:.0f} kali dalam {self.ndraws:,} cabutan ({span}). Keputusan lepas tidak meramal cabutan akan datang.</p></div>')
-            prev, nxt = f"{(i - 1) % 10000:04d}", f"{(i + 1) % 10000:04d}"
-            pn = (f'<div class="pn"><a data-l="‹ {prev}" href="{self.u(f"4d/{prev}/")}">{esc(self.dict.get(prev, {}).get("zh", "")) or prev}</a>'
-                  f'<a data-l="{nxt} ›" href="{self.u(f"4d/{nxt}/")}">{esc(self.dict.get(nxt, {}).get("zh", "")) or nxt}</a></div>')
-            lastwin = f"Terakhir: {d8(hits[0][0]).day} {BULAN[d8(hits[0][0]).month - 1][:3]} {d8(hits[0][0]).year}, {opn[hits[0][1]]}." if hits else "Belum menang dalam 5 tahun ini."
-            mn = " ".join(x for x in (e["en"], e["zh"]) if x)
-            title = f"4D {n} Meaning: {mn} · Maksud & Sejarah | 4D Malam Ini" if mn else f"4D {n} Meaning · Maksud & Sejarah Menang | 4D Malam Ini"
-            if len(title) > 68:
-                title = f"4D {n} Meaning: {mn} | 4D Malam Ini"
-            if len(title) > 68:
-                m_ = (e["en"] or e["zh"] or e["ms"])
-                m_ = m_ if len(m_) <= 30 else m_[:29].rstrip() + "…"
-                title = f"4D {n} Meaning: {m_} | 4D Malam Ini"
-            mean = ", ".join(x for x in (e["ms"], e["zh"]) if x)
-            mean = ", ".join(x for x in (e["en"], e["zh"], e["ms"]) if x)
-            desc = (f"4D {n} meaning / maksud" + (f": {mean}." if mean else ".") + f" Menang {len(hits)} kali sejak {span}. {lastwin} Sejarah penuh dan 万字图.")
-            if len(desc) > 158:
-                m1 = e["en"] or e["zh"] or e["ms"]
-                desc = f"4D {n} meaning: {m1}. Menang {len(hits)} kali sejak {span}. {lastwin}"
-            if len(desc) > 158:
-                desc = f"4D {n} meaning: {m1}. Menang {len(hits)} kali sejak {span}."
-            from urllib.parse import quote
-            su = self.site + f"4d/{n}/"
-            stx = f"4D {n} = " + " ".join(x for x in (e["zh"], e["en"]) if x) + ". Pernah menang? Semak di sini:"
-            share = (f'<div class="shr"><button type="button" class="sb" data-u="{su}" data-t="{esc(stx)}">Kongsi · Share</button>'
-                     f'<a class="wa" href="https://api.whatsapp.com/send?text={quote(stx + " " + su)}" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.2A9.8 9.8 0 0 0 3.6 17l-1.4 4.8 5-1.3A9.8 9.8 0 1 0 12 2.2z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M8.4 7.4c.3-.6.6-.6 1-.6h.6c.2 0 .4.1.5.4l.8 1.9c.1.3 0 .5-.1.7l-.6.7c-.1.2-.1.4 0 .6.5 1 1.6 2.1 2.6 2.6.2.1.4.1.6 0l.7-.6c.2-.2.4-.2.7-.1l1.9.8c.3.1.4.3.4.5v.6c0 .3 0 .7-.6 1-.6.4-1.6.6-2.5.3-3-1-5.4-3.4-6.4-6.4-.3-.9-.1-1.9.4-2.4z" fill="currentColor"/></svg></a>'
-                     f'<button type="button" class="wc" aria-label="WeChat" title="WeChat"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M9.2 4C5.2 4 2 6.7 2 10c0 1.9 1 3.6 2.7 4.7L4 17l2.6-1.3c.8.2 1.7.4 2.6.4h.5a5.6 5.6 0 0 1-.2-1.5c0-3.3 3.1-6 7-6h.4C16.2 6 13 4 9.2 4zm-2.5 3.3a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zm5 0a.9.9 0 1 1 0 1.8.9.9 0 0 1 0-1.8zM16.5 10c-3.3 0-6 2.2-6 5s2.7 5 6 5c.7 0 1.4-.1 2-.3l2.1 1.3-.6-2c1.2-.9 2-2.2 2-3.6 0-2.8-2.5-5.4-5.5-5.4zm-2 2.6a.75.75 0 1 1 0 1.5.75.75 0 0 1 0-1.5zm4 0a.75.75 0 1 1 0 1.5.75.75 0 0 1 0-1.5z"/></svg></button>'
-                     f'<a class="fb" href="https://www.facebook.com/sharer/sharer.php?u={quote(su)}" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M13.6 21.5v-8h2.7l.4-3.2h-3.1V8.3c0-.9.3-1.5 1.6-1.5h1.7V4a22 22 0 0 0-2.5-.1c-2.4 0-4.1 1.5-4.1 4.2v2.3H7.6v3.2h2.7v8z"/></svg></a></div>'
-                     '<script>document.querySelector(".shr .sb").onclick=function(){var b=this,d={title:document.title,text:b.dataset.t,url:b.dataset.u};'
-                     'if(navigator.share)navigator.share(d).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(d.text+" "+d.url).then(function(){b.textContent="Pautan disalin · Copied"})};'
-                     'document.querySelector(".shr .wc").onclick=function(){var s=document.querySelector(".shr .sb"),x=s.dataset.t+" "+s.dataset.u;'
-                     'function ok(){s.textContent="Disalin · 已复制 · buka WeChat";if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent))setTimeout(function(){location.href="weixin://"},900)}'
-                     'if(navigator.clipboard)navigator.clipboard.writeText(x).then(ok,function(){prompt("WeChat",x)});else prompt("WeChat",x)}</script>')
-            body = (f"{nav}<h1><span class=\"mono\">{n}</span> {esc(e['zh'])}<small>4D {n} meaning: {esc(e['en'])}{' · maksud: ' + esc(e['ms']) if e['ms'] else ''}</small></h1>{pic}"
-                    f'<div class="card"><dl>{dl}</dl></div>'
-                    f'<a class="btn" rel="nofollow" href="/ms/#{n}">Semak {n} dalam semua syarikat</a>{self.app_langs(n)}{share}'
-                    f"{kf}{freq}<h2>Sejarah menang {n} ({span})</h2>{hist}"
-                    + (f"<h2>Susunan digit sama (Box) · {len(perms)}</h2><div class=\"chips\">{box}</div>" if perms else "") + __import__("dream_pages").number_links(self, n) + pn
-                    + f'<p class="note">Sumber: keputusan rasmi syarikat, disemak semula. <a href="{self.u("data-policy/")}">Dasar data · Data policy</a></p>')
-            lastmod = d8(hits[0][0]).isoformat() if hits else None
-            ld_n = {"@context": "https://schema.org", "@type": "Dataset", "license": "https://creativecommons.org/licenses/by/4.0/", "name": f"4D {n} — sejarah menang", "inLanguage": "ms",
-                    "description": f"Setiap kali nombor 4D {n} menang di Malaysia sejak {span}: {len(hits)} kali.",
-                    "url": self.site + f"4d/{n}/", "isAccessibleForFree": True, "license": self.site + "data-policy/",
-                    "dateModified": d8(last).isoformat(), "temporalCoverage": f"{d8(self.dates[0]).isoformat()}/{d8(last).isoformat()}",
-                    "creator": {"@type": "Organization", "name": "4D Malam Ini", "url": self.site},
-                    "variableMeasured": [{"@type": "PropertyValue", "name": "Jumlah menang", "value": len(hits)},
-                                         {"@type": "PropertyValue", "name": "Menang terakhir", "value": d8(hits[0][0]).isoformat()}] if hits else
-                                        [{"@type": "PropertyValue", "name": "Jumlah menang", "value": 0}]}
-            body += self.verified(self.date_sh(last), "Statistik dikemas kini selepas cabutan")
-            self.page(f"4d/{n}/", title, desc, body, "ms", [ld, ld_n], lastmod, head=pre)
-
     def policy_page(self, last: str) -> None:
         upd = d8(last)
         nav, ld = self.crumbs([("4D Malam Ini", ""), ("Info", "info/"), ("Data policy", None)])
@@ -456,23 +349,6 @@ class Site:
 
     def hubs(self, last: str) -> None:
         lastiso = d8(last).isoformat()
-        # dictionary hub + range pages
-        ranges = []
-        for k in range(10):
-            r = f"{k}000-{k}999"
-            items = "".join(f'<li><a href="{self.u(f"4d/{i:04d}/")}"><span class="mono">{i:04d}</span>{esc(self.dict.get(f"{i:04d}", {}).get("zh", ""))} '
-                            f'<span style="color:#A9B4CC">{esc(self.dict.get(f"{i:04d}", {}).get("en", ""))}</span></a></li>' for i in range(k * 1000, k * 1000 + 1000))
-            nav, ld = self.crumbs([("4D Malam Ini", ""), ("Kamus 4D", "4d/"), (r.replace("-", "–"), None)])
-            self.page(f"4d/{r}/", f"Kamus 4D 万字图 {r.replace('-', '–')} — maksud nombor | 4D Malam Ini",
-                      f"Senarai 1,000 nombor 4D {r.replace('-', '–')} dalam 万字图 dengan maksud dalam Bahasa Melayu, English, 中文 dan தமிழ்.",
-                      f"{nav}<h1>Kamus 4D 万字图 {r.replace('-', '–')}<small>4D dictionary · 万字图 · 4D அகராதி</small></h1><ul class=\"list\">{items}</ul>", "ms", [ld], lastiso)
-            ranges.append(f'<a href="{self.u(f"4d/{r}/")}" class="mono">{r.replace("-", "–")}</a>')
-        nav, ld = self.crumbs([("4D Malam Ini", ""), ("Kamus 4D", None)])
-        self.page("4d/", "Kamus 4D 万字图 0000–9999 — cari maksud nombor & mimpi | 4D Malam Ini",
-                  "Kamus 4D 万字图 lengkap 0000–9999 dengan gambar dan maksud dalam Bahasa Melayu, English, 中文 dan தமிழ். Cari nombor untuk mimpi anda.",
-                  f'{nav}<h1>Kamus 4D 万字图 0000–9999<small>4D dictionary · 万字图 · 4D அகராதி</small></h1>'
-                  f'<p>10,000 nombor dengan gambar dan maksud dalam empat bahasa. Pilih julat, atau <a href="{self.u("?tab=dict")}">cari dengan perkataan</a>.</p>'
-                  f'<div class="chips">{"".join(ranges)}</div>', "ms", [ld], lastiso)
         self.archive(last)
 
     def archive(self, last: str) -> None:
@@ -616,7 +492,7 @@ class Site:
 
     def sitemap(self, home_alternates: list) -> None:
         """A sitemap index split by content category, so Search Console reports indexing per group: core pages,
-        reference pages, results by year, company pages, numbers by thousand, dream pages. lastmod follows the data
+        reference pages, results by year, company pages, number group pages, dream pages. lastmod follows the data
         or text a page shows (a draw, a win, a text change), never the build date, so it only moves when the
         page really changed; each index entry carries its file's newest lastmod."""
         import re as _re
@@ -625,7 +501,7 @@ class Site:
         INFO = ("info/", "guide/", "about/", "privacy/", "terms/", "contact/", "data-policy/", "sitemap/")
         years = sorted({d[:4] for d in self.dates}, reverse=True)
         groups = {"main": [], "info": [], **{f"results-{y}": [] for y in years}, "operators": [],
-                  **{f"dictionary-{k}": [] for k in range(10)}, "dreams": []}
+                  "numbers": [], "dreams": []}
         newest = {}
         for hl, href in home_alternates:
             if hl != "x-default":
@@ -634,10 +510,9 @@ class Site:
         for loc, lm in self.urls:
             path = loc[len(self.site):]
             tail = _re.sub(r"^(ms|zh|ta)/", "", path)
-            dm = _re.match(r"4d/(\d)\d{3}(?:-\d{4})?/$", tail)
             ym = _re.match(r"keputusan/(\d{4})[-/]", tail)
-            if dm:
-                g = f"dictionary-{dm.group(1)}"
+            if tail.startswith("4d/"):
+                g = "numbers"
             elif tail.startswith(("dream/", "mimpi/")):
                 g = "dreams"
             elif ym and f"results-{ym.group(1)}" in groups:
@@ -673,12 +548,3 @@ class Site:
         (self.out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {self.site}sitemap.xml\n")
         self.sitemap_groups = names
         return total
-
-
-def _perms(n: str):
-    if len(n) <= 1:
-        yield n
-        return
-    for i, c in enumerate(n):
-        for rest in _perms(n[:i] + n[i + 1:]):
-            yield c + rest

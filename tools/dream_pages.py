@@ -6,7 +6,7 @@
     /ta/dream/         /ta/dream/snake/         தமிழ்
 
 Topics and their matching rules live in dream_topics.py; pictures are the packed sheets made by
-dream_img.py (dream_img/, served at /img/dream/). Each number card links to its /4d/NNNN/ page and
+dream_img.py (dream_img/, served at /img/dream/). Each number card links to its place on a number group page and
 shows the real win record, and every page says plainly that dream numbers do not win more often.
 """
 import datetime as dt, hashlib, json, re
@@ -208,7 +208,7 @@ HUB = {"en": "dream/", "ms": "ms/mimpi/", "zh": "zh/dream/", "ta": "ta/dream/"}
 
 
 def topics_of(site) -> dict:
-    """number -> [topic tuple, ...] (used by the /4d/NNNN/ pages to link to their dream pages)."""
+    """number -> [topic tuple, ...] (used by the number group pages to link to their dream pages)."""
     if not hasattr(site, "_dream_of"):
         m = DT.match({n: e["zh"] for n, e in site.dict.items()})
         by = {}
@@ -217,14 +217,6 @@ def topics_of(site) -> dict:
                 by.setdefault(n, []).append(t)
         site._dream_of, site._dream_m = by, m
     return site._dream_of
-
-
-def number_links(site, n: str) -> str:
-    """Chips for a Malay-namespace number page: the dream topics this number belongs to."""
-    ts = topics_of(site).get(n, [])
-    if not ts: return ""
-    return ('<h2>Mimpi berkaitan · Related dreams</h2><div class="chips">'
-            + "".join(f'<a href="{site.u(paths(t)["ms"])}">Mimpi {esc(t[2].lower())} · {esc(t[4])} ({len(site._dream_m[t[1]])})</a>' for t in ts) + "</div>")
 
 
 def build(site) -> None:
@@ -284,7 +276,7 @@ def build(site) -> None:
             else:
                 rec = x["never"]
             zh = "" if lang == "zh" else f'<span lang="zh-Hans">{esc(site.dict[n]["zh"])}</span>'
-            return (f'<a class="dc" href="{site.u("4d/" + n + "/")}"><i role="img" aria-label="4D {n} {esc(site.dict[n]["zh"])}" style="{bg(slug, "4d:" + n)}"></i>'
+            return (f'<a class="dc" href="{site.num(n)}"><i role="img" aria-label="4D {n} {esc(site.dict[n]["zh"])}" style="{bg(slug, "4d:" + n)}"></i>'
                     f'<div><b class="mono">{n}</b><strong>{esc(nm(n))}</strong>{zh}<em>{rec}</em></div></a>')
 
         # ---- topic pages ----
@@ -316,7 +308,7 @@ def build(site) -> None:
             top = sorted(nums, key=lambda n: (-wins[n], n))
             mx = max(wins[top[0]], 1)
             rk = (f'<h2>{esc(x["rk"].format(X=X, x=xl))}</h2><div class="card"><div class="rk">'
-                  + "".join(f'<a href="{site.u("4d/" + n + "/")}"><b class="mono">{n}</b><div><span>{esc(nm(n))}</span><i style="width:{max(2, round(wins[n] / mx * 100))}%"></i></div><b>{wins[n]}×</b></a>' for n in top[:6])
+                  + "".join(f'<a href="{site.num(n)}"><b class="mono">{n}</b><div><span>{esc(nm(n))}</span><i style="width:{max(2, round(wins[n] / mx * 100))}%"></i></div><b>{wins[n]}×</b></a>' for n in top[:6])
                   + f'</div><p class="avg">{esc(x["rks"].format(a=fm(s0), b=fm(s1)))} {esc(x["avg"].format(v=avg))}</p></div>')
             bkh = ""
             if nb:
@@ -359,7 +351,7 @@ def build(site) -> None:
             fq = {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": hl,
                   "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": re.sub(r"<[^>]+>", "", a)}} for q, a in faqs]}
             il = {"@context": "https://schema.org", "@type": "ItemList", "name": title, "inLanguage": hl, "numberOfItems": len(nums),
-                  "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": f"{n} {nm(n)}", "url": site.site + f"4d/{n}/"} for i, n in enumerate(top)]}
+                  "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": f"{n} {nm(n)}", "url": site.site + site.num(n).lstrip("/")} for i, n in enumerate(top)]}
             lastw = max((h[0] for n in nums for h in site.hits.get(n, [])), default=site.dates[-1])
             pre_img = f'<link rel="preload" as="image" href="{site.u("img/dream/" + IDX[slug]["sheets"][0][0])}" type="image/avif" fetchpriority="high">'
             site.page(P[lang], title + " | 4D Malam Ini" if len(title) <= 55 else title if len(title) <= 70 else x["h1"].format(X=X, x=xl), desc,

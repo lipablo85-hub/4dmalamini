@@ -85,7 +85,7 @@ def build(site, card, fd, lng, head0, langs, texts, day) -> None:
     by = {k: {r[0]: r[2] for r in site.draws[k]} for k in KEYS}
     allr = sorted({r[0] for k in KEYS for r in site.draws[k]})
     alts = "".join(f'<link rel="alternate" hreflang="{langs[l][0]}" href="{site.site}{langs[l][1]}{SLUG}/">' for l in langs) + f'<link rel="alternate" hreflang="x-default" href="{site.site}{SLUG}/">'
-    num = lambda v: f'<a href="{site.u(f"4d/{v}/")}">{v}</a>'
+    num = lambda v: f'<a href="{site.num(v)}">{v}</a>'
     day_a = lambda v, lang: f'<a href="{site.u(f"keputusan/{d8(v).isoformat()}/")}">{fd(v, lang)}</a>'
     for lang, (hl, pre) in langs.items():
         x, t = T[lang], texts[lang]

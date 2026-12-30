@@ -17,6 +17,8 @@ Run it again after every draw (add the new rows to the results CSV) and upload t
 import argparse, csv, datetime, hashlib, html as H, json, re, shutil, subprocess
 from pathlib import Path
 
+import number_groups as NG   # where each 4D number lives (/4d/0000-0499/#0123)
+
 OPS = {"Magnum 4D": "M", "Sports Toto 4D": "T", "Da Ma Cai 1+3D": "D", "GD Lotto 4D": "G", "9 Lotto 4D": "N", "9 Lotto 4D 9PM": "N", "Super J3 3PM": "J", "Super J9 9PM": "K", "Singapore 4D": "S", "Sarawak Cash Sweep": "C", "Sabah 88 4D": "B", "Sandakan 4D": "H"}
 
 
@@ -289,7 +291,7 @@ def prerender_latest(html: str, data: dict, xt: dict | None = None) -> str:
     hc = {"M": "#FFF200", "D": "#000080", "T": "#C00000", "G": "#B0121B", "N": "#0E8F86", "J": "#5B21B6", "K": "#C2410C", "S": "#B91C2C", "C": "#0B7A3B", "B": "#D7141A", "H": "#14532D"}
     fd = lambda d: datetime.date(int(d[:4]), int(d[4:6]), int(d[6:])).strftime("%a, %-d %b %Y")
     cdf = lambda d: datetime.date(int(d[:4]), int(d[4:6]), int(d[6:])).strftime("(%a) %d-%b-%Y")
-    nb = lambda n: f'<a href="/4d/{n}/">{n}</a>'   # real links to the number pages; the script keeps a tap in the app
+    nb = lambda n: f'<a href="/{NG.path(n)}">{n}</a>'   # real links to the number's place; the script keeps a tap in the app
     # A card logo is often the LCP element. Only the cards that can be shown first get
     # fetchpriority=high: the first in build order and the ones the head script can move to the top.
     fp = lambda k: ' fetchpriority="high"' if k in {"G", "J", "K", "N", board[0][0]} else ""
@@ -354,7 +356,7 @@ def prerender_static(html: str, data: dict) -> str:
     html = html.replace('<p class="sub" id="range"></p>', f'<p class="sub" id="range">{rng}</p>').replace('<p class="sub" id="range2"></p>', f'<p class="sub" id="range2">{rng}</p>')
     c = collections.Counter(r[2][i:i + 4] for r in rows for i in range(0, 92, 4))
     top = sorted(c.items(), key=lambda x: (-x[1], x[0]))[:12]
-    chips = "".join(f'<a class="chip" href="/4d/{n}/"><span class="mono">{n}</span><span>{k} times</span></a>' for n, k in top)
+    chips = "".join(f'<a class="chip" href="/{NG.path(n)}"><span class="mono">{n}</span><span>{k} times</span></a>' for n, k in top)
     html = html.replace('<div class="freq" id="freq"></div>', f'<div class="freq" id="freq">{chips}</div>')
     for i, d in (("df", d0), ("dto", d1)):
         html = html.replace(f'<input type="date" id="{i}">', f'<input type="date" id="{i}" value="{d.isoformat()}" min="{d0.isoformat()}" max="{d1.isoformat()}">')
@@ -506,7 +508,7 @@ def main() -> None:
     (out / "assets").mkdir(exist_ok=True)
     (out / jkd_name).write_bytes(jkd.read_bytes())
     html = html.replace("__JKD__", jkd_name)
-    html = (html.replace("__DATAURL__", res_name).replace("__SITEURL__", a.site)
+    html = (html.replace("__DATAURL__", res_name).replace("__SITEURL__", a.site).replace("__NPER__", str(NG.PER))
                 .replace("__UPDTXT__", "Updated " + __import__("datetime").datetime.now(__import__("datetime").timezone(__import__("datetime").timedelta(hours=8))).strftime("%-d %b %Y, %-I:%M%p").replace("AM", "am").replace("PM", "pm") + " MYT").replace("__SPECIAL__", json.dumps([d.replace("-", "") for d in json.loads((Path(__file__).with_name("special_draws.json")).read_text())["dates"]])).replace("__DICTURL__", json.dumps(dict_urls)).replace("__BOOKS__", json.dumps(books)).replace("__DICTSTATS__", json.dumps(stats)).replace("__DICT__", '""').replace("__DICTIMG__", "{}"))
     from urllib.parse import urlparse
     import sys
@@ -534,7 +536,7 @@ def main() -> None:
     locale = {"en": "en_MY", "ms": "ms_MY", "zh": "zh_MY", "ta": "ta_MY"}
     titles = {k: v[0] for k, v in SP.LANG_META.items()}
     ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": "4D Malam Ini", "alternateName": ["4DMalamIni", "4dmalamini.com"], "url": site, "inLanguage": ["en", "ms", "zh-Hans", "ta"],
-           "potentialAction": {"@type": "SearchAction", "target": site + "4d/{search_term_string}/", "query-input": "required name=search_term_string"}},
+           "potentialAction": {"@type": "SearchAction", "target": site + "#{search_term_string}", "query-input": "required name=search_term_string"}},
           {"@context": "https://schema.org", "@type": "Organization", "name": "4D Malam Ini", "alternateName": "4DMalamIni", "description": "Malaysia 4D results in English, Bahasa Malaysia, Chinese and Tamil: Magnum, Sports Toto, Da Ma Cai, GD Lotto, 9 Lotto, Singapore 4D, Cash Sweep, Sabah 88, Sandakan and Super J3/J9, with five years of draw history.", "url": site, "logo": site + "icon-512.png", "sameAs": ["https://t.me/ssgsales"], "contactPoint": {"@type": "ContactPoint", "contactType": "customer support", "url": "https://t.me/ssgsales", "availableLanguage": ["en", "ms", "zh", "ta"]}}]
     ldjson = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False, separators=(",", ":"))}</script>' for x in ld)
     html = (html.replace("__BASE__", base).replace("__HREFLANG__", hreflang).replace("__LDJSON__", ldjson)
@@ -668,7 +670,7 @@ def main() -> None:
     (out / "_headers").write_text(HEADERS.replace("__OPYEAR__", opyear))
     (out / ".htaccess").write_text(HTACCESS)
     for p in sorted(out.rglob("*")):
-        if p.is_file() and not re.search(r"img/d(?:ict|2)|^4d/|^keputusan/", str(p.relative_to(out))):
+        if p.is_file() and not re.search(r"img/d(?:ict|2)|^4dh?/|^keputusan/", str(p.relative_to(out))):
             print(f"  {p.relative_to(out)}  {p.stat().st_size/1024:.1f} KB")
 
 
@@ -705,10 +707,13 @@ HEADERS = """# Cloudflare Pages header rules.
   Cache-Control: public, max-age=600, stale-while-revalidate=86400
   CDN-Cache-Control: public, max-age=3600
 
-# Dictionary and number pages: statistics shift once a day at most.
+# Number group pages and the win lists they read: they change with every draw.
 /4d/*
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
-  CDN-Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=600, stale-while-revalidate=86400
+  CDN-Cache-Control: public, max-age=3600
+/4dh/*
+  Cache-Control: public, max-age=600, stale-while-revalidate=86400
+  X-Robots-Tag: noindex
 
 # Fingerprinted or versioned, safe forever.
 /assets/*

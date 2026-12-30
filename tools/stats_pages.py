@@ -250,7 +250,7 @@ def build(site) -> None:
 
         def rows(ns, val, sub, mx, cls=""):
             return "<ol>" + "".join(
-                f'<li class="{cls}"><a href="{site.u("4d/" + n + "/")}"><span class="r">{i + 1}</span><span class="n">{n}</span><span class="c">{val(n)}{tm}</span>'
+                f'<li class="{cls}"><a href="{site.num(n)}"><span class="r">{i + 1}</span><span class="n">{n}</span><span class="c">{val(n)}{tm}</span>'
                 f'<span class="m">{esc(mk(n)) or "&nbsp;"}</span><span class="d">{sub(n)}</span>'
                 f'<u style="width:{max(6, val(n) / mx * 100):.0f}%"></u></a></li>' for i, n in enumerate(ns)) + "</ol>"
         fs = (lambda d: f"{d.month}/{d.year % 100}") if lang == "zh" else (lambda d: f"{MON['en' if lang == 'ta' else lang][d.month - 1]} {d.year % 100}")
@@ -258,7 +258,7 @@ def build(site) -> None:
         hot_h = rows(hot, lambda n: cnt[n], lw, cnt[hot[0]])
         cmx = (last - d8(lastwin[cold[0]])).days
         cold_h = "<ol>" + "".join(
-            f'<li class="cold"><a href="{site.u("4d/" + n + "/")}"><span class="r">{i + 1}</span><span class="n">{n}</span><span class="c">{esc(x["days"].format(n=(last - d8(lastwin[n])).days))}</span>'
+            f'<li class="cold"><a href="{site.num(n)}"><span class="r">{i + 1}</span><span class="n">{n}</span><span class="c">{esc(x["days"].format(n=(last - d8(lastwin[n])).days))}</span>'
             f'<span class="m">{esc(mk(n)) or "&nbsp;"}</span><span class="d">{esc(fs(d8(lastwin[n])))}</span>'
             f'<u style="width:{max(6, (last - d8(lastwin[n])).days / cmx * 100):.0f}%"></u></a></li>' for i, n in enumerate(cold)) + "</ol>"
         rec_h = rows(rec, lambda n: rc[n], lambda n: esc(x["alltime"].format(n=cnt[n])), rc[rec[0]]) if rec else ""
@@ -279,7 +279,7 @@ def build(site) -> None:
         hm += (f'</div><div class="hleg"><span>{esc(x["dlo"])}</span><i></i><span>{esc(x["dhi"])}</span></div>'
                f'<p class="hcap">{esc(x["hcap"].format(lo=f"{mnp / tp * 100:.1f}", hi=f"{mxp / tp * 100:.1f}"))}</p>')
         bx = '<div class="bx">' + "".join(
-            f'<a href="{site.u("4d/" + k + "/")}"><b>{k}</b><small><strong>{fam[k]}{"次" if lang == "zh" else "×"}</strong> · {esc(x["combos"].format(n=len(set(permutations(k)))))}</small></a>' for k in boxes) + "</div>"
+            f'<a href="{site.num(k)}"><b>{k}</b><small><strong>{fam[k]}{"次" if lang == "zh" else "×"}</strong> · {esc(x["combos"].format(n=len(set(permutations(k)))))}</small></a>' for k in boxes) + "</div>"
         lng = '<nav class="lng" aria-label="Language">' + "".join(f'<a href="{site.u(path(l))}" hreflang="{LANGS[l][0]}"' + (' aria-current="page"' if l == lang else "") + f'>{names[l]}</a>' for l in LANGS) + "</nav>"
         kp = '<div class="kp">' + "".join(f"<div><b>{v}</b><small>{esc(lb)}</small></div>" for v, lb in zip((f"{nd:,}", f"{total:,}"), x["k"])) + "</div>"
         ids = [("hot", "🔥", x["hot"]), ("cold", "❄️", x["cold"]), ("recent", "📈", x["rec"]), ("top3", "🏆", x["top"]), ("digits", "🔢", x["dig"]), ("box", "🎲", x["box"])]

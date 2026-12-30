@@ -169,7 +169,7 @@ def build(site) -> None:
         x = T[lang]
         f = lambda s: s.format(n=n, d=dd, y=y)
         items = "".join(f'<li><b>{esc(f(a))}</b><span>{esc(f(b))}</span></li>' for a, b in x["items"])
-        egs = "".join(f'<a href="{site.u(f"4d/{num}/")}">{num}<small>{esc(mean)}</small></a>' for num, mean in EGS)
+        egs = "".join(f'<a href="{site.num(num)}">{num}<small>{esc(mean)}</small></a>' for num, mean in EGS)
         faq = [(f(q), f(a)) for q, a in x["faq"]]
         det = "".join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in faq)
         nav, bld = site.crumbs([(x["home"], pre), (x["crumb"], None)])
@@ -200,4 +200,4 @@ def build(site) -> None:
             + f'<link rel="alternate" hreflang="x-default" href="{site.site}{SLUG}/">'
         site.page(f"{pre}{SLUG}/", f(x["title"]), f(x["desc"]), body, hl, [bld, fql, app], lastmod,
                   head=f'<link rel="stylesheet" href="{site.u(css)}">' + alts,
-                  foot=JS % (json.dumps(x["err"]), "'/4d/'+v+'/'" if lang == "ms" else f"'/{pre}#'+v"))
+                  foot=JS % (json.dumps(x["err"]), f"'/{pre}#'+v"))

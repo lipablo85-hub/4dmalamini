@@ -129,7 +129,7 @@ def build(site) -> None:
                 badge = x["won"].format(n=c) if c else x["never"]
                 sub = esc(mk(n))
                 extra = fs(d8(lastw[n])) if lastw[n] else ""
-                cards += (f'<a href="{site.u("4d/" + n + "/")}"><span class="nm{" hot" if n == best else ""}">{n}</span>'
+                cards += (f'<a href="{site.num(n)}"><span class="nm{" hot" if n == best else ""}">{n}</span>'
                           f'<span class="why">{esc(why[lang])}</span><span class="ct">{esc(badge)}</span>'
                           f'<span class="dict">{sub or "—"}</span><span class="dt">{esc(extra)}</span></a>')
             secs += f'<section id="{k}"><h2><i>{ic}</i>{esc(x["g"][k])}</h2><div class="cards">{cards}</div></section>'
@@ -141,6 +141,6 @@ def build(site) -> None:
                 f'<a class="cta2" href="{site.u(pre + "4d-statistics/")}">{esc(x["stats"])} ›</a></div>')
         il = {"@context": "https://schema.org", "@type": "ItemList", "name": x["title"], "inLanguage": hl,
               "itemListOrder": "https://schema.org/ItemListOrderAscending", "numberOfItems": len(nums),
-              "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "url": site.site + f"4d/{n}/"} for i, n in enumerate(nums)]}
+              "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "url": site.site + site.num(n).lstrip("/")} for i, n in enumerate(nums)]}
         site.page(path(lang), x["title"] + " | 4D Malam Ini", x["desc"].format(s=S), body, lang=hl, ld=[bld, il],
                   head=f'<link rel="stylesheet" href="{site.u(css_name)}">' + alts, lastmod=d8(s1).isoformat())
