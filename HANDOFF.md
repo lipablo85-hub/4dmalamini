@@ -557,3 +557,7 @@ Why: Search Console (27-28 Dec) had ~10,800 pages found but never visited and ne
 - `/special-draw/` always shows the year of the next draw (or this year if none is known), then the last four years month by month, then last year's results. `YR` holds the texts;
   the "eight a year", Chinese New Year and "last Tuesday" sentences are counted from the archive and drop out by themselves when no longer true. `CNY` has dates to 2030.
 - Malay, Chinese and Tamil wording: not yet read by a native speaker.
+
+### 30 Dec: "Next draw" moves on as soon as a draw is over
+- `renderUpd()` kept a draw as "next" for 30 minutes after its start, so once the result was in the line still named it (6:30pm at 6:45, also 3pm, 7pm and 9pm).
+  Now a started draw is never "next": the line says "Draw in progress" while a result is missing, then names the following draw. The special draw line (`renderSpd()`) is unchanged.
