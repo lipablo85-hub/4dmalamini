@@ -135,7 +135,7 @@ def build(site, last: str) -> None:
         # the dream topics that have most of their numbers here
         tc = Counter(t[1] for n in g for t in tof.get(n, []))
         tt = {t[1]: t for n in g for t in tof.get(n, [])}
-        dreams = "".join(f'<a href="{site.u(DP.paths(tt[k])["ms"])}">Mimpi {esc(tt[k][2].lower())}<small>{c} nombor</small></a>' for k, c in tc.most_common(8) if len(site._dream_m[k]) >= 3)
+        dreams = "".join(f'<a href="{site.u(DP.paths(tt[k])["ms"])}">Mimpi {esc(tt[k][2])}<small>{c} nombor</small></a>' for k, c in tc.most_common(8) if len(site._dream_m[k]) >= 3)
         nav, ld = site.crumbs([("4D Malam Ini", ""), ("Kamus 4D", "4d/"), (r, None)])
         chips = lambda ns, f: '<div class="chips">' + "".join(f'<a class="mono" href="{site.num(n)}">{n}<small>{f(n)}</small></a>' for n in ns) + "</div>"
         days = (d8(last) - d8(hits[cold[0]][0][0])).days
