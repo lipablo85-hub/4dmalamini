@@ -345,6 +345,14 @@ def build(site) -> None:
             site.page(path, title, desc, body, hl, [bld, fql, ld_d], d8(d).isoformat(), head=head0 + alts)
 
             # ---- provider-year archives: {pre}{slug}/{year}/ ----
+            # Half of ChatGPT's new visitors land here (Analytics, Dec 2026), most of them after tonight's numbers:
+            # the newest draw comes first, and the running year starts with its newest month.
+            newest = "".join(
+                f'<section class="card op nw" style="--c:inherit"><h2 style="margin:0">{esc(x["latest"].replace("{n}", nm))}{f" · {lab9(k)}" if multi else ""} '
+                f'<small style="color:#A9B4CC;font-weight:600">{DAY[lang][d8(rows[k][-1][0]).weekday()]}, {fd(rows[k][-1][0], lang)}</small></h2><div class="top3">'
+                + "".join(f'<a href="{site.num(v)}"><span class="mono">{v}</span><small>{x["p"][j]}</small></a>' for j, v in enumerate(rows[k][-1][2][:3]))
+                + "</div></section>"
+                for k in sorted((k for k in keys if rows[k]), key=lambda k: (rows[k][-1][0], k == "K"), reverse=True))
             for yy in ylist:
                 rs = sorted(yrs[yy], key=lambda r: (r[0], r[3] == "K"))
                 g = {}
@@ -356,8 +364,8 @@ def build(site) -> None:
                     f'<h2>{mn(mm)}</h2><table><tr><th>{x["date"]}</th>{dth}<th>{x["top"]}</th></tr>' + "".join(
                         f'<tr><td><a href="{site.u(f"keputusan/{d8(r[0]).isoformat()}/")}">{fd(r[0], lang)}</a>'
                         + (f' <small style="color:#A9B4CC">{x["t9"][1 if r[3] == "K" else 0]}</small>' if multi else "")
-                        + f'</td>{dtd(r)}<td class="n">{" · ".join(r[2][:3])}</td></tr>' for r in g[mm]) + "</table>"
-                    for mm in sorted(g))
+                        + f'</td>{dtd(r)}<td class="n">{" · ".join(r[2][:3])}</td></tr>' for r in (g[mm][::-1] if yy == ylist[0] else g[mm])) + "</table>"
+                    for mm in sorted(g, reverse=yy == ylist[0]))
                 fa, la = fd(rs[0][0], lang), fd(rs[-1][0], lang)
                 sub = dict(n=nm, y=yy, c=len(rs), a=fa, b=la, s="" if len(rs) == 1 else "s")
                 one = "1" if fa == la else ""   # a new year starts with one draw day: no "from 1 Jan to 1 Jan"
@@ -366,6 +374,7 @@ def build(site) -> None:
                     + f'<link rel="alternate" hreflang="x-default" href="{site.site}{slug}/{yy}/">'
                 ybody = (f'<div class="opp" style="--c:{col}">{lng(lang, f"{slug}/{yy}/")}{ynav}<h1>{esc(y_["h1"].format(**sub))}<small>{fa if one else f"{fa} – {la}"}</small></h1>'
                          f'<p class="lead">{esc(y_["lead" + one].format(**sub))}</p>'
+                         f'{newest}<div class="cta"><a class="p" href="{site.u(f"{pre}{slug}/")}">{esc(y_["all"].format(n=nm))}</a>{links[0].replace(' class="p"', "")}</div>'
                          f'<h2>{esc(y_["yrs"])}</h2><div class="chips yr">{ychips}</div>'
                          + secs + f'<div class="cta"><a class="p" href="{site.u(f"{pre}{slug}/")}">{esc(y_["all"].format(n=nm))}</a>'
                          f'<a href="{site.u(f"keputusan/{yy}/")}">{esc(x["archive"])} {yy}</a></div></div>')
