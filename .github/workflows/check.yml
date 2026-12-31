@@ -1,10 +1,21 @@
 name: check
 on:
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     steps:
-      - name: Probe placeholder (rewrite freely)
-        run: echo "nothing to check"
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check the live site
+        run: |
+          (pip install -q playwright && python3 -m playwright install --with-deps chromium webkit > /tmp/pw.log 2>&1 || tail -20 /tmp/pw.log) &
+          git worktree add -q /tmp/main origin/main
+          (cd /tmp/main && python3 tools/build.py --results malaysia_4d_draws_2021-2026.csv --dict 4d_dictionary_template.csv --img-src sprites --text dict_text --site https://www.4dmalamini.com/ --out /tmp/n > /tmp/n.log; tail -1 /tmp/n.log) & wait
+          mkdir -p shots
+          (python3 .check/live.py > a.log 2>&1 || true) & (timeout 240 python3 .check/livep.py webkit > c.log 2>&1 || true) & (timeout 240 python3 .check/livep.py chromium > d.log 2>&1 || true) & wait
+          cat a.log c.log d.log
