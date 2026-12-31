@@ -590,5 +590,6 @@ No other site links here. The pages have no technical fault.
 - **Super J3 & J9:** titles name 3PM & 9PM (that is how people search), 28 past draws (14 days) instead of 10. Chinese company titles add the Latin name (`LATIN`).
 - **"Every win since November 2021"** in the company FAQ now gives the real first date for 9 Lotto and Super J3 & J9 (`SINCE`).
 - Date pages: numeric date under the heading (5/11/2026, as people type it) and one link to today's results.
+- Number pages: the "Latest 1st prizes" table no longer runs 4 px past a 360 px wide screen.
 - IndexNow (Bing) is also told about the company pages.
 - Undo: revert this commit. No address, sitemap entry, result or home page changes.
