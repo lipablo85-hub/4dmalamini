@@ -605,3 +605,14 @@ No other site links here. The pages have no technical fault.
 - Number pages: the "Latest 1st prizes" table no longer runs 4 px past a 360 px wide screen.
 - IndexNow (Bing) is also told about the company pages.
 - Undo: revert this commit. No address, sitemap entry, result or home page changes.
+
+### 31 Dec: what Analytics showed, and three changes (branch analytics-fixes)
+Read in GA4 for 3-30 Dec against 5 Nov-2 Dec, without China. Small numbers: 456 visitors, 929 visits.
+- **Never name an event parameter `source`, `medium`, `campaign`, `content` or `term`.** GA4 reads them as the visit's traffic source. `result_view` and `historical_result_search`
+  sent `source: load|date|tab|typed|link` from 17 Dec, so 169 of 451 visits (17-30 Dec) lost their real source. Now `action_source`. In GA the dimension "Action source" must be made again on `action_source`.
+- **Robots:** 1,129 "visitors" from China had a square 1600x1600 screen and stayed 0 seconds; 14 from Singapore had 1366x1366. No phone or PC has a square screen, so the three loaders
+  (`page.template.html`, `seo_pages.py`, `about_pages.py`) skip Analytics when `screen.width===screen.height` or `navigator.webdriver`. The page itself still opens for them.
+- **Company year pages:** 51 of ChatGPT's 103 new visitors (17-30 Dec) landed on `/{company}/YYYY/`, which began with January. The newest draw is now on top, the running year lists its newest month first,
+  and the pages are cached 10 minutes instead of a day (they now change with every draw). About +200 bytes gzipped.
+- **Home-screen card:** `#hsa` moved from under all the text to right after the results. 42 of 183 visitors scrolled to the end of the English home; the button was pressed once in four weeks. New event `a2hs_view`.
+- ChatGPT's new visitors on `/?d=` and `/?n=` addresses fell from 108 (3-16 Dec) to about 30 (17-30 Dec), after those links left the site on 17 Dec. Timing fits; not proven. Date pages got 1.
