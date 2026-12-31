@@ -549,10 +549,10 @@ Why: Search Console (27-28 Dec) had ~10,800 pages found but never visited and ne
 
 ### 29 Dec: 2027 special draws
 - **To add a date: one line in `dates` in `tools/special_draws.json`.** Everything follows: `/special-draw/` in 4 languages (title, countdown, table, FAQ), the home page's
-  link line and reminder, the notes on six company pages, and which nights the results fetch and the live board expect a draw. Optional: the company's letter in `src`, and the day
-  you looked in `checked`.
+  link line and reminder, the notes on six company pages, and which nights the results fetch and the live board expect a draw. Put the letters of every company that shows it in `src`
+  ("MC"), and the day you looked in `checked`. **When Magnum lists a date that was only on another site, add `M`**: until then the page says so, and only the companies in `src` get the note and logo.
 - **Only dates a company shows on its own site.** Magnum: home page, Next draw, View more; real draws carry a draw number, months without numbers are only the usual Wed/Sat/Sun pattern.
-  Cash Sweep's home page has "Upcoming Special Draw Dates"; Sandakan's ticker and Sabah 88's box name the next one. On 29 Dec only 26 Jan 2027 was there (Magnum, draw 482/27).
+  Cash Sweep's home page has "Upcoming Special Draw Dates"; Sandakan's ticker and Sabah 88's box name the next one. On 31 Dec 2026: 26 Jan 2027 (Magnum, draw 482/27, and Cash Sweep); 2 and 9 Feb 2027 on Cash Sweep only.
 - 4d.today lists eight 2027 dates with no source. Its 2025 list has six nights with no draw and misses two real ones, so do not copy from it.
 - `/special-draw/` always shows the year of the next draw (or this year if none is known), then the last four years month by month, then last year's results. `YR` holds the texts;
   the "eight a year", Chinese New Year and "last Tuesday" sentences are counted from the archive and drop out by themselves when no longer true. `CNY` has dates to 2030.

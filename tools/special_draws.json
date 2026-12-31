@@ -1,7 +1,7 @@
 {
- "note": "Malaysia 4D special draws (usually Tuesday, 7pm): Magnum, Sports Toto, Da Ma Cai, Cash Sweep, Sabah 88, Sandakan. TO ADD A DATE: one new line in dates, and every place on the site follows. Only a date shown on a company's own site; never one from another results site. src (optional) names that company by its letter (M D T C B H). checked = the day the companies' calendars were last read.",
- "checked": "2026-12-29",
- "src": {"2027-01-26": "M"},
+ "note": "Malaysia 4D special draws (usually Tuesday, 7pm): Magnum, Sports Toto, Da Ma Cai, Cash Sweep, Sabah 88, Sandakan. TO ADD A DATE: one new line in dates, and every place on the site follows. Only a date shown on a company's own site; never one from another results site. src names every company that shows it, by letter (M D T C B H), like \"MC\". Until M is in it, the page says Magnum has not listed the date yet, and only the companies in src get the note and the logo. checked = the day the companies' calendars were last read.",
+ "checked": "2026-12-31",
+ "src": {"2027-01-26": "MC", "2027-02-02": "C", "2027-02-09": "C"},
  "dates": [
   "2026-01-27",
   "2026-02-10",
@@ -11,6 +11,8 @@
   "2026-09-01",
   "2026-10-27",
   "2026-12-29",
-  "2027-01-26"
+  "2027-01-26",
+  "2027-02-02",
+  "2027-02-09"
  ]
 }

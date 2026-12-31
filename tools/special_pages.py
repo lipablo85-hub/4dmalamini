@@ -119,40 +119,40 @@ CO = {"en": {"M": "Magnum", "D": "Da Ma Cai", "T": "Sports Toto", "C": "Cash Swe
       "zh": {"M": "万能", "D": "大马彩", "T": "多多", "C": "砂拉越大万", "B": "沙巴88", "H": "山打根"}}
 CNY = {2023: "2023-01-22", 2024: "2024-02-10", 2025: "2025-01-29", 2026: "2026-02-17", 2027: "2027-02-06", 2028: "2028-01-26", 2029: "2029-02-13", 2030: "2030-02-03"}
 YR = {
- "en": dict(h1="4D special draw dates {y} & results", conf="Confirmed", by="{c}'s own calendar", res="Date", stat="Status",
+ "en": dict(h1="4D special draw dates {y} & results", conf="Confirmed", by="Listed by {c}", wait="We have seen {d} on the official site of {c}, but not yet on Magnum's calendar. Check with your company before you buy.", res="Date", stat="Status",
             some="{n} date is confirmed for {y} so far.", somes="{n} dates are confirmed for {y} so far.", chk="Last checked {d}.", more="A new date goes up here once a company shows it on its own site.",
             each="{a} to {b} had {n} special draws each. No total for {y} has been published.",
             ph="Where special draws fell, {a} to {b}", pp="This shows past draws, not a forecast for {y}.", cny="Every year had at least {n} within two weeks of Chinese New Year, which falls on {d} in {y}.",
             lt="Every year also had one on the last Tuesday of {m}.", yl="Year", jn=" and of ",
             q1=("How many special draws will there be in {y}?", "{some} {each}"),
-            q2=("When are special draw dates announced?", "A few at a time. Each draw needs Finance Ministry approval, and each company then adds it to its own draw calendar. Sports Toto said in December 2022 that it updates its calendar every two months. On 29 December 2026, Magnum's calendar had numbered draws up to 31 January 2027."),
+            q2=("When are special draw dates announced?", "A few at a time. Each draw needs Finance Ministry approval, and each company then adds it to its own draw calendar. Sports Toto said in December 2022 that it updates its calendar every two months. On 31 December 2026, Magnum's calendar had numbered draws up to 31 January 2027, and Cash Sweep's site listed 26 January, 2 February and 9 February."),
             q3=("Some sites already list every {y} date. Are those right?", "Treat them as unconfirmed. This page shows a date only once a company has it on its own site, so our list can be shorter."),
             descn="Next 4D special draw: {d}, 7pm. Confirmed {y} dates, when more come out, and past special draw results for Magnum, Toto and Da Ma Cai."),
- "ms": dict(h1="Tarikh cabutan khas 4D {y} & keputusan", conf="Disahkan", by="Kalendar rasmi {c}", res="Tarikh", stat="Status",
+ "ms": dict(h1="Tarikh cabutan khas 4D {y} & keputusan", conf="Disahkan", by="Disenaraikan oleh {c}", wait="Setakat ini kami melihat {d} di laman rasmi {c}, tetapi belum dalam kalendar Magnum. Semak dengan syarikat anda sebelum membeli.", res="Tarikh", stat="Status",
             some="{n} tarikh {y} telah disahkan setakat ini.", somes="{n} tarikh {y} telah disahkan setakat ini.", chk="Kali terakhir disemak pada {d}.", more="Tarikh baharu dimasukkan di sini sebaik sahaja syarikat memaparkannya di laman rasmi mereka.",
             each="Dari {a} hingga {b}, ada {n} cabutan khas setiap tahun. Jumlah untuk {y} belum diumumkan.",
             ph="Bila cabutan khas diadakan, {a} hingga {b}", pp="Ini cabutan lepas, bukan ramalan untuk {y}.", cny="Setiap tahun ada sekurang-kurangnya {n} dalam tempoh dua minggu sebelum atau selepas Tahun Baru Cina, yang jatuh pada {d} dalam tahun {y}.",
             lt="Setiap tahun juga ada satu pada Selasa terakhir bulan {m}.", yl="Tahun", jn=" dan ",
             q1=("Berapa cabutan khas pada tahun {y}?", "{some} {each}"),
-            q2=("Bilakah tarikh cabutan khas diumumkan?", "Beberapa tarikh pada satu masa. Setiap cabutan perlu kelulusan Kementerian Kewangan, kemudian setiap syarikat memasukkannya dalam kalendar cabutan sendiri. Sports Toto berkata pada Disember 2022 bahawa kalendarnya dikemas kini setiap dua bulan. Pada 29 Disember 2026, kalendar Magnum mempunyai nombor cabutan hingga 31 Januari 2027."),
+            q2=("Bilakah tarikh cabutan khas diumumkan?", "Beberapa tarikh pada satu masa. Setiap cabutan perlu kelulusan Kementerian Kewangan, kemudian setiap syarikat memasukkannya dalam kalendar cabutan sendiri. Sports Toto berkata pada Disember 2022 bahawa kalendarnya dikemas kini setiap dua bulan. Pada 31 Disember 2026, kalendar Magnum mempunyai nombor cabutan hingga 31 Januari 2027, dan laman Cash Sweep menyenaraikan 26 Januari, 2 Februari dan 9 Februari."),
             q3=("Ada laman yang sudah menyenaraikan semua tarikh {y}. Betulkah?", "Anggap tarikh itu belum disahkan. Halaman ini hanya memaparkan tarikh yang sudah ada di laman rasmi syarikat, jadi senarai kami mungkin lebih pendek."),
             descn="Cabutan khas 4D seterusnya: {d}, 7 malam. Tarikh {y} yang disahkan, bila tarikh lain keluar, dan keputusan cabutan khas lepas."),
- "zh": dict(h1="{y}年万字特别开彩日期与成绩", conf="已确认", by="{c}官网开彩日历", res="日期", stat="状态",
+ "zh": dict(h1="{y}年万字特别开彩日期与成绩", conf="已确认", by="{c}官网已列出", wait="{d}目前见于{c}官网，万能的开彩日历还没有列出。购买前请先向您的公司查询。", res="日期", stat="状态",
             some="{y}年目前已确认 {n} 个日期。", somes="{y}年目前已确认 {n} 个日期。", chk="最后查看日期：{d}。", more="公司在官网列出新日期后，这里就会加上。",
             each="{a}年至{b}年每年各有 {n} 次特别开彩，{y}年的总次数尚未公布。",
             ph="{a}年至{b}年特别开彩落在哪几天", pp="这是过去的记录，不是{y}年的预测。", cny="每年农历新年前后两周内至少有 {n} 次，{y}年农历新年是 {d}。",
             lt="每年{m}的最后一个星期二也都有一次。", yl="年份", jn="和",
             q1=("{y}年会有几次特别开彩？", "{some}{each}"),
-            q2=("特别开彩日期什么时候公布？", "每次公布几期。每次特别开彩须经财政部批准，之后各公司把日期加进自己的开彩日历。多多在2022年12月表示，官网日历每两个月更新一次。2026年12月29日查看时，万能日历的开彩期号排到2027年1月31日。"),
+            q2=("特别开彩日期什么时候公布？", "每次公布几期。每次特别开彩须经财政部批准，之后各公司把日期加进自己的开彩日历。多多在2022年12月表示，官网日历每两个月更新一次。2026年12月31日查看时，万能日历的开彩期号排到2027年1月31日，砂拉越大万官网列出1月26日、2月2日和2月9日。"),
             q3=("有些网站已列出{y}年全部日期，准确吗？", "请当作未确认。本页只列出公司官网上已有的日期，所以可能比别的网站少。"),
             descn="下一期万字特别开彩：{d} 晚上7点。{y}年已确认日期、其他日期何时公布，以及万能、多多、大马彩历年特别开彩成绩。"),
- "ta": dict(h1="4D சிறப்புக் குலுக்கல் {y}: தேதிகள் & முடிவுகள்", conf="உறுதியானது", by="{c} அதிகாரப்பூர்வ நாட்காட்டி", res="தேதி", stat="நிலை",
+ "ta": dict(h1="4D சிறப்புக் குலுக்கல் {y}: தேதிகள் & முடிவுகள்", conf="உறுதியானது", by="{c} அதிகாரப்பூர்வ தளத்தில் உள்ளது", wait="{d}: இதுவரை {c} அதிகாரப்பூர்வ தளத்தில் மட்டுமே பார்த்தோம்; Magnum நாட்காட்டியில் இன்னும் இல்லை. வாங்கும் முன் உங்கள் நிறுவனத்திடம் கேளுங்கள்.", res="தேதி", stat="நிலை",
             some="{y}-இன் {n} தேதி இதுவரை உறுதியாகியுள்ளது.", somes="{y}-இன் {n} தேதிகள் இதுவரை உறுதியாகியுள்ளன.", chk="கடைசியாகப் பார்க்கப்பட்டது: {d}.", more="ஒரு நிறுவனம் தன் தளத்தில் புதிய தேதியைக் காட்டியதும் இங்கே சேர்க்கப்படும்.",
             each="{a} முதல் {b} வரை ஒவ்வோர் ஆண்டும் {n} சிறப்புக் குலுக்கல்கள் நடந்தன. {y}-இன் மொத்த எண்ணிக்கை இன்னும் அறிவிக்கப்படவில்லை.",
             ph="{a} முதல் {b} வரை சிறப்புக் குலுக்கல் நடந்த நாட்கள்", pp="இவை கடந்த குலுக்கல்கள்; {y}-க்கான கணிப்பு அல்ல.", cny="ஒவ்வோர் ஆண்டும் சீனப் புத்தாண்டுக்கு முன்பின் இரண்டு வாரங்களில் குறைந்தது {n} நடந்தன; {y}-இல் அது {d}.",
             lt="ஒவ்வோர் ஆண்டும் {m} மாதத்தின் கடைசி செவ்வாய்க்கிழமையிலும் ஒன்று நடந்தது.", yl="ஆண்டு", jn=", ",
             q1=("{y}-இல் எத்தனை சிறப்புக் குலுக்கல்கள்?", "{some} {each}"),
-            q2=("சிறப்புக் குலுக்கல் தேதிகள் எப்போது அறிவிக்கப்படும்?", "ஒரு நேரத்தில் சில தேதிகள். ஒவ்வொரு குலுக்கலுக்கும் நிதி அமைச்சின் அனுமதி தேவை; பிறகு ஒவ்வொரு நிறுவனமும் தன் நாட்காட்டியில் சேர்க்கும். தன் நாட்காட்டி இரண்டு மாதங்களுக்கு ஒருமுறை புதுப்பிக்கப்படும் என்று Sports Toto டிசம்பர் 2022-இல் கூறியது. 29 டிசம்பர் 2026 அன்று Magnum நாட்காட்டியில் 31 ஜனவரி 2027 வரை குலுக்கல் எண்கள் இருந்தன."),
+            q2=("சிறப்புக் குலுக்கல் தேதிகள் எப்போது அறிவிக்கப்படும்?", "ஒரு நேரத்தில் சில தேதிகள். ஒவ்வொரு குலுக்கலுக்கும் நிதி அமைச்சின் அனுமதி தேவை; பிறகு ஒவ்வொரு நிறுவனமும் தன் நாட்காட்டியில் சேர்க்கும். தன் நாட்காட்டி இரண்டு மாதங்களுக்கு ஒருமுறை புதுப்பிக்கப்படும் என்று Sports Toto டிசம்பர் 2022-இல் கூறியது. 31 டிசம்பர் 2026 அன்று Magnum நாட்காட்டியில் 31 ஜனவரி 2027 வரை குலுக்கல் எண்கள் இருந்தன; Cash Sweep தளத்தில் 26 ஜனவரி, 2 பிப்ரவரி, 9 பிப்ரவரி இருந்தன."),
             q3=("சில தளங்கள் {y}-இன் எல்லாத் தேதிகளையும் பட்டியலிடுகின்றன. அவை சரியா?", "அவற்றை உறுதியாகாதவை எனக் கருதுங்கள். ஒரு நிறுவனத்தின் சொந்தத் தளத்தில் உள்ள தேதியை மட்டுமே இந்தப் பக்கம் காட்டும்; எனவே எங்கள் பட்டியல் சிறியதாக இருக்கலாம்."),
             descn="அடுத்த 4D சிறப்புக் குலுக்கல்: {d}, இரவு 7. உறுதியான {y} தேதிகள், மற்ற தேதிகள் எப்போது வரும், கடந்த முடிவுகள்."),
 }
@@ -160,6 +160,12 @@ YR = {
 
 def dates_file() -> dict:
     return json.loads(Path(__file__).with_name("special_draws.json").read_text(encoding="utf-8"))
+
+
+def listed(day: dt.date, src: dict) -> str:
+    """Letters of the companies we may name for a date: all six once Magnum lists it (they have always drawn together), else only those in src."""
+    by = src.get(day.isoformat(), "M")
+    return SIX if "M" in by else by
 
 
 def upcoming():
@@ -206,7 +212,8 @@ def note(site, lang, keys, fd) -> str:
     have = {r[0] for r in site.draws[keys[0]]}
     now = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
     lim = [(now + dt.timedelta(days=n)).strftime("%Y%m%d") for n in (0, 10)]
-    nx = next((d for d in sorted(days(site)) if lim[0] <= d <= lim[1] and d not in have), None)
+    src = dates_file().get("src", {})
+    nx = next((d for d in sorted(days(site)) if lim[0] <= d <= lim[1] and d not in have and any(k in listed(dt.datetime.strptime(d, "%Y%m%d").date(), src) for k in keys)), None)
     last = max(have)
     if not nx and last not in days(site):
         return ""
@@ -243,7 +250,8 @@ def build(site) -> None:
                 return f"{d.year}年{d.month}月{d.day}日" + (f"（{WD['zh'][d.weekday()]}）" if wd else "")
             return (f"{WD[lang][d.weekday()]}, " if wd else "") + f"{d.day} {MON[lang][d.month - 1]} {d.year}"
         lng = '<nav class="lng" aria-label="Language">' + "".join(f'<a href="{site.u(path(l))}" hreflang="{LANGS[l][0]}"' + (' aria-current="page"' if l == lang else "") + f'>{names[l]}</a>' for l in LANGS) + "</nav>"
-        logos = "".join(f'<i style="background-position:{-i * 22}px 0"></i>' for i in (0, 1, 2, 4, 10, 5))
+        SRC = DJ.get("src", {})
+        logos = "".join(f'<i style="background-position:{-i * 22}px 0"></i>' for i, k in ((0, "M"), (1, "T"), (2, "D"), (4, "C"), (10, "B"), (5, "H")) if not nxt or k in listed(nxt, SRC))
         if nxt:
             dd = (nxt - today).days
             cd = x["today"] if dd == 0 else x["tom"] if dd == 1 else x["days"].format(n=dd)
@@ -254,13 +262,14 @@ def build(site) -> None:
         else:
             nxh, nxs = f'<p class="nx">{esc(x["none"])}</p>', x["none"]
         z = YR[lang]
-        cname = lambda c: CO.get(lang, CO["en"])[c]
+        AND = {"en": " and ", "ms": " dan ", "zh": "和", "ta": ", "}[lang]
+        cname = lambda by: AND.join(CO.get(lang, CO["en"])[c] for c in by)
 
         def sched(y):
             """One year's table: results for draws already held, else that the date is confirmed and on whose calendar."""
             rows = ""
             for d in [d for d in allsp if d.year == y]:
-                k, by = d.strftime("%Y%m%d"), DJ.get("src", {}).get(d.isoformat())
+                k, by = d.strftime("%Y%m%d"), SRC.get(d.isoformat())
                 st = (f'<a class="ok" href="{site.u("keputusan/" + d.isoformat() + "/")}"><span class="mono">{" · ".join(v for _, v in top3(k))}</span><small>{esc(" · ".join(c for c, _ in top3(k)))} ›</small></a>' if k in m
                       else f'<span class="up">{esc(z["conf"])}</span>' + (f'<small>{esc(z["by"].format(c=cname(by)))}</small>' if by else ""))
                 rows += f'<tr><td class="dt">{esc(fd(d, False))}<small>{WD[lang][d.weekday()]}</small></td><td>{st}</td></tr>'
@@ -273,7 +282,13 @@ def build(site) -> None:
         each = z["each"].format(a=full[0], b=full[-1], n=cnt[full[-1]], y=yr) if len(n4) == 1 and cnt[yr] < cnt[full[-1]] else ""
         some = (z["some"] if cnt[yr] == 1 else z["somes"]).format(n=cnt[yr], y=yr) if cnt[yr] else e["nod"].format(y=yr)
         chk = z["chk"].format(d=fd(dt.date.fromisoformat(DJ["checked"]), False)) if DJ.get("checked") else ""
-        sch = sched(yr) + f'<p>{esc(sp1.join(t for t in (some if cnt[yr] else "", each, chk, z["more"]) if t))}</p>'
+        # dates that Magnum's calendar does not show yet: say on whose site we saw them
+        wait = {}
+        for d in allsp:
+            if d.year == yr and d >= today and d.strftime("%Y%m%d") not in m and len(listed(d, SRC)) < 6:
+                wait.setdefault(SRC[d.isoformat()], []).append(f"{d.month}月{d.day}日" if lang == "zh" else f"{d.day} {MON[lang][d.month - 1]}")
+        wtx = sp1.join(z["wait"].format(c=cname(by), d=AND.join(ds)) for by, ds in wait.items())
+        sch = sched(yr) + (f"<p>{esc(wtx)}</p>" if wtx else "") + f'<p>{esc(sp1.join(t for t in (some if cnt[yr] else "", each, chk, z["more"]) if t))}</p>'
         # where the last four years' draws fell, month by month, with this year's confirmed dates on top
         lmon = lambda mm: ZHM[mm - 1] if lang == "zh" else (LONGM[lang][mm - 1] if lang in LONGM else MON["ta"][mm - 1])
         last = [mm for mm in range(1, 13) if all(any(d.year == y and d.month == mm and (d + dt.timedelta(days=7)).month != mm for d in allsp) for y in full)]
