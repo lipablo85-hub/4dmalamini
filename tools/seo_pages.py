@@ -364,6 +364,17 @@ class Site:
                 if n and n[0].isdigit():
                     fp[d].append(f"{SHORTN[k]} {n[0]}")
         years = sorted(by_y, reverse=True)
+
+        def first3(ds):
+            """Intro of a month page: names the companies whose first prize the day cards really show (the first three of the day)."""
+            seen = {k for d in ds for k in has[d][:3]}
+            nm = lambda ks: [("Sports Toto" if k == "T" else SHORTN[k]) for k, _, _, _ in OPS if k in ks]
+            join = lambda x: x[0] if len(x) == 1 else ", ".join(x[:-1]) + " dan " + x[-1]
+            big, rest = nm(seen & set("MDT")), nm(seen - set("MDT"))
+            if not (big and rest):
+                return f"Nombor di bawah ialah hadiah pertama {join(big or rest)}." if big or rest else ""
+            return (f"Nombor di bawah ialah hadiah pertama {join(big)}. "
+                    f"Pada hari tanpa keputusan syarikat ini, nombornya ialah hadiah pertama {join(rest)}.")
         # every company page, the Sabah & Sarawak page and the special draws (until 29 Dec 2026 only five companies were linked)
         pv = "".join(f'<a href="{self.u("ms/" + sl + "/")}">{nm}</a>' for sl, nm in (
             ("magnum-4d-result", "Magnum 4D"), ("sports-toto-result", "Sports Toto"), ("da-ma-cai-result", "Da Ma Cai"),
@@ -394,9 +405,9 @@ class Site:
             title = f"Keputusan 4D {mn} · Magnum, Toto, Da Ma Cai | 4D Malam Ini"
             desc = (f"Arkib keputusan 4D {mn}: {len(ds)} tarikh cabutan, " + ", ".join(onames[:4])
                     + (f" dan {len(onames) - 4} lagi" if len(onames) > 4 else "") + ". Pilih tarikh untuk keputusan penuh.")
-            body = (f'{nav}<h1>Keputusan 4D {mn}<small><span lang="en">4D results {BULAN[mo - 1]} {y}</span> · '
+            body = (f'{nav}<h1>Keputusan 4D {mn}<small><span lang="en">4D results {dt.date(int(y), mo, 1):%B %Y}</span> · '
                     f'<span lang="zh-Hans">{y}年{mo}月万字成绩</span></small></h1>'
-                    f'<p>{len(ds)} tarikh cabutan dalam {mn}. Nombor di bawah ialah hadiah pertama Magnum, Da Ma Cai dan Sports Toto.</p>'
+                    f'<p>{len(ds)} tarikh cabutan dalam {mn}. {first3(ds)}</p>'
                     + daycards(ds) + f'<div class="pn">{prev}{nxt}</div>'
                     + f'<a class="arch" href="{self.u(f"keputusan/{y}/")}">Semua bulan {y} ›</a>')
             mli = {"@context": "https://schema.org", "@type": "ItemList", "name": f"Keputusan 4D {mn}",
