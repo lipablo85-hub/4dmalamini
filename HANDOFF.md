@@ -570,6 +570,10 @@ Why: Search Console (27-28 Dec) had ~10,800 pages found but never visited and ne
 - `renderUpd()` kept a draw as "next" for 30 minutes after its start, so once the result was in the line still named it (6:30pm at 6:45, also 3pm, 7pm and 9pm).
   Now a started draw is never "next": the line says "Draw in progress" while a result is missing, then names the following draw. The special draw line (`renderSpd()`) is unchanged.
 
+### 31 Dec: month pages name the right companies and months
+- `/keputusan/YYYY/MM/`: the English line used the Malay month name ("Disember 2026"), and the intro credited only Magnum, Da Ma Cai and Sports Toto. `first3()` in `seo_pages.py` now names
+  the companies whose first prizes the day cards really show (first three of the day), counted from the data on every build, also when only Super J3 is in on the 1st.
+
 ### 31 Dec: 10,000 number pages packed into 20
 Why (owner's ask, 30 Dec: "keep numbers pack into few pages", "lesser than 100", "objective is google can keep"): Search Console had ~10,800 pages found and never visited, mostly
 number pages. In three months they brought 16 clicks, none since 14 Nov, and Google kept 85 of them. A number page was mostly the same words as the next one.
