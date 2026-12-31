@@ -53,7 +53,7 @@ jobs:
           Y=${D%%-*}; M=$(echo "$D" | cut -d- -f2)
           URLS=$(printf '"%s/",' "$S" "$S/ms" "$S/zh" "$S/ta" \
                    "$S/keputusan/$D" "$S/keputusan/$Y/$M" "$S/keputusan/$Y" "$S/keputusan" "$S/4d" \
-                   $(ls -d dist/4d/*-* | sed "s|dist|$S|"))
+                   $(ls -d dist/4d/*-* dist/*-result dist/ms/*-result dist/zh/*-result dist/ta/*-result | sed "s|dist|$S|"))
           BODY=$(printf '{"host":"www.4dmalamini.com","key":"%s","keyLocation":"%s/%s.txt","urlList":[%s]}' \
                    "$KEY" "$S" "$KEY" "${URLS%,}")
           echo "$BODY"
