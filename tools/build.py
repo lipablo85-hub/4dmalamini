@@ -662,7 +662,7 @@ def main() -> None:
         live["X"] = {d: xj[d] for d in sorted(xj)[-4:]}
     (out / "live.json").write_text(json.dumps(live, separators=(",", ":")))
     opyear = "\n".join(
-        f"/{pf}{sl}/20*\n  Cache-Control: public, max-age=86400, stale-while-revalidate=604800"
+        f"/{pf}{sl}/20*\n  Cache-Control: public, max-age=600"
         for pf in ("", "ms/", "zh/", "ta/")
         for sl in ("magnum-4d-result", "da-ma-cai-result", "sports-toto-result", "gd-lotto-result",
                    "9-lotto-result", "singapore-4d-result", "cash-sweep-result", "sabah-88-4d-result", "sandakan-4d-result",
