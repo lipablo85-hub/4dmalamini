@@ -267,13 +267,13 @@ def build(site) -> None:
 
         def sched(y):
             """One year's table: results for draws already held, else that the date is confirmed and on whose calendar."""
-            rows = ""
+            rows, hd = "", {d.strftime("%Y%m%d") in m for d in allsp if d.year == y}   # {True} all held, {False} none yet, both: mixed
             for d in [d for d in allsp if d.year == y]:
                 k, by = d.strftime("%Y%m%d"), SRC.get(d.isoformat())
                 st = (f'<a class="ok" href="{site.u("keputusan/" + d.isoformat() + "/")}"><span class="mono">{" · ".join(v for _, v in top3(k))}</span><small>{esc(" · ".join(c for c, _ in top3(k)))} ›</small></a>' if k in m
                       else f'<span class="up">{esc(z["conf"])}</span>' + (f'<small>{esc(z["by"].format(c=cname(by)))}</small>' if by else ""))
                 rows += f'<tr><td class="dt">{esc(fd(d, False))}<small>{WD[lang][d.weekday()]}</small></td><td>{st}</td></tr>'
-            return (f'<h2>{esc(x["sch"].format(y=y))}</h2>' + (f'<div class="card"><table><tr><th>{esc(x["st"][0])}</th><th>{esc(e["res"] if y < yr or any(d.year == y and d.strftime("%Y%m%d") in m for d in allsp) else z["stat"])}</th></tr>{rows}</table></div>'
+            return (f'<h2>{esc(x["sch"].format(y=y))}</h2>' + (f'<div class="card"><table><tr><th>{esc(x["st"][0])}</th><th>{esc(e["res"] if y < yr or len(hd) == 1 and True in hd else x["done"] if len(hd) == 2 else z["stat"])}</th></tr>{rows}</table></div>'
                     if rows else f'<p>{esc(e["nod"].format(y=y))}</p>'))
         sp1 = "" if lang == "zh" else " "
         cnt = {y: sum(d.year == y for d in allsp) for y in range(yr - 4, yr + 1)}
