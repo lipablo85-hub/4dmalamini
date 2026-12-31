@@ -423,11 +423,11 @@ class Site:
             nav, ld = self.crumbs([("4D Malam Ini", ""), ("Keputusan", "keputusan/"), (y, None)])
             onames = [nm for k, nm, _, _ in OPS if any(k in has[d] for d in ds)]
             title = f"Keputusan 4D {y} · Arkib Past Result Magnum, Toto | 4D Malam Ini"
-            desc = (f"Arkib keputusan 4D {y}: {len(ds)} tarikh cabutan dari {self.date_sh(ds[0])} hingga {self.date_sh(ds[-1])}, "
+            desc = (f"Arkib keputusan 4D {y}: {len(ds)} tarikh cabutan " + (f"dari {self.date_sh(ds[0])} hingga {self.date_sh(ds[-1])}, " if len(ds) > 1 else f"setakat ini, {self.date_sh(ds[0])}, ")
                     + ", ".join(onames[:4]) + (f" dan {len(onames) - 4} lagi" if len(onames) > 4 else "") + ".")
             body = (f'{nav}<h1>Keputusan 4D {y}<small><span lang="en">4D results {y} archive</span> · '
                     f'<span lang="zh-Hans">{y}年万字成绩档案</span></small></h1>'
-                    f'<p>{len(ds)} tarikh cabutan, {self.date_ms(ds[0])} – {self.date_ms(ds[-1])}. Pilih bulan:</p>'
+                    f'<p>{len(ds)} tarikh cabutan, {self.date_ms(ds[0])}{f" – {self.date_ms(ds[-1])}" if len(ds) > 1 else ""}. Pilih bulan:</p>'
                     f'<div class="mg">{"".join(cells)}</div>'
                     f'<h2>Cabutan terakhir {y}</h2>' + daycards(ds[-12:][::-1])
                     + f'<div class="pn">{prev}{nxt}</div><a class="arch" href="{self.u("keputusan/")}">Semua tahun ›</a>')
@@ -440,7 +440,7 @@ class Site:
 
         # ---- top archive hub ----
         ycards = "".join(f'<a href="{self.u(f"keputusan/{y}/")}"><b>{y}</b><small>{len(by_y[y])} tarikh cabutan<br>'
-                         f'{self.date_sh(by_y[y][0])[5:]} – {self.date_sh(by_y[y][-1])[5:]}</small></a>' for y in years)
+                         f'{self.date_sh(by_y[y][0])[5:]}{" – " + self.date_sh(by_y[y][-1])[5:] if len(by_y[y]) > 1 else ""}</small></a>' for y in years)
         nav, ld = self.crumbs([("4D Malam Ini", ""), ("Keputusan", None)])
         self.page("keputusan/", "Arkib keputusan 4D Malaysia — Magnum, Toto, Da Ma Cai | 4D Malam Ini",
                   f"Semua keputusan 4D Magnum, Sports Toto dan Da Ma Cai dari {self.date_ms(self.dates[0])} hingga {self.date_ms(last)}. "

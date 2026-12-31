@@ -180,18 +180,26 @@ YT = {
  "en": {"h1": "{n} Results {y}", "ttl": "{n} Results {y} — Full Year Archive | 4D Malam Ini",
         "dsc": "Every {n} result in {y}: {c} draws from {a} to {b}. First, second and third prize for each draw date.",
         "lead": "{c} {n} draw dates in {y}, {a} – {b}. Tap a date for the full result including special and consolation prizes.",
+        "dsc1": "Every {n} result in {y}: {c} draw{s} so far, on {a}. First, second and third prize for each draw date.",
+        "lead1": "{c} {n} draw{s} in {y} so far, on {a}. Tap the date for the full result including special and consolation prizes.",
         "yrs": "Other years", "all": "All {n} results ›", "mon": "{m} {y}"},
  "ms": {"h1": "Keputusan {n} {y}", "ttl": "Keputusan {n} {y} — Arkib Penuh Setahun | 4D Malam Ini",
         "dsc": "Semua keputusan 4D {n} tahun {y}: {c} cabutan dari {a} hingga {b}. Hadiah pertama, kedua dan ketiga setiap tarikh.",
         "lead": "{c} tarikh cabutan {n} dalam {y}, {a} – {b}. Tekan tarikh untuk keputusan penuh termasuk hadiah istimewa dan saguhati.",
+        "dsc1": "Semua keputusan 4D {n} tahun {y}: {c} cabutan setakat ini, pada {a}. Hadiah pertama, kedua dan ketiga setiap tarikh.",
+        "lead1": "{c} cabutan {n} dalam {y} setakat ini, pada {a}. Tekan tarikh untuk keputusan penuh termasuk hadiah istimewa dan saguhati.",
         "yrs": "Tahun lain", "all": "Semua keputusan {n} ›", "mon": "{m} {y}"},
  "zh": {"h1": "{y}年{n}开奖记录", "ttl": "{y}年{n}开奖记录 — 全年万字成绩档案 | 4D Malam Ini",
         "dsc": "{y}年{n}全部开奖记录：{c} 期，{a} 至 {b}。每期头奖、二奖、三奖。",
         "lead": "{y}年{n}共 {c} 期开奖，{a} – {b}。点击日期查看完整成绩，包括特别奖和安慰奖。",
+        "dsc1": "{y}年{n}全部开奖记录：至今 {c} 期，{a}。每期头奖、二奖、三奖。",
+        "lead1": "{y}年{n}至今共 {c} 期开奖，{a}。点击日期查看完整成绩，包括特别奖和安慰奖。",
         "yrs": "其他年份", "all": "全部{n}成绩 ›", "mon": "{y}年{m}"},
  "ta": {"h1": "{n} {y} முடிவுகள்", "ttl": "{n} {y} முடிவுகள் — முழு ஆண்டு காப்பகம் | 4D Malam Ini",
         "dsc": "{y} ஆம் ஆண்டின் அனைத்து {n} 4D முடிவுகள்: {a} முதல் {b} வரை {c} குலுக்கல். ஒவ்வொரு தேதிக்கும் முதல், இரண்டாம், மூன்றாம் பரிசு.",
         "lead": "{y} இல் {c} {n} குலுக்கல் தேதிகள், {a} – {b}. முழு முடிவுக்கு தேதியை தட்டவும்.",
+        "dsc1": "{y} ஆம் ஆண்டின் அனைத்து {n} 4D முடிவுகள்: இதுவரை {c} குலுக்கல், {a}. ஒவ்வொரு தேதிக்கும் முதல், இரண்டாம், மூன்றாம் பரிசு.",
+        "lead1": "{y} இல் இதுவரை {c} {n} குலுக்கல், {a}. முழு முடிவுக்கு தேதியை தட்டவும்.",
         "yrs": "மற்ற ஆண்டுகள்", "all": "அனைத்து {n} முடிவுகள் ›", "mon": "{m} {y}"},
 }
 ZHMON = ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"]
@@ -340,19 +348,20 @@ def build(site) -> None:
                         + f'</td>{dtd(r)}<td class="n">{" · ".join(r[2][:3])}</td></tr>' for r in g[mm]) + "</table>"
                     for mm in sorted(g))
                 fa, la = fd(rs[0][0], lang), fd(rs[-1][0], lang)
-                sub = dict(n=nm, y=yy, c=len(rs), a=fa, b=la)
+                sub = dict(n=nm, y=yy, c=len(rs), a=fa, b=la, s="" if len(rs) == 1 else "s")
+                one = "1" if fa == la else ""   # a new year starts with one draw day: no "from 1 Jan to 1 Jan"
                 ynav, ybld = site.crumbs([(x["home"], pre), (f(x["crumb"]), f"{pre}{slug}/"), (yy, None)])
                 yalts = "".join(f'<link rel="alternate" hreflang="{LANGS[l][0]}" href="{site.site}{LANGS[l][1]}{slug}/{yy}/">' for l in LANGS) \
                     + f'<link rel="alternate" hreflang="x-default" href="{site.site}{slug}/{yy}/">'
-                ybody = (f'<div class="opp" style="--c:{col}">{lng(lang, f"{slug}/{yy}/")}{ynav}<h1>{esc(y_["h1"].format(**sub))}<small>{fa} – {la}</small></h1>'
-                         f'<p class="lead">{esc(y_["lead"].format(**sub))}</p>'
+                ybody = (f'<div class="opp" style="--c:{col}">{lng(lang, f"{slug}/{yy}/")}{ynav}<h1>{esc(y_["h1"].format(**sub))}<small>{fa if one else f"{fa} – {la}"}</small></h1>'
+                         f'<p class="lead">{esc(y_["lead" + one].format(**sub))}</p>'
                          f'<h2>{esc(y_["yrs"])}</h2><div class="chips yr">{ychips}</div>'
                          + secs + f'<div class="cta"><a class="p" href="{site.u(f"{pre}{slug}/")}">{esc(y_["all"].format(n=nm))}</a>'
                          f'<a href="{site.u(f"keputusan/{yy}/")}">{esc(x["archive"])} {yy}</a></div></div>')
                 yld = {"@context": "https://schema.org", "@type": "Dataset", "license": "https://creativecommons.org/licenses/by/4.0/", "name": y_["h1"].format(**sub), "inLanguage": hl,
-                       "description": f(y_["dsc"]).format(**sub), "url": site.site + f"{pre}{slug}/{yy}/", "isAccessibleForFree": True,
+                       "description": f(y_["dsc" + one]).format(**sub), "url": site.site + f"{pre}{slug}/{yy}/", "isAccessibleForFree": True,
                        "license": site.site + "data-policy/", "temporalCoverage": f"{d8(rs[0][0]).isoformat()}/{d8(rs[-1][0]).isoformat()}",
                        "creator": {"@type": "Organization", "name": "4D Malam Ini", "url": site.site}}
-                site.page(f"{pre}{slug}/{yy}/", y_["ttl"].format(**sub), f(y_["dsc"]).format(**sub), ybody, hl,
+                site.page(f"{pre}{slug}/{yy}/", y_["ttl"].format(**sub), f(y_["dsc" + one]).format(**sub), ybody, hl,
                           [ybld, yld], d8(rs[-1][0]).isoformat(), head=head0 + yalts)
     RG.build(site, card, fd, lng, head0, LANGS, T, DAY)   # the three East Malaysia draws on one page
