@@ -558,6 +558,14 @@ Why: Search Console (27-28 Dec) had ~10,800 pages found but never visited and ne
   the "eight a year", Chinese New Year and "last Tuesday" sentences are counted from the archive and drop out by themselves when no longer true. `CNY` has dates to 2030.
 - Malay, Chinese and Tamil wording: not yet read by a native speaker.
 
+### 31 Dec: New Year switch tested (branch `new-year-2027`)
+- The results job, the build and `/api/live` were played from 31 Dec 2026 to 3 Jan 2027 on a copy with made-up draws and a faked clock. The switch itself works: new date, month, year and
+  company-year pages, sitemap-results-2027.xml, menus, checker, counts. No old page is lost; numbering goes 470/26 -> 471/27, Sandakan starts at 001/27.
+- Fixed on the way: a year with one draw day no longer reads "1 draws from 1 Jan to 1 Jan" (`dsc1` / `lead1` in `op_pages.py`, year hub and archive hub); a home page left open over
+  New Year gets the new year in its year list (`newYear()`); the about page's (c) year follows the newest draw.
+- `_fetch9()`: 9lotto.com shows no draw date in the text we read, so a draw counts as new when its number is higher. If the page ever writes the new year beside the old draw (1597/2026 -> 1597/2027), the
+  old numbers would have been saved as 1 January's. The same 23 numbers as the last saved draw are now never taken (`NUMS9`).
+
 ### 30 Dec: "Next draw" moves on as soon as a draw is over
 - `renderUpd()` kept a draw as "next" for 30 minutes after its start, so once the result was in the line still named it (6:30pm at 6:45, also 3pm, 7pm and 9pm).
   Now a started draw is never "next": the line says "Draw in progress" while a result is missing, then names the following draw. The special draw line (`renderSpd()`) is unchanged.

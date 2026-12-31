@@ -385,6 +385,7 @@ def parse_9lotto(text: str) -> dict | None:
 N7, N9 = "9 Lotto 4D", "9 Lotto 4D 9PM"   # one draw a day at 7pm (N9: old label, no longer used)
 HIST9: list = []   # [(date, slot 7|9, (year, number))] of saved 9 Lotto draws, oldest first; filled by main()
 _PAGE9: dict = {}
+NUMS9: list = []   # the 23 numbers of the newest saved 9 Lotto draw; filled by main()
 
 
 def _slot9(key, now) -> int | None:
@@ -447,6 +448,10 @@ def _fetch9(day: dt.date, want: int) -> dict | None:
         return None
     last = HIST9[-1][2] if HIST9 else (0, 0)
     if _drawkey(r["draw_no"]) <= last:   # still showing a draw we already have
+        return None
+    if NUMS9 and r["top"] + r["sp"] + r["co"] == NUMS9:
+        # same 23 numbers under a newer number: the page wrote the new year beside the old draw (1597/2026 -> 1597/2027)
+        log(f"9 Lotto: {r['draw_no']} still shows the numbers of the last saved draw, not taken")
         return None
     return dict(r, operator=N7)
 
@@ -851,6 +856,7 @@ def main() -> int:
             LAST_NO["GD Lotto 4D"] = f'{int(gd[k]["draw_no"].split("/")[0]) + len(gd) - 1 - k}/{gd[-1]["date"][:4]}'
         for r in sorted((r for r in rows if r["operator"] in (N7, N9)), key=lambda r: (r["date"], r["operator"] == N9)):
             HIST9.append((dt.date.fromisoformat(r["date"]), 9 if r["operator"] == N9 else 7, _drawkey(r["draw_no"])))
+            NUMS9[:] = [r[c] for c in COLS[3:]]
         new = []
         fixed = 0
         for name, fn in FETCHERS:
