@@ -1,10 +1,19 @@
 name: check
 on:
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 5
     steps:
-      - name: Probe placeholder (rewrite freely)
-        run: echo "nothing to check"
+      - uses: actions/checkout@v4
+      - name: Read only, nothing saved
+        run: |
+          TZ=Asia/Kuala_Lumpur date
+          echo "PENDING: $(python3 tools/fetch_results.py --csv malaysia_4d_draws_2021-2026.csv --pending)"
+          python3 tools/fetch_results.py --csv malaysia_4d_draws_2021-2026.csv --dry-run || true
+          git status --short
+          echo "LIVE $(curl -s https://www.4dmalamini.com/api/live | head -c 1500)"
+          echo "SAVED $(curl -s https://www.4dmalamini.com/live.json | grep -o '"J":"[^"]*' | tail -c 130)"
