@@ -80,19 +80,22 @@ T = {
 }
 # Super J3 & J9 share one page but are two draws: the opening sentence and the description name each with its own date and
 # prizes, newest first (J3 leads between 3pm and 9pm). `part` / `dpart` is written once per draw.
+# The Latin name Chinese readers also type, added to the Chinese page titles
+LATIN = {"magnum-4d-result": "Magnum 4D", "da-ma-cai-result": "Da Ma Cai", "sports-toto-result": "Sports Toto", "gd-lotto-result": "GD Lotto",
+         "cash-sweep-result": "Cash Sweep", "sabah-88-4d-result": "Sabah 88", "sandakan-4d-result": "Sandakan 4D"}
 TWO = {
- "en": dict(ses=("J3 (3pm)", "J9 (9pm)"), lead="Latest {n} results. {parts} {sched} On draw nights this page and the live board update as soon as the numbers are out.",
+ "en": dict(ses=("J3 (3pm)", "J9 (9pm)"), title="{n} Result Today 3PM & 9PM – {d} | 4D Malam Ini", lead="Latest {n} results. {parts} {sched} On draw nights this page and the live board update as soon as the numbers are out.",
             part="{s}, {day} {d}: 1st prize {a}, 2nd prize {b} and 3rd prize {c}.", join=" ",
-            desc="{n} results. {parts} Full Special and Consolation numbers, last 10 draws. {live}", dpart="{k} {d}: 1st {a}, 2nd {b}, 3rd {c}."),
- "ms": dict(ses=("J3 (3 petang)", "J9 (9 malam)"), lead="Keputusan terkini {n}. {parts} {sched} Pada malam cabutan, halaman ini dan papan langsung dikemas kini sebaik nombor keluar.",
+            desc="{n} results. {parts} Full Special and Consolation numbers, last {h} draws. {live}", dpart="{k} {d}: 1st {a}, 2nd {b}, 3rd {c}."),
+ "ms": dict(ses=("J3 (3 petang)", "J9 (9 malam)"), title="Keputusan {n} 3PM & 9PM – {d} | 4D Malam Ini", lead="Keputusan terkini {n}. {parts} {sched} Pada malam cabutan, halaman ini dan papan langsung dikemas kini sebaik nombor keluar.",
             part="{s}, {day}, {d}: hadiah pertama {a}, kedua {b} dan ketiga {c}.", join=" ",
-            desc="Keputusan {n}. {parts} Istimewa dan Saguhati penuh, 10 cabutan lepas. {live}", dpart="{k} {d}: Pertama {a}, Kedua {b}, Ketiga {c}."),
- "zh": dict(ses=("J3（下午3点）", "J9（晚上9点）"), lead="{n}最新成绩：{parts}{sched}开彩夜号码一开出，本页与直播成绩板即刻更新。",
+            desc="Keputusan {n}. {parts} Istimewa dan Saguhati penuh, {h} cabutan lepas. {live}", dpart="{k} {d}: Pertama {a}, Kedua {b}, Ketiga {c}."),
+ "zh": dict(ses=("J3（下午3点）", "J9（晚上9点）"), title="今日{n}万字成绩 3PM & 9PM – {d} | 4D Malam Ini", lead="{n}最新成绩：{parts}{sched}开彩夜号码一开出，本页与直播成绩板即刻更新。",
             part="{s}{d}，{day}，头奖 {a}，二奖 {b}，三奖 {c}。", join="",
-            desc="{n}万字成绩。{parts}完整特别奖与安慰奖、最近10期成绩。{live}", dpart="{k} {d}：头奖 {a}，二奖 {b}，三奖 {c}。"),
- "ta": dict(ses=("J3 (மதியம் 3)", "J9 (இரவு 9)"), lead="சமீபத்திய {n} முடிவுகள். {parts} {sched} குலுக்கல் இரவுகளில் எண்கள் வந்தவுடன் இந்தப் பக்கமும் நேரலைப் பலகையும் புதுப்பிக்கப்படும்.",
+            desc="{n}万字成绩。{parts}完整特别奖与安慰奖、最近{h}期成绩。{live}", dpart="{k} {d}：头奖 {a}，二奖 {b}，三奖 {c}。"),
+ "ta": dict(ses=("J3 (மதியம் 3)", "J9 (இரவு 9)"), title="{n} முடிவுகள் 3PM & 9PM – {d} | 4D Malam Ini", lead="சமீபத்திய {n} முடிவுகள். {parts} {sched} குலுக்கல் இரவுகளில் எண்கள் வந்தவுடன் இந்தப் பக்கமும் நேரலைப் பலகையும் புதுப்பிக்கப்படும்.",
             part="{s}, {day}, {d}: முதல் பரிசு {a}, இரண்டாம் {b}, மூன்றாம் {c}.", join=" ",
-            desc="{n} முடிவுகள். {parts} சிறப்பு & ஆறுதல் எண்கள், கடைசி 10 குலுக்கல். {live}", dpart="{k} {d}: முதல் {a}, இரண்டாம் {b}, மூன்றாம் {c}."),
+            desc="{n} முடிவுகள். {parts} சிறப்பு & ஆறுதல் எண்கள், கடைசி {h} குலுக்கல். {live}", dpart="{k} {d}: முதல் {a}, இரண்டாம் {b}, மூன்றாம் {c}."),
 }
 
 
@@ -105,6 +108,8 @@ def put_name(s, nm):
     return s.replace("{n}", nm)
 
 
+SINCE = {"en": [("since November 2021", "since {d}")], "ms": [("sejak November 2021", "sejak {d}")],
+         "zh": [("2021年11月以来", "{d}以来")], "ta": [("நவம்பர் 2021 முதல்", "{d} முதல்")]}
 GUIDE = {"M": "magnum-4d/", "D": "da-ma-cai-1-3d/", "T": "sports-toto-4d/"}
 LIVE = {"en": {"wss": "Live from 7pm.", "daily": "Live from 7pm.", "sg": "Live from 6:30pm.", "twice": "Live at 3pm and 9pm."},
         "ms": {"wss": "Langsung dari 7 malam.", "daily": "Langsung dari 7 malam.", "sg": "Langsung dari 6:30 petang.", "twice": "Langsung 3 petang dan 9 malam."},
@@ -289,7 +294,7 @@ def build(site) -> None:
             if multi:
                 for k in [k for k in keys if k != lk and rows[k]]:
                     cards += card(k, rows[k][-1], lang, x, f"{nm} · {lab9(k)}")
-            hist = sorted((r + (k,) for k in keys for r in rows[k][-10:]), key=lambda r: (r[0], r[3] == "K"), reverse=True)[:10]
+            hist = sorted((r + (k,) for k in keys for r in rows[k][-(14 if multi else 10):]), key=lambda r: (r[0], r[3] == "K"), reverse=True)[:28 if multi else 10]
             trs = "".join(f'<tr><td><a href="{site.u(f"keputusan/{d8(r[0]).isoformat()}/")}">{fd(r[0], lang)}</a>'
                           + (f' <small style="color:#A9B4CC">{x["t9"][1 if r[3] == "K" else 0]}</small>' if len(keys) > 1 else "")
                           + f'</td>{dtd(r)}<td class="n">{" · ".join(r[2][:3])}</td></tr>' for r in hist)
@@ -302,6 +307,10 @@ def build(site) -> None:
             ychips = "".join(f'<a href="{site.u(f"{pre}{slug}/{yy}/")}">{yy}<small>{len(yrs[yy])}</small></a>' for yy in ylist)
             faq = [(f(q), f(a_).replace("{when}", f(x["when"][sk])) if "{when}" in a_ else f(a_)) for q, a_ in x["faq"]]
             faq = [(q, a_.replace("{when}", f(x["when"][sk]))) for q, a_ in faq]
+            first = min(rows[k][0][0] for k in keys if rows[k])
+            if first[:6] != "202111":
+                for a_, b_ in SINCE[lang]:
+                    faq = [(q, t.replace(a_, b_.format(d=fd(first, lang)))) for q, t in faq]
             home = site.u(pre)
             links = [f'<a class="p" href="{home}#rc-{lk}">{x["live"]}</a>', f'<a href="{home}">{x["more"]}</a>', f'<a href="{site.u("keputusan/")}">{x["archive"]}</a>']
             if lk in GUIDE:
@@ -316,7 +325,7 @@ def build(site) -> None:
                 lead = f(w2["lead"]).replace("{sched}", sched).replace("{parts}", parts("part"))
             else:
                 lead = (x["lead"] if no else x["lead"].replace(" (draw {no})", "").replace(" (cabutan {no})", "").replace("，第 {no} 期", "").replace(" (குலுக்கல் {no})", "")).replace("{n}", nm).replace("{sched}", sched).format(day=DAY[lang][d8(d).weekday()], d=fd(d, lang), no=no, a=n[0], b=n[1], c=n[2])
-            body = (f'<div class="opp" style="--c:{col}">{lng(lang, slug + "/")}{nav}<h1>{esc(f(x["h1"]))}<small>{DAY[lang][d8(d).weekday()]}, {fd(d, lang)}{(" · " + x["draw"] + " " + esc(no)) if no else ""}</small></h1>'
+            body = (f'<div class="opp" style="--c:{col}">{lng(lang, slug + "/")}{nav}<h1>{esc(f(x["h1"]))}<small>{DAY[lang][d8(d).weekday()]}, {fd(d, lang)}{(" · " + x["draw"] + " " + esc(no)) if no else " · 3PM &amp; 9PM" if multi else ""}</small></h1>'
                     f'<p class="lead">{esc(lead)}</p>{SPN.note(site, lang, keys, fd)}<div class="cta">{links[0]}</div>{cards}<div class="cta">{"".join(links[1:])}</div>'
                     f'<h2>{esc(f(x["prev"]))}</h2><table><tr><th>{x["date"]}</th>{dth}<th>{x["top"]}</th></tr>{trs}</table>'
                     + prizes(keys[0], lang, nm, x["p"]) + stats(keys, rows, lang, nm) +
@@ -325,8 +334,10 @@ def build(site) -> None:
                     f'<h2>{esc(f(x["faqh"]))}</h2>' + "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a_)}</p></details>" for q, a_ in faq) + "</div>")
             fql = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a_}} for q, a_ in faq]}
             alts = "".join(f'<link rel="alternate" hreflang="{LANGS[l][0]}" href="{site.site}{LANGS[l][1]}{slug}/">' for l in LANGS) + f'<link rel="alternate" hreflang="x-default" href="{site.site}{slug}/">'
-            title = f(x["title"]).replace("{d}", fd(d, lang))
-            desc = f(w2["desc"] if multi else x["desc"]).replace("{parts}", parts("dpart") if multi else "").replace("{live}", LIVE[lang][sk]).replace("{d}", fd(d, lang)).replace("{a}", n[0]).replace("{b}", n[1]).replace("{c}", n[2])
+            # Searches for this page name the session ("super j3 result 9pm") and, in Chinese, often the company's Latin name
+            title = (w2["title"] if multi else x["title"].replace("万字成绩", f"万字成绩 {LATIN[slug]}") if slug in LATIN and lang == "zh" else x["title"])
+            title = f(title).replace("{d}", fd(d, lang))
+            desc = f(w2["desc"] if multi else x["desc"]).replace("{parts}", parts("dpart") if multi else "").replace("{h}", str(len(hist))).replace("{live}", LIVE[lang][sk]).replace("{d}", fd(d, lang)).replace("{a}", n[0]).replace("{b}", n[1]).replace("{c}", n[2])
             ld_d = {"@context": "https://schema.org", "@type": "Dataset", "license": "https://creativecommons.org/licenses/by/4.0/", "name": title.split(" | ")[0], "inLanguage": hl,
                     "description": desc, "url": site.site + path, "isAccessibleForFree": True,
                     "license": site.site + "data-policy/", "temporalCoverage": f"{d8(min(r[0] for k in keys for r in rows[k])).isoformat()}/{d8(d).isoformat()}",

@@ -593,3 +593,15 @@ number pages. In three months they brought 16 clicks, none since 14 Nov, and Goo
 - **After every change here:** `python3 tools/check_numbers.py dist` (each number once, 190,000+ wins equal to the CSV, every link lands, no old address left).
 - **Undo:** revert this commit and push; the 10,000 pages come back at their old addresses. Browsers may remember a redirect for up to a day.
 - Malay, Chinese and Tamil wording: not yet read by a native speaker.
+
+### 31 Dec: company pages linked from every inner page, Super J3 & J9 wording (branch google-hubs)
+Why: Search Console, read 31 Dec. Nov 3-13 the 32 company pages that showed in Google brought 64 of 220 clicks and 4,150 of 12,000 impressions (116 different J3/J9 searches, ~1,960 impressions, position 7 to 9).
+A Google core update began on 10 Nov, impressions fell on 12-13 Nov, and 266 of the 269 addresses Google has visited since 14 Nov were left out. `/ms/super-j3-j9-result/` was last visited on 5 Nov.
+No other site links here. The pages have no technical fault.
+- **`FCO` in `seo_pages.py`:** ten company links in the page's language at the foot of every page made by `page()`. English, Chinese and Tamil company pages had links from 8-13 pages, now about 200. ~170 bytes gzipped a page.
+- **Super J3 & J9:** titles name 3PM & 9PM (that is how people search), 28 past draws (14 days) instead of 10. Chinese company titles add the Latin name (`LATIN`).
+- **"Every win since November 2021"** in the company FAQ now gives the real first date for 9 Lotto and Super J3 & J9 (`SINCE`).
+- Date pages: numeric date under the heading (5/11/2026, as people type it) and one link to today's results.
+- Number pages: the "Latest 1st prizes" table no longer runs 4 px past a 360 px wide screen.
+- IndexNow (Bing) is also told about the company pages.
+- Undo: revert this commit. No address, sitemap entry, result or home page changes.
