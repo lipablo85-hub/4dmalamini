@@ -8,11 +8,11 @@ with sync_playwright() as p:
         for w,h,act,want in ((800,600,None,0),(800,600,'wheel',1),(800,600,'click',1),(360,800,None,1),(1366,768,None,1),(1600,1600,None,0)):
             c=b.new_context(viewport={'width':w,'height':min(h,900)},screen={'width':w,'height':h},service_workers='block'); c.add_init_script("Object.defineProperty(Navigator.prototype,'webdriver',{get:()=>false,configurable:true})")
             n=[]; er=[]
-            def rt(r,n=n):
+            def rt(r):
                 u=r.request.url
                 if 'gtag/js' in u: n.append(1)
                 r.fulfill(status=200,content_type='application/javascript',body='') if ('google' in u or 'doubleclick' in u) else r.continue_()
-            c.route('**/*',rt); g=c.new_page(); g.on('pageerror',lambda e,er=er:er.append(str(e)[:100])); g.goto(S+path,wait_until='load'); g.wait_for_timeout(5500)
+            c.route('**/*',rt); g=c.new_page(); g.on('pageerror',lambda e:er.append(str(e)[:100])); g.goto(S+path,wait_until='load'); g.wait_for_timeout(5500)
             a=len(n)
             if act=='wheel': g.mouse.move(300,300); g.mouse.wheel(0,300)
             if act=='click': g.mouse.click(4,300)

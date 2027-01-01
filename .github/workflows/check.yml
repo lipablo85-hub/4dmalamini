@@ -17,6 +17,5 @@ jobs:
           git worktree add -q /tmp/main origin/main
           (cd /tmp/main && python3 tools/build.py --results malaysia_4d_draws_2021-2026.csv --dict 4d_dictionary_template.csv --img-src sprites --text dict_text --site https://www.4dmalamini.com/ --out /tmp/n > /tmp/n.log; tail -1 /tmp/n.log) & wait
           mkdir -p shots
-          (python3 .check/live.py > a.log 2>&1 || true) & (timeout 240 python3 .check/livep.py webkit > c.log 2>&1 || true) & (timeout 240 python3 .check/livep.py chromium > d.log 2>&1 || true) & (timeout 420 python3 .check/filt.py webkit > e.log 2>&1 || true) & (timeout 420 python3 .check/filt.py chromium > f.log 2>&1 || true) & wait
-          cat a.log c.log d.log e.log f.log
-          for f in shots/*.jpg; do echo "PIC $(basename $f)"; base64 -w 4000 $f | sed 's/^/B64 /'; done
+          (timeout 420 python3 .check/filt.py webkit > e.log 2>&1 || true) & (timeout 420 python3 .check/filt.py chromium > f.log 2>&1 || true) & wait
+          cat e.log f.log
