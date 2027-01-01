@@ -1,10 +1,27 @@
 name: check
 on:
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 8
     steps:
-      - name: Probe placeholder (rewrite freely)
-        run: echo "nothing to check"
+      - name: Read-only look at the live site (light, one request at a time)
+        run: |
+          H=www.4dmalamini.com; S=https://$H
+          c() { curl -sS -m 15 "$@"; }
+          echo "## redirects"; for u in http://$H/ http://4dmalamini.com/ https://4dmalamini.com/ http://$H/4d/0000-0499/; do c -o /dev/null -w "$u %{http_code} -> %{redirect_url}\n" $u; done
+          echo "## headers"; for p in / /ms/ /keputusan/ /4d/0000-0499/ /live.json /sw.js /nope-404-test /4d/1234/ /privacy/; do echo "== $p"; c -D - -o /dev/null $S$p | grep -iE '^(HTTP|strict|content-security|x-|referrer|permissions|cache|access-control|server|location|content-type|set-cookie|nel|report)' ; done
+          echo "## api"; c -D - -o /tmp/a $S/api/live | tr -d '\r'; head -c 300 /tmp/a; echo; jq -c '{t,err,ops:(.ops|map_values({d,no}))}' /tmp/a
+          for m in POST PUT DELETE OPTIONS; do c -o /dev/null -w "$m /api/live %{http_code}\n" -X $m $S/api/live; done
+          echo "## private files"; for p in .git/config .git/HEAD .env .dev.vars .htaccess _headers _redirects _worker.js HANDOFF.md README.md netlify.toml .wrangler/ tools/build.py functions/api/live.js api/live.js malaysia_4d_draws_2021-2026.csv admin admin/ wp-admin/ wp-login.php login cdn-cgi/trace; do c -o /tmp/x -w "%{http_code} %{size_download} /$p\n" $S/$p; done
+          echo "## 404 body"; c $S/nope-404-test | grep -iE 'error|exception|stack|trace' | head -3
+          echo "## bad input"; for p in '/?n=%3Cscript%3Ealert(1)%3C/script%3E' '/?lang=%22%3E%3Cb%3EXSSTEST' '/4d/%3Cb%3EXSSTEST/' '/?d=99999999' '/?n=1234&utm_source=%0d%0aX-Test:1' '/?n=1234&utm_source=%3Cb%3EXSSTEST'; do c -D /tmp/h -o /tmp/b -w "%{http_code} $p -> %{redirect_url}" "$S$p"; echo " | echoed: $(grep -c 'XSSTEST\|alert(1)' /tmp/b) injected-header: $(grep -ic '^x-test' /tmp/h)"; done
+          echo "## tls"; for v in 1.0 1.1 1.2 1.3; do f=$(echo $v|tr -d .); curl -s -m 10 -o /dev/null --tlsv$v --tls-max $v $S/live.json --ciphers DEFAULT@SECLEVEL=0 && echo "tls $v ok" || echo "tls $v refused"; done
+          echo | openssl s_client -connect $H:443 -servername $H 2>/dev/null | openssl x509 -noout -issuer -enddate
+          echo "## other copies"; for u in https://4dmalamini.pages.dev/ https://4dmalamini.netlify.app/ https://4d-tonight.netlify.app/ https://main.4dmalamini.pages.dev/; do c -o /tmp/y -w "$u %{http_code} %{redirect_url} %{size_download}\n" $u || true; grep -o '<link rel="canonical"[^>]*>' /tmp/y; done
+          echo "## dns"; for q in "TXT 4dmalamini.com" "TXT _dmarc.4dmalamini.com" "MX 4dmalamini.com" "CAA 4dmalamini.com" "NS 4dmalamini.com" "DS 4dmalamini.com"; do echo "$q: $(dig +short $q @1.1.1.1 | tr '\n' ' ')"; done
+          echo "## domain"; c -L https://rdap.verisign.com/com/v1/domain/4dmalamini.com | jq -c '{status, events:[.events[]|{(.eventAction):.eventDate}], dnssec:.secureDNS.delegationSigned}'
+          echo "## mixed content and outside scripts"; for p in / /zh/ /4d/0000-0499/; do c $S$p | grep -oE '<(script|iframe|link|img)[^>]+(src|href)="(http:)?//[^"]+' | sort | uniq -c; done; c $S/ | grep -o 'cloudflareinsights[^"]*' | head -2
