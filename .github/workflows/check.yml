@@ -4,9 +4,41 @@ on:
 permissions:
   contents: read
 jobs:
-  check:
+  pages:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix: {eng: [chromium, webkit]}
     steps:
-      - name: Probe placeholder (rewrite freely)
-        run: echo "nothing to check"
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10   # v6.0.3
+        with: {fetch-depth: 300}
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1   # v6.3.0
+        with: {python-version: "3.12"}
+      - run: |
+          (pip install -q playwright && python3 -m playwright install --with-deps ${{ matrix.eng }} > /tmp/pw.log 2>&1 || tail -20 /tmp/pw.log) &
+          (python3 tools/build.py --results malaysia_4d_draws_2021-2026.csv --dict 4d_dictionary_template.csv --img-src sprites --text dict_text --site https://www.4dmalamini.com/ --out /tmp/n > /tmp/n.log; tail -1 /tmp/n.log) & wait
+          python3 .check/csp.py ${{ matrix.eng }}
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10   # v6.0.3
+      - run: |
+          echo '{"type":"module"}' > package.json
+          node .check/live.mjs || true
+          cp .check/old_fetch.py tools/old_fetch.py
+          for d in 2026-12-30 2027-01-01; do for s in old_fetch fetch_results; do (python3 tools/$s.py --csv malaysia_4d_draws_2021-2026.csv --date $d --dry-run 2>&1 | sed -E 's/^[0-9-]+ [0-9:]+ //' > /tmp/$s.$d) & done; wait; echo "== $d"; cat /tmp/fetch_results.$d; diff /tmp/old_fetch.$d /tmp/fetch_results.$d && echo "old and new read the same"; done
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10   # v6.0.3
+      - name: The results job's save steps, on a throwaway branch
+        run: |
+          git config user.name "4d-results-bot"; git config user.email "actions@users.noreply.github.com"
+          echo x > push-test.txt; git add push-test.txt; git commit -qm "push test"
+          git pull -q --rebase origin main && git push -q origin HEAD:refs/heads/security-push-test && echo "pull and push work"
+          git push -q origin --delete security-push-test && echo "throwaway branch removed"
