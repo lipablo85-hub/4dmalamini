@@ -4,27 +4,24 @@ on:
 permissions:
   contents: read
 jobs:
-  sources:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    strategy: {fail-fast: false, matrix: {eng: [chromium, webkit]}}
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10   # v6.0.3
+      - run: (pip install -q playwright && python3 -m playwright install --with-deps ${{ matrix.eng }} > /tmp/pw.log 2>&1 || tail -20 /tmp/pw.log); python3 .check/live.py ${{ matrix.eng }}
+  plain:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10   # v6.0.3
+        with: {ref: main, fetch-depth: 300}
       - run: |
-          echo '{"type":"module"}' > package.json
-          node .check/live.mjs || true
-          cp .check/old_fetch.py tools/old_fetch.py
-          for d in 2026-12-30 2027-01-01; do for s in old_fetch fetch_results; do (mkdir -p /tmp/w/$s && cp *.csv extras.json /tmp/w/$s/; python3 tools/$s.py --csv /tmp/w/$s/malaysia_4d_draws_2021-2026.csv --date $d --dry-run 2>&1 | sed -E 's/^[0-9-]+ [0-9:]+ //' > /tmp/$s.$d) & done; wait; echo "== $d"; cat /tmp/fetch_results.$d; diff /tmp/old_fetch.$d /tmp/fetch_results.$d && echo "old and new read the same"; done
-  push:
-    runs-on: ubuntu-latest
-    timeout-minutes: 4
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10   # v6.0.3
-        with: {ref: main}
-      - name: The results job's save steps, on a throwaway branch
-        run: |
-          git config user.name "4d-results-bot"; git config user.email "actions@users.noreply.github.com"
-          echo x > push-test.txt; git add push-test.txt; git commit -qm "push test"
-          git pull -q --rebase origin main && git push -q origin HEAD:refs/heads/security-push-test && echo "pull and push work"
-          git push -q origin --delete security-push-test && echo "throwaway branch removed"
+          set +e; S=https://www.4dmalamini.com; c() { curl -sS -m 15 "$@"; }
+          python3 tools/build.py --results malaysia_4d_draws_2021-2026.csv --dict 4d_dictionary_template.csv --img-src sprites --text dict_text --site $S/ --out /tmp/n | tail -1
+          echo "== headers /"; c -D - -o /dev/null $S/ | grep -iE '^(HTTP|strict|content-sec|permissions|referrer|x-content)'
+          echo "== api"; c -D /tmp/h -o /tmp/a $S/api/live; grep -iE '^(HTTP|x-content)' /tmp/h; jq -c '{err,ops:(.ops|map_values(.d))}' /tmp/a
+          for p in .htaccess live.json sw.js; do c -o /tmp/x -w "%{http_code} /$p\n" $S/$p; done
+          cmp <(c $S/live.json) /tmp/n/live.json && echo "results file equals main"
+          n=0;same=0; for p in $(cd /tmp/n && ls -d */ | grep -v -E 'assets|img|data|4dh|ms/|zh/|ta/' | shuf -n 12 --random-source=<(yes)) $(cd /tmp/n && ls -d keputusan/20*-* 4d/*-* ms/*/ zh/*/ | shuf -n 48 --random-source=<(yes)); do [ -f /tmp/n/$p/index.html ] || continue; n=$((n+1)); c $S/${p%/}/ | cmp -s - /tmp/n/${p%/}/index.html && same=$((same+1)) || echo "differs /$p"; done; echo "pages read $n, equal to the build $same"
