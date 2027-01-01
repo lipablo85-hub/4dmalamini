@@ -624,3 +624,10 @@ Read in GA4 for 3-30 Dec against 5 Nov-2 Dec, without China. Small numbers: 456 
 - Same one-line loader as the 31 Dec filter (`page.template.html`, `seo_pages.py`, `about_pages.py`). On a screen of exactly 800x600, Analytics loads only after a tap, click, key press or mouse wheel, so a real person on such a screen still counts, with their page view. A scroll alone does not count there, because a script can scroll.
 - Every other screen counts as before, short visits included. The page itself opens the same for everyone.
 - A robot with a phone-like screen still counts; nothing in the page can tell it from a person.
+
+### 2 Jan 2027: security check
+- Draw numbers from outside feeds are printed into the pages as they stand, so they are checked twice: `draw_no()` in `fetch_results.py` and again in `build.py` (digits and "/" only, anything else is left blank and the results still go out). The reader opens https addresses only.
+- `/api/live` no longer has a test switch or passes on a source's error text. Jobs are started only by a finished, unsaved draw.
+- `_headers` carries the security rules for `/*`. **A new outside script, a frame or a form to another site must be added to the Content-Security-Policy line first**, or browsers refuse it. Functions' own answers don't get `_headers`; set headers in the Function.
+- Workflows: `deploy.yml` and `check.yml` may only read the repo; actions are pinned to a commit (update the commit and the version comment together). `wrangler` stays at 4.156.2: the open `ws` warning is about its local test server, which we don't use, and no newer version is free of it.
+- Removed as unused: `.wrangler/` (local leftovers), `netlify.toml`, the Apache `.htaccess`.
