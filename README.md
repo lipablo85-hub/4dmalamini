@@ -1,26 +1,5 @@
 # 4D Malam Ini (4dmalamini.com): site package
 
-## Why the live site said "Could not load results"
-The page loaded, but `data/results.e6e293da.json` did not, so the `data/` folder is missing or incomplete on Netlify.
-Netlify drag-and-drop often drops files when a folder has tens of thousands of them (the pictures).
-Check: open https://4dmalamini.com/data/results.e6e293da.json. A 404 means the data was not uploaded.
-The fix is option B below (Netlify builds the site itself from GitHub).
-
-## Option A: quick drag-and-drop (no nightly updates)
-Unzip `4dmalamini-site.zip` and drag the whole folder onto Netlify → Deploys. Then open the data link above to confirm it loads.
-
-## Option B: GitHub + Netlify (recommended, results update by themselves every night)
-1. Create a new GitHub repository (private is fine) and upload everything from `4dmalamini-source.zip`,
-   including the hidden `.github` folder (GitHub Desktop or `git push` keeps it; the web uploader may skip it).
-2. Netlify → your site → Site configuration → Build & deploy → Link repository → pick the repo.
-   `netlify.toml` already sets the build command and the `dist` publish folder.
-3. GitHub → repo → Actions → enable workflows. "Nightly 4D results" then runs every 5 minutes from 7:00 to 8:55 pm
-   (plus 9:30 and 11:30 pm), saves new complete draws to the CSV, and Netlify republishes in 1-2 minutes.
-   Run it once by hand: Actions → Nightly 4D results → Run workflow. The log should say "no complete result" on non-draw days.
-4. If the log shows "Sports Toto 4D: could not fetch", the Toto site is blocking GitHub's servers. Tell me and I'll add a backup source.
-
-GitHub can start scheduled runs a few minutes late at busy times. Results usually appear on the site by about 8:15-8:30 pm.
-
 ## SEO and speed (this build)
 Lighthouse (mobile, slow-phone simulation): home 92-98 performance, 100 SEO / accessibility / best practices;
 number, result and dictionary pages 100 in every category. No layout shift (was 0.39), page freeze 150 ms (was 1,050 ms).
@@ -33,7 +12,7 @@ Pages Google can now index:
 - Structured data: WebSite with search box, Organization, and breadcrumbs on every static page.
 
 After launch:
-1. In Netlify → Domain management, make **www.4dmalamini.com** the primary domain (4dmalamini.com redirects to it). The build uses www everywhere.
+1. Cloudflare redirects 4dmalamini.com to **www.4dmalamini.com**. The build uses www everywhere.
 2. Google Search Console → add www.4dmalamini.com → Sitemaps → submit `sitemap.xml`.
 3. Optional: Bing Webmaster Tools → import from Search Console.
 
@@ -55,7 +34,7 @@ Upload everything inside `dist/` to your web folder (e.g. `public_html/4d/`). Ke
 | `data/dict.<hash>.txt` | Dictionary meanings (only created once the template has content). Loads only when the Dictionary tab opens | — |
 | `sw.js` | Offline support + instant repeat visits (works on https only) | <1 KB |
 | `manifest.webmanifest`, `icon*.png`, `icon.svg` | "Add to Home Screen" app icon | ~8 KB |
-| `.htaccess` (Apache / cPanel) or `_headers` (Netlify / Cloudflare Pages) | Compression + cache rules | — |
+| `_headers` (Cloudflare Pages) | Cache and security rules | — |
 
 Measured on a simulated slow 4G phone (4× slower CPU), gzip on: last night's results visible in ~0.6 s (previous single-file version: ~1.3 s); fully interactive in ~1.3 s.
 

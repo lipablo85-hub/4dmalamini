@@ -35,6 +35,8 @@ def log(msg: str) -> None:
 
 
 def get(url: str, headers: dict | None = None, timeout: int = 20) -> bytes:
+    if not url.startswith("https://"):   # Da Ma Cai's feed names the next address itself: never a local file or plain http
+        raise ValueError("not an https address")
     req = urllib.request.Request(url, headers={"User-Agent": UA, **(headers or {})})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
@@ -43,6 +45,12 @@ def get(url: str, headers: dict | None = None, timeout: int = 20) -> bytes:
 def d4(x) -> str | None:
     s = str(x).strip()
     return s.zfill(4) if re.fullmatch(r"\d{1,4}", s) else None
+
+
+def draw_no(x) -> str:
+    """The draw number goes into every page as it stands, so it is digits and "/" (470/26, 5581) or nothing."""
+    s = re.sub(r"\s", "", str(x or ""))
+    return s if re.fullmatch(r"\d{1,6}(/\d{2,4})?", s, re.A) else ""
 
 
 def complete(top, sp, co) -> bool:
@@ -718,7 +726,7 @@ def manual_rows(path: Path) -> list:
             log(f"manual line {i}: bad date {d!r}, skipped"); continue
         if op not in names or not all(nums):
             log(f"manual line {i}: {op} {d} needs a known operator and all 23 four-digit numbers, skipped"); continue
-        out.append(dict(zip(COLS, [op, d, (r.get("draw_no") or "").strip()] + nums)))
+        out.append(dict(zip(COLS, [op, d, draw_no(r.get("draw_no"))] + nums)))
     return out
 
 
@@ -805,7 +813,7 @@ def refresh_estimates(path: Path, day: dt.date, dry: bool) -> None:
 
 
 def row_of(r: dict, day: dt.date) -> dict:
-    vals = [r["operator"], day.isoformat(), r["draw_no"]] + r["top"] + r["sp"] + r["co"]
+    vals = [r["operator"], day.isoformat(), draw_no(r["draw_no"])] + r["top"] + r["sp"] + r["co"]
     return dict(zip(COLS, vals))
 
 

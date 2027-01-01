@@ -10,7 +10,7 @@ What it does:
   * dictionary CSV (rows with any meaning filled) -> data/dict.<hash>.txt (loaded only when the Dictionary tab opens)
   * page template -> index.html with English text pre-filled (shows on first paint), minified if
     html-minifier-terser is installed (npm i -g html-minifier-terser)
-  * sw.js (offline + instant repeat visits), manifest.webmanifest, icons, _headers and .htaccess cache rules
+  * sw.js (offline + instant repeat visits), manifest.webmanifest, icons, _headers (cache and security rules)
 
 Run it again after every draw (add the new rows to the results CSV) and upload the dist folder.
 """
@@ -38,10 +38,14 @@ def build_results(path: Path) -> bytes:
         nums = [n.strip().zfill(4) for n in nums]
         if not re.fullmatch(r"\d{8}", d) or not all(re.fullmatch(r"\d{4}", n) for n in nums):
             raise SystemExit(f"Bad row: {r['operator']} {r['date']} {nums}")
+        no = r["draw_no"].strip()
+        if not re.fullmatch(r"(\d{1,6}(/\d{2,4})?)?", no, re.A):   # printed into the pages unescaped
+            print(f"  WARNING: draw number left out: {r['operator']} {r['date']} {no!r}")
+            no = ""
         if (k, d) in seen:
             raise SystemExit(f"Duplicate draw: {r['operator']} {r['date']}")
         seen.add((k, d))
-        rows[k].append(f"{d},{r['draw_no'].strip()},{''.join(nums)}")
+        rows[k].append(f"{d},{no},{''.join(nums)}")
     data = {k: "|".join(sorted(v)) for k, v in rows.items() if v}
     print("  results:", {k: len(v) for k, v in rows.items()})
     return json.dumps(data, separators=(",", ":")).encode()
@@ -668,7 +672,6 @@ def main() -> None:
                    "9-lotto-result", "singapore-4d-result", "cash-sweep-result", "sabah-88-4d-result", "sandakan-4d-result",
                    "super-j3-j9-result"))
     (out / "_headers").write_text(HEADERS.replace("__OPYEAR__", opyear))
-    (out / ".htaccess").write_text(HTACCESS)
     for p in sorted(out.rglob("*")):
         if p.is_file() and not re.search(r"img/d(?:ict|2)|^4dh?/|^keputusan/", str(p.relative_to(out))):
             print(f"  {p.relative_to(out)}  {p.stat().st_size/1024:.1f} KB")
@@ -696,10 +699,18 @@ HEADERS = """# Cloudflare Pages header rules.
 # CDN-Cache-Control is read by Cloudflare ahead of Cache-Control. HTML is not edge-cache
 # eligible by default, so it does nothing until a Cache Rule is added in the zone; it is
 # harmless until then, and the browser TTL is what does the work today.
+#
+# Security (/*): HTTPS only for half a year after a visit; no other site may show this one in a frame;
+# scripts only from here, Google Analytics and Cloudflare's own beacon ('unsafe-inline' because the pages carry small
+# scripts of their own); forms only to this site; no camera, microphone, location or payment for anyone.
+# A new outside script, frame or form address must be added here first, or browsers will refuse it.
 
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=15552000
+  Content-Security-Policy: script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://static.cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
 
 # Past draws: fixed once every company has drawn. Short freshness window so tonight's page
 # still catches late results, then a long stale-while-revalidate for the five-year archive.
@@ -763,26 +774,6 @@ __OPYEAR__
   CDN-Cache-Control: no-store
 /sw.js
   Cache-Control: public, max-age=0, must-revalidate
-"""
-
-HTACCESS = """# Compression (Apache)
-<IfModule mod_brotli.c>
-  AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/css application/javascript application/json application/manifest+json image/svg+xml
-</IfModule>
-<IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json application/manifest+json image/svg+xml
-</IfModule>
-AddType application/manifest+json .webmanifest
-AddType image/avif .avif
-# Caching: hashed data and images forever, page and service worker always fresh
-<IfModule mod_headers.c>
-  <FilesMatch "\\.(json|txt|avif|webp|mp4|png|svg)$">
-    Header set Cache-Control "public, max-age=31536000, immutable"
-  </FilesMatch>
-  <FilesMatch "(index\\.html|sw\\.js|manifest\\.webmanifest)$">
-    Header set Cache-Control "public, max-age=0, must-revalidate"
-  </FilesMatch>
-</IfModule>
 """
 
 if __name__ == "__main__":

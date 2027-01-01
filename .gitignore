@@ -4,3 +4,4 @@ dist.new/
 fetch.log
 node_modules/
 __pycache__/
+.wrangler/
