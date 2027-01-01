@@ -1,7 +1,7 @@
 // run old and new /api/live with the real sources, no token, no GitHub call
 globalThis.caches={default:{match:async()=>undefined,put:async()=>{}}};
 const ctx=q=>({request:new Request("https://x.test/api/live"+q),env:{},waitUntil(p){return p}});
-const real=fetch;let gh=0;globalThis.fetch=(u,o)=>{if(String(u).includes("api.github.com")){gh++;return new Response("",{status:204})}return real(u,o)};
+const real=fetch;let gh=0;globalThis.fetch=(u,o)=>{if(String(u).includes("api.github.com")){gh++;return new Response(null,{status:204})}return real(u,o)};
 const N=await import("../functions/api/live.js"),O=await import("./old_live.mjs");
 const a=await(await O.onRequestGet(ctx(""))).json(),r=await N.onRequestGet(ctx("")),b=await r.json();
 console.log("companies old",Object.keys(a.ops).join(),"new",Object.keys(b.ops).join(),"same",JSON.stringify(a.ops)===JSON.stringify(b.ops),"nosniff",r.headers.get("x-content-type-options"),"old err",a.err||"-","new err",b.err||"-");
