@@ -599,6 +599,8 @@ Why: Search Console, read 31 Dec. Nov 3-13 the 32 company pages that showed in G
 A Google core update began on 10 Nov, impressions fell on 12-13 Nov, and 266 of the 269 addresses Google has visited since 14 Nov were left out. `/ms/super-j3-j9-result/` was last visited on 5 Nov.
 No other site links here. The pages have no technical fault.
 - **`FCO` in `seo_pages.py`:** ten company links in the page's language at the foot of every page made by `page()`. English, Chinese and Tamil company pages had links from 8-13 pages, now about 200. ~170 bytes gzipped a page.
+- **`FCO_M` (1 Jan 2027):** a second row under the companies, headed More / Lagi / 更多 / மேலும்: special draws, Sabah & Sarawak, 4D statistics, each in the page's language. ~60 bytes gzipped a page. The home and about pages have their own lists.
+- **`/popular-4d-numbers/`:** the small second line is the number's own 4D dictionary (万字图) entry and now says so ("4D dictionary: Rest in peace"). It wraps instead of being cut.
 - **Super J3 & J9:** titles name 3PM & 9PM (that is how people search), 28 past draws (14 days) instead of 10. Chinese company titles add the Latin name (`LATIN`).
 - **"Every win since November 2021"** in the company FAQ now gives the real first date for 9 Lotto and Super J3 & J9 (`SINCE`).
 - Date pages: numeric date under the heading (5/11/2026, as people type it) and one link to today's results.

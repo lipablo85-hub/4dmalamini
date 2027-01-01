@@ -84,7 +84,9 @@ CSS = """.pop{--mu:#9DB0D3;--cd:#0F1F3D;--ln:#1D3157;--gold:#E9C46B;--ui:-apple-
 .pop .nm{grid-row:1/3;display:grid;place-items:center;height:50px;border-radius:12px;background:rgba(233,196,107,.13);border:1px solid rgba(233,196,107,.36);font:700 21px/1 var(--ui);font-variant-numeric:tabular-nums;color:#FFE7A3;letter-spacing:.06em}
 .pop .nm.hot{background:rgba(255,90,95,.17);border-color:rgba(255,120,110,.5)}
 .pop .why{min-width:0;font-size:14.5px;font-weight:500;color:#EDF1F8;line-height:1.4;align-self:end}
-.pop .dict{min-width:0;font-size:12.5px;color:var(--mu);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:start}
+.pop .dict{min-width:0;font-size:12.5px;color:var(--mu);line-height:1.35;overflow-wrap:anywhere;align-self:start}
+@media(max-width:359px){.pop .cards a{column-gap:9px;padding:12px 10px}}
+.pop .dict i{font-style:normal;color:#7F90B5}
 .pop .ct{align-self:end;text-align:right;white-space:nowrap;font:700 14px/1 var(--ui);font-variant-numeric:tabular-nums;color:#F8F4E8}
 .pop .dt{align-self:start;text-align:right;white-space:nowrap;font-size:11.5px;color:#6F80A3;font-variant-numeric:tabular-nums}
 .pop .nt{margin-top:24px;padding:14px 16px;border-radius:14px;background:rgba(255,90,95,.08);border:1px solid rgba(255,90,95,.3);font-size:13px;color:#C2CEE4;line-height:1.6}
@@ -121,6 +123,8 @@ def build(site) -> None:
         mk = lambda n: site.dict.get(n, {}).get("zh" if lang == "zh" else lang if lang in ("ms", "ta") else "en", "") or site.dict.get(n, {}).get("en", "")
         lng = '<nav class="lng" aria-label="Language">' + "".join(f'<a href="{site.u(path(l))}" hreflang="{LANGS[l][0]}"' + (' aria-current="page"' if l == lang else "") + f'>{names[l]}</a>' for l in LANGS) + "</nav>"
         tabs = '<nav class="tabs">' + "".join(f'<a href="#{k}">{ic} {esc(x["g"][k])}</a>' for k, ic, _ in G) + "</nav>"
+        # the second line is the number's own 4D dictionary (万字图) entry; without its name it reads like a second opinion on the first line
+        lab = f'<i>{esc(x["mean"])}{"：" if lang == "zh" else ": "}</i>'
         secs = ""
         for k, ic, lst in G:
             cards = ""
@@ -131,7 +135,7 @@ def build(site) -> None:
                 extra = fs(d8(lastw[n])) if lastw[n] else ""
                 cards += (f'<a href="{site.num(n)}"><span class="nm{" hot" if n == best else ""}">{n}</span>'
                           f'<span class="why">{esc(why[lang])}</span><span class="ct">{esc(badge)}</span>'
-                          f'<span class="dict">{sub or "—"}</span><span class="dt">{esc(extra)}</span></a>')
+                          f'<span class="dict">{lab + sub if sub else "—"}</span><span class="dt">{esc(extra)}</span></a>')
             secs += f'<section id="{k}"><h2><i>{ic}</i>{esc(x["g"][k])}</h2><div class="cards">{cards}</div></section>'
         bc, bld = site.crumbs([(x["home"], pre), (x["crumb"], None)])
         body = (f'<div class="pop">{lng}{bc}<h1>{esc(x["h1"])}</h1>'
