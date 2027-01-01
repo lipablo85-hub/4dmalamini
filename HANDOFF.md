@@ -618,3 +618,9 @@ Read in GA4 for 3-30 Dec against 5 Nov-2 Dec, without China. Small numbers: 456 
   and the pages are cached 10 minutes instead of a day (they now change with every draw). About +200 bytes gzipped.
 - **Home-screen card:** `#hsa` moved from under all the text to right after the results. 42 of 183 visitors scrolled to the end of the English home; the button was pressed once in four weeks. New event `a2hs_view`.
 - ChatGPT's new visitors on `/?d=` and `/?n=` addresses fell from 108 (3-16 Dec) to about 30 (17-30 Dec), after those links left the site on 17 Dec. Timing fits; not proven. Date pages got 1.
+
+## 1 Jan 2027: a second kind of robot kept out of Analytics (branch robot-filter-800)
+- Seen in Analytics on 1 Jan: 13 of 24 visitors had a screen of exactly 800x600 (the default of automated browsers), opened only `/`, left within about a second. None 24-31 Dec.
+- Same one-line loader as the 31 Dec filter (`page.template.html`, `seo_pages.py`, `about_pages.py`). On a screen of exactly 800x600, Analytics loads only after a tap, click, key press or mouse wheel, so a real person on such a screen still counts, with their page view. A scroll alone does not count there, because a script can scroll.
+- Every other screen counts as before, short visits included. The page itself opens the same for everyone.
+- A robot with a phone-like screen still counts; nothing in the page can tell it from a person.
